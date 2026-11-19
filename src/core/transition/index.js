@@ -61,21 +61,24 @@ export function animate(state, renderer, next, options, onend) {
   frame();
 }
 
+// Draws a frame of a transition. Each primitive is drawn as a part of the shape it was drawn by, by
+// its path, so that renderers that keep what each shape draws, such as SVG, keep it from frame to
+// frame, and with the frames drawn without transitions.
 function draw(renderer, primitives) {
   renderer.erase();
-  for (const {type, attrs, ops} of primitives) {
+  for (const {type, attrs, ops, path} of primitives) {
     // A primitive drawn without translations or rotations isn't put in a group of its own.
-    if (!ops.length) {
-      drawPrimitive(renderer, type, attrs);
-      continue;
+    if (ops.length) {
+      renderer.save();
+      for (const [op, ...args] of ops) {
+        if (op === "clip") renderer.clip?.(clipOf(args));
+        else renderer[op](...args);
+      }
     }
-    renderer.save();
-    for (const [op, ...args] of ops) {
-      if (op === "clip") renderer.clip?.(clipOf(args));
-      else renderer[op](...args);
-    }
+    if (path !== undefined) renderer.begin?.({path, parts: true});
     drawPrimitive(renderer, type, attrs);
-    renderer.restore();
+    if (path !== undefined) renderer.end?.();
+    if (ops.length) renderer.restore();
   }
   renderer.render?.();
 }

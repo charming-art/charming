@@ -1,4 +1,5 @@
 import {setAttribute} from "./create.js";
+import {removeUnused} from "./shape.js";
 
 // Ends a frame started by erase: the elements that weren't reused, such as marks that have exited,
 // are removed.
@@ -19,6 +20,11 @@ export function svg$render() {
       node = sibling;
     }
   }
+  // The shapes drawn in parts, such as the primitives of a transition, each in a group of its own,
+  // remove the elements they no longer draw once they're all drawn.
+  for (const shape of this._shapes.values()) if (shape.parts) removeUnused(this, shape);
   this._cursors = null;
+  this._shapesBefore = null;
+  this._used = null;
   return this;
 }

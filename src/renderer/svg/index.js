@@ -18,6 +18,7 @@ import {svg$save} from "./save.js";
 import {svg$restore} from "./restore.js";
 import {svg$resize} from "./resize.js";
 import {svg$clip} from "./clip.js";
+import {svg$begin, svg$end} from "./shape.js";
 
 function SVG() {
   Object.defineProperties(this, {
@@ -28,6 +29,12 @@ function SVG() {
     _props: {value: {}, writable: true},
     _clips: {value: new Map(), writable: true},
     _clipPrefix: {value: null, writable: true},
+    // The elements drawn by each shape, by its path, in this frame and in the last, the shape
+    // being drawn, and the elements reused or created in this frame.
+    _shapes: {value: new Map(), writable: true},
+    _shapesBefore: {value: null, writable: true},
+    _shape: {value: null, writable: true},
+    _used: {value: null, writable: true},
   });
 }
 
@@ -52,6 +59,8 @@ Object.defineProperties(SVG.prototype, {
   restore: {value: svg$restore},
   resize: {value: svg$resize},
   clip: {value: svg$clip},
+  begin: {value: svg$begin},
+  end: {value: svg$end},
 });
 
 export function svg({width, height} = {}) {

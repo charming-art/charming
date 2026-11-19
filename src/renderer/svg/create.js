@@ -55,9 +55,12 @@ export function setText(node, text) {
 export function append(renderer, name, attributes) {
   const group = renderer._group;
   const cursors = renderer._cursors;
+  // The shape being drawn in this group, if any, which keeps the elements it draws there.
+  const shape = renderer._shape?.group === group ? renderer._shape : null;
   if (!cursors) {
     const node = create(name, attributes);
     group.append(node);
+    shape?.elements.push(node);
     return node;
   }
   // The cursor of a group is the element to reuse next, and how many have been drawn.
@@ -66,16 +69,31 @@ export function append(renderer, name, attributes) {
     cursor = {next: group.firstChild, n: 0};
     cursors.set(group, cursor);
   }
-  const child = cursor.next;
-  let node = child;
-  if (child && child.localName === name) {
-    update(child, attributes);
+  // A shape reuses the elements it drew in the last frame, in order, moved here if they're elsewhere,
+  // such as after the shapes before it drew fewer, or in the group of another row; otherwise, the
+  // element here is reused.
+  const used = renderer._used;
+  let node = shape ? shape.before[shape.k++] : cursor.next;
+  const reusable = node && node.localName === name && (shape || node.parentNode === group) && !used.has(node);
+  if (reusable) {
+    update(node, attributes);
     // A group's transform is written as the group is transformed, in each frame.
-    if (name === "g") renderer._groups?.add(child);
+    if (name === "g") renderer._groups.add(node);
+    if (node !== cursor.next) {
+      // An element moved from another group is skipped by that group's cursor.
+      const from = cursors.get(node.parentNode);
+      if (from && from !== cursor && from.next === node) from.next = node.nextSibling;
+      group.insertBefore(node, cursor.next);
+    }
   } else {
     node = create(name, attributes);
-    group.insertBefore(node, child);
+    group.insertBefore(node, cursor.next);
   }
+  // A group starts at its first child, so that render removes what isn't drawn in it again, even if
+  // nothing is, such as a clip whose shapes draw nothing.
+  if (name === "g" && !cursors.has(node)) cursors.set(node, {next: node.firstChild, n: 0});
+  used.add(node);
+  shape?.elements.push(node);
   cursor.next = node.nextSibling;
   cursor.n++;
   return node;

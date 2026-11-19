@@ -338,3 +338,90 @@ test("svg.render() removes the attributes, the transforms and the texts of eleme
   assert.strictEqual(rect.getAttribute("fill"), null);
   assert.strictEqual(renderer.node().querySelector("text").textContent, "b");
 });
+
+test("svg.begin(shape) and svg.end() reuse the elements of each shape, so that a shape drawing more or fewer changes only its own", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const frame = (bars, shapes = ["bars", "dots"]) => {
+    renderer.erase();
+    if (shapes.includes("bars")) {
+      renderer.begin({path: "/0"});
+      for (let i = 0; i < bars; i++) renderer.rect({x: i, y: 0, width: 1, height: 1});
+      renderer.end();
+    }
+    if (shapes.includes("dots")) {
+      renderer.begin({path: "/1"});
+      for (let i = 0; i < 3; i++) renderer.circle({x: i, y: 5, r: 1});
+      renderer.end();
+    }
+    renderer.render();
+  };
+  renderer.begin({path: "/0"});
+  for (let i = 0; i < 4; i++) renderer.rect({x: i, y: 0, width: 1, height: 1});
+  renderer.end();
+  renderer.begin({path: "/1"});
+  for (let i = 0; i < 3; i++) renderer.circle({x: i, y: 5, r: 1});
+  renderer.end();
+  const node = renderer.node();
+  const dots = Array.from(node.querySelectorAll("circle"));
+  const tags = () => Array.from(node.children, (child) => child.localName).join(" ");
+  // Fewer bars: the dots are the same elements.
+  frame(1);
+  assert.strictEqual(tags(), "rect circle circle circle");
+  assert.ok(Array.from(node.querySelectorAll("circle")).every((dot, i) => dot === dots[i]));
+  // More bars: new ones go with the bars, before the dots, which are still the same elements.
+  frame(5);
+  assert.strictEqual(tags(), "rect rect rect rect rect circle circle circle");
+  assert.ok(Array.from(node.querySelectorAll("circle")).every((dot, i) => dot === dots[i]));
+  // No bars at all: they're removed, and the dots stay.
+  frame(0, ["dots"]);
+  assert.strictEqual(tags(), "circle circle circle");
+  assert.ok(Array.from(node.querySelectorAll("circle")).every((dot, i) => dot === dots[i]));
+});
+
+test("svg.end() of a shape that draws nothing in a clip removes what it drew in the last frame", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const frame = (bars) => {
+    renderer.erase();
+    renderer.save();
+    renderer.clip({x: 0, y: 0, width: 50, height: 50});
+    renderer.begin({path: "/0"});
+    for (let i = 0; i < bars; i++) renderer.rect({x: i, y: 0, width: 1, height: 1});
+    renderer.end();
+    renderer.restore();
+    renderer.begin({path: "/1"});
+    renderer.circle({x: 0, y: 5, r: 1});
+    renderer.end();
+    renderer.render();
+  };
+  frame(2);
+  assert.strictEqual(renderer.node().querySelectorAll("g[clip-path] rect").length, 2);
+  frame(0);
+  assert.strictEqual(renderer.node().querySelectorAll("g[clip-path] rect").length, 0);
+  assert.strictEqual(renderer.node().querySelectorAll("circle").length, 1);
+});
+
+test("svg.begin(shape) reuses the elements of a shape drawn in another group, such as a row moved by a sort", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const frame = (rows) => {
+    renderer.erase();
+    for (const row of rows) {
+      renderer.save();
+      renderer.begin({path: `/0[${row}]/0`});
+      renderer.rect({x: 0, y: 0, width: 1, height: 1, fill: row});
+      renderer.end();
+      renderer.restore();
+    }
+    renderer.render();
+  };
+  frame(["a", "b"]);
+  const [a, b] = renderer.node().querySelectorAll("rect");
+  frame(["b", "a"]);
+  const rects = Array.from(renderer.node().querySelectorAll("rect"));
+  assert.deepStrictEqual(
+    rects.map((rect) => rect.getAttribute("fill")),
+    ["b", "a"],
+  );
+  assert.strictEqual(rects[0], b);
+  assert.strictEqual(rects[1], a);
+  assert.strictEqual(renderer.node().querySelectorAll("g").length, 2);
+});

@@ -124,3 +124,35 @@ test("a pie in cm.polar drawn again by a selection is the same as drawn anew", a
     ],
   );
 });
+
+test("a shape drawing fewer elements doesn't make those drawn after it be created again, such as the legend after bars filtered", () => {
+  vi.useFakeTimers({toFake: ["setTimeout", "requestAnimationFrame"]});
+  try {
+    const selection = cm.selection();
+    const renderer = cm.svg({width: 400, height: 200});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(() => points.filter((d) => selection.test({datum: d}, {empty: true})))
+      .transform(cm.encode, {x: "x", y: () => 1, fill: "s"})
+      .transform(cm.spreadX, {domain: d3.range(10)})
+      .transform(cm.stackY, {order: ["a", "b", "c"]})
+      .transform(cm.plane, {x: {axis: null}, y: {axis: null}, fill: {domain: ["a", "b", "c"], legend: true}})
+      .add(cm.rect)
+      .add(cm.legend, {fill: {as: selection}});
+    root.render();
+    const node = renderer.node();
+    // The legend's swatches, 10 high, and texts, drawn after the bars.
+    const legend = () => Array.from(node.querySelectorAll("rect[height='10'], text"));
+    const bars = () => node.querySelectorAll("rect").length - node.querySelectorAll("rect[height='10']").length;
+    const [before, barsBefore] = [legend(), bars()];
+    selection.set("legend", {value: (d) => d.s, values: ["a"]});
+    vi.runAllTimers();
+    // A third of the bars are drawn, and every element of the legend is the one it was.
+    assert.strictEqual(bars(), barsBefore / 3);
+    const after = legend();
+    assert.strictEqual(after.length, before.length);
+    assert.ok(after.every((element, i) => element === before[i]));
+  } finally {
+    vi.useRealTimers();
+  }
+});

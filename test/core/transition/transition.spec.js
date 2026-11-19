@@ -521,3 +521,23 @@ test("a mark morphing into one of another type stays clipped", () => {
   vi.advanceTimersByTime(80);
   assert.ok(renderer.node().querySelector("circle").closest("[clip-path]"));
 });
+
+test("the frames of a transition keep the elements of each shape, so that a shape drawing fewer doesn't recreate the others", async () => {
+  const [root, renderer] = chart({duration: 0});
+  const draw = (n) => {
+    root
+      .data(Array.from({length: n}, (_, i) => ({id: i})))
+      .transform(cm.bind, {x: (d, i) => i * 30, y: 0, width: 20, height: 20, key: (d) => d.id})
+      .append(cm.rect);
+    root.data([0, 1, 2]).append(cm.circle, {x: (d) => d * 30, y: 100, r: 5});
+    root.render();
+  };
+  draw(3);
+  await root.finished();
+  const circles = Array.from(renderer.node().querySelectorAll("circle"));
+  draw(1);
+  await root.finished();
+  assert.strictEqual(renderer.node().querySelectorAll("rect").length, 1);
+  const after = Array.from(renderer.node().querySelectorAll("circle"));
+  assert.ok(after.length === 3 && after.every((circle, i) => circle === circles[i]));
+});
