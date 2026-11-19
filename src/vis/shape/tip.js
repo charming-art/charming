@@ -4,7 +4,8 @@ import {path} from "../../core/shape/path.js";
 import {rect} from "../../core/shape/rect.js";
 import {text} from "../../core/shape/text.js";
 import {font} from "../font.js";
-import {originOf} from "../transform/scales.js";
+import {isPolar} from "../interaction/polar.js";
+import {originOf, polarPoint} from "../transform/scales.js";
 import {widthOf} from "./axisUtils.js";
 
 // Like Plot's tips: the padding inside the box, the size of the pointer to the row, the height of a
@@ -108,6 +109,33 @@ function pointed([px, py], w, h, [x0, x1, y0, y1]) {
   return {bx, by, d};
 }
 
+// A box of width w and height h outside a spoke or a ring of a polar frame, where rows share an
+// angle or a radius p: radially outward from the outer end of the spoke, or from the point of the ring
+// at the start angle, so that the wedges stay in view, such as above the frame for a spoke at 12
+// o'clock; kept in the bounds.
+function besidePolar(p, w, h, [x0, x1, y0, y1], frame, axis) {
+  const {outerRadius, startAngle = 0} = frame;
+  const a = axis === "x" ? p : startAngle;
+  const [ax, ay] = polarPoint(frame, axis === "x" ? outerRadius : p, a);
+  const [ux, uy] = [Math.sin(a), -Math.cos(a)];
+  // The center of the box, past the anchor by the pointer and half the box along the direction.
+  const k = pointer + (Math.abs(ux) * w) / 2 + (Math.abs(uy) * h) / 2;
+  const bx = clamp(ax + ux * k - w / 2, x0, Math.max(x0, x1 - w));
+  const by = clamp(ay + uy * k - h / 2, y0, Math.max(y0, y1 - h));
+  return {bx, by, d: `M${bx},${by}H${bx + w}V${by + h}H${bx}Z`};
+}
+
+// The ring of a polar frame at a radius r, from its start angle to its end angle: a circle for a
+// full turn, else the arc of the frame's sector.
+function ringOf({cx, cy, startAngle = 0, endAngle = 2 * Math.PI}, r) {
+  if (endAngle - startAngle >= 2 * Math.PI - 1e-9) {
+    return `M${cx - r},${cy}A${r},${r} 0 1 0 ${cx + r},${cy}A${r},${r} 0 1 0 ${cx - r},${cy}Z`;
+  }
+  const [sx, sy] = polarPoint({cx, cy}, r, startAngle);
+  const [ex, ey] = polarPoint({cx, cy}, r, endAngle);
+  return `M${sx},${sy}A${r},${r} 0 ${endAngle - startAngle > Math.PI ? 1 : 0} 1 ${ex},${ey}`;
+}
+
 // A box of width w and height h beside the position p along an axis, x or y: for x, on its right,
 // else on its left if there's no room on the right, and along y at the top of the frame, in its
 // middle or at its bottom, by anchor; for y, under it, else above it, and along x at the left of the
@@ -139,7 +167,10 @@ function beside(p, w, h, [x0, x1, y0, y1], {top, right, bottom, left}, axis, anc
 // it's beside the x, at the top of the frame, in its middle or at its bottom, by anchor, and with
 // rule, a rule across the frame marks the x. With shared "y", such as for vertical lines, the same
 // along y: titled by the y, with the values of x, under or above the y, at the left of the frame, in
-// its middle or at its right.
+// its middle or at its right. In cm.polar, a box points at the middle of its row, such as of a
+// slice, and a shared box is outside the spoke at the angle shared, or with shared "y", outside the
+// ring at the radius shared; the rule is that spoke or ring, an arc in a sector, and anchor doesn't
+// apply.
 export function tip(flow, value, {frame, scales = {}, group, index, accessors = {}, options = {}} = {}) {
   const I = flow._data;
   if (!I.length) return;
@@ -152,6 +183,13 @@ export function tip(flow, value, {frame, scales = {}, group, index, accessors = 
   const {width, height} = renderer._props;
   const bounds = [-ox, width - ox, -oy, height - oy];
   const {top = 0, right = width, bottom = height, left = 0} = frame ?? {};
+  const polar = isPolar(frame) ? frame : null;
+  // The point of a row on the screen: in a polar frame, at its middle angle and radius.
+  const screen = (i) => {
+    const [x, y] = pointOf(value, i);
+    return polar ? polarPoint(polar, y, x) : [x, y];
+  };
+  const rings = [];
   const boxes = [];
   const texts = [];
   const swatches = [];
@@ -182,7 +220,7 @@ export function tip(flow, value, {frame, scales = {}, group, index, accessors = 
         );
       const n = lines.length + (heading == null ? 0 : 1);
       const h = boxHeight(n);
-      const {bx, by, d} = pointed(pointOf(value, i), w, h, bounds);
+      const {bx, by, d} = pointed(screen(i), w, h, bounds);
       boxes.push({d});
       let k = 0;
       if (heading != null) texts.push({text: `${heading}`, x: bx + padding, y: line(k++, by), fontWeight: "bold"});
@@ -229,8 +267,18 @@ export function tip(flow, value, {frame, scales = {}, group, index, accessors = 
       const n = lines.length + (heading == null ? 0 : 1);
       const h = boxHeight(n);
       const p = middleOf(value, sorted, axis);
-      const {bx, by, d} = beside(p, w, h, bounds, {top, right, bottom, left}, axis, anchor);
-      if (rule) rules.push(axis === "x" ? {x: p, y: top, x1: p, y1: bottom} : {x: left, y: p, x1: right, y1: p});
+      const {bx, by, d} = polar
+        ? besidePolar(p, w, h, bounds, polar, axis)
+        : beside(p, w, h, bounds, {top, right, bottom, left}, axis, anchor);
+      if (rule && polar && axis === "x") {
+        const [x, y] = polarPoint(polar, polar.innerRadius, p);
+        const [x1, y1] = polarPoint(polar, polar.outerRadius, p);
+        rules.push({x, y, x1, y1});
+      } else if (rule && polar) {
+        rings.push(ringOf(polar, p));
+      } else if (rule) {
+        rules.push(axis === "x" ? {x: p, y: top, x1: p, y1: bottom} : {x: left, y: p, x1: right, y1: p});
+      }
       boxes.push({d});
       let k = 0;
       if (heading != null) texts.push({text: `${heading}`, x: bx + padding, y: line(k++, by), fontWeight: "bold"});
@@ -248,6 +296,13 @@ export function tip(flow, value, {frame, scales = {}, group, index, accessors = 
     y: (d) => d.y,
     x1: (d) => d.x1,
     y1: (d) => d.y1,
+    stroke: "currentColor",
+    strokeOpacity: 0.5,
+    ...immediate,
+  });
+  flow.data(rings).append(path, {
+    d: (d) => d,
+    fill: "none",
     stroke: "currentColor",
     strokeOpacity: 0.5,
     ...immediate,

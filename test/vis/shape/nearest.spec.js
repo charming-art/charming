@@ -321,3 +321,178 @@ test("cm.nearestX of a chart built again under the pointer selects what's under 
   await Promise.resolve();
   assert.strictEqual(selection.test({datum: points[1]}), false);
 });
+
+// A pie of three slices in a 200 × 200 polar frame without margins, centered at 100, 100 with a
+// radius of 100: a from 12 to 3 o'clock, b from 3 to 6, and c the left half; and a shape that
+// records the names of the rows it draws, those the selection chooses.
+const slices = [
+  {name: "a", v: 1},
+  {name: "b", v: 1},
+  {name: "c", v: 2},
+];
+
+function pie({interactor = cm.nearest, polar = {}, ...options} = {}) {
+  const renderer = cm.svg({width: 200, height: 200});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i].name)), {
+    builtin: true,
+  });
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(slices)
+    .transform(cm.encode, {x: "v", fill: "name"})
+    .transform(cm.stackX)
+    .transform(cm.polar, {margin: 0, ...polar})
+    .add(shape, {filter: selection})
+    .add(interactor, {as: selection, ...options});
+  root.render();
+  return {node: renderer.node(), drawn};
+}
+
+test("cm.nearest in cm.polar picks the slice under the pointer, by its angles", () => {
+  const {node, drawn} = pie();
+  move(node, 150, 50);
+  assert.deepStrictEqual(drawn.at(-1), ["a"]);
+  move(node, 150, 150);
+  assert.deepStrictEqual(drawn.at(-1), ["b"]);
+  move(node, 50, 100);
+  assert.deepStrictEqual(drawn.at(-1), ["c"]);
+  // Across 12 o'clock, just left of it is the end of c, and just right of it the start of a.
+  move(node, 95, 10);
+  assert.deepStrictEqual(drawn.at(-1), ["c"]);
+  move(node, 105, 10);
+  assert.deepStrictEqual(drawn.at(-1), ["a"]);
+});
+
+test("cm.nearest in cm.polar picks a slice near the pointer in the hole of a donut or past its outer radius, within maxDistance", () => {
+  // The hole is 50 wide. At 45°, in a, 5 and 30 from the ring are within maxDistance, 40; the
+  // center, 50 from it, isn't.
+  const donut = pie({polar: {innerRadius: 0.5}});
+  const at = (r) => [100 + r * Math.SQRT1_2, 100 - r * Math.SQRT1_2];
+  move(donut.node, ...at(45));
+  assert.deepStrictEqual(donut.drawn.at(-1), ["a"]);
+  move(donut.node, ...at(20));
+  assert.deepStrictEqual(donut.drawn.at(-1), ["a"]);
+  move(donut.node, 100, 100);
+  assert.deepStrictEqual(donut.drawn.at(-1), []);
+  const near = pie();
+  // 30 past the outer radius, within maxDistance, then 60 past it.
+  move(near.node, 230, 101);
+  assert.deepStrictEqual(near.drawn.at(-1), ["b"]);
+  move(near.node, 260, 101);
+  assert.deepStrictEqual(near.drawn.at(-1), []);
+});
+
+test("cm.nearest in cm.polar picks the stacked wedge under the pointer, rather than one whose middle is nearer", () => {
+  // At one angle, a wedge from radius 0 to 89, whose middle is at 44, and one from 89 to 100, at 94.
+  const data = [
+    {k: "A", v: 8, s: "in"},
+    {k: "A", v: 1, s: "out"},
+  ];
+  const renderer = cm.svg({width: 200, height: 200});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i].s)), {
+    builtin: true,
+  });
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(data)
+    .transform(cm.encode, {x: "k", y: "v", fill: "s"})
+    .transform(cm.spreadX)
+    .transform(cm.stackY)
+    .transform(cm.polar, {margin: 0, y: {type: "linear"}})
+    .add(shape, {filter: selection})
+    .add(cm.nearest, {as: selection});
+  root.render();
+  // At 3 o'clock, at a radius of 80, nearer the middle of out but in in.
+  move(renderer.node(), 180, 100);
+  assert.deepStrictEqual(drawn.at(-1), ["in"]);
+  move(renderer.node(), 195, 100);
+  assert.deepStrictEqual(drawn.at(-1), ["out"]);
+});
+
+test("cm.nearestX in cm.polar with by selects every row at the angle nearest the pointer", () => {
+  // Two radial lines at the angles of t from 0 to 4, a full turn: t 1 is at 3 o'clock.
+  const data = [0, 1, 2, 3].flatMap((t) => [
+    {t, v: 5, s: "a"},
+    {t, v: 8, s: "b"},
+  ]);
+  const renderer = cm.svg({width: 200, height: 200});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
+    builtin: true,
+  });
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(data)
+    .transform(cm.encode, {x: "t", y: "v", stroke: "s"})
+    .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}})
+    .add(shape, {filter: selection})
+    .add(cm.nearestX, {as: selection, by: "x"});
+  root.render();
+  move(renderer.node(), 170, 105);
+  assert.deepStrictEqual(drawn.at(-1), [data[2], data[3]]);
+});
+
+test("cm.nearest in a chart in cm.polar nested at points picks the slice of the chart under the pointer", () => {
+  const renderer = cm.svg({width: 200, height: 100});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i])), {
+    builtin: true,
+  });
+  // Two pies of 40 × 40 at x 50 and 150, each of two halves, the right half first.
+  const pies = [
+    {x: 2.5, y: 5, rows: [{n: "a right"}, {n: "a left"}]},
+    {x: 7.5, y: 5, rows: [{n: "b right"}, {n: "b left"}]},
+  ];
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(pies)
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
+    .append(cm.g)
+    .data((d) => d.rows)
+    .transform(cm.encode, {x: () => 1, fill: "n"})
+    .transform(cm.stackX)
+    .transform(cm.polar, {width: 40, height: 40})
+    .add(shape, {filter: selection})
+    .add(cm.nearest, {as: selection, maxDistance: 2});
+  root.render();
+  // Left of the center of the second pie, at 150, 50.
+  move(renderer.node(), 140, 52);
+  assert.deepStrictEqual(drawn, [pies[1].rows[1]]);
+});
+
+test("cm.nearest in charts in cm.polar nested at points picks a slice near the pointer outside a pie, within maxDistance", () => {
+  const renderer = cm.svg({width: 200, height: 100});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i].n)), {
+    builtin: true,
+  });
+  // Two pies of radius 20 at 50, 50 and 150, 50, each of two halves, the right half first.
+  const pies = [
+    {x: 2.5, y: 5, rows: [{n: "a right"}, {n: "a left"}]},
+    {x: 7.5, y: 5, rows: [{n: "b right"}, {n: "b left"}]},
+  ];
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(pies)
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
+    .append(cm.g)
+    .data((d) => d.rows)
+    .transform(cm.encode, {x: () => 1, fill: "n"})
+    .transform(cm.stackX)
+    .transform(cm.polar, {width: 40, height: 40})
+    .add(shape, {filter: selection})
+    .add(cm.nearest, {as: selection, maxDistance: 40});
+  root.render();
+  // 10 past the right of the second pie, outside the square around it.
+  move(renderer.node(), 180, 50);
+  assert.deepStrictEqual(drawn.slice(-1), ["b right"]);
+});

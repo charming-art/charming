@@ -293,3 +293,112 @@ test("cm.tip follows its rows at once in a flow with transitions", () => {
   vi.useRealTimers();
   assert.strictEqual(x, 160);
 });
+
+// Draws tips in a 200 × 200 polar frame without margins, centered at 100, 100 with a radius of 100,
+// and returns the svg.
+function polarTips(data, channels, polar, options) {
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(data)
+    .transform(cm.encode, channels)
+    .transform(cm.stackX)
+    .transform(cm.polar, {margin: 0, ...polar})
+    .add(cm.tip, options);
+  root.render();
+  return renderer.node();
+}
+
+// The point a tip points at: the end of its pointer.
+function pointerOf(d) {
+  const [, x, y] = /L([\d.]+),([\d.]+)L/.exec(d);
+  return [+x, +y];
+}
+
+test("cm.tip in cm.polar points at the middle of a slice, at its middle angle and radius", () => {
+  // A quarter from 12 to 3 o'clock, and the rest, from radius 0 to 100.
+  const node = polarTips(
+    [
+      {name: "a", v: 1},
+      {name: "b", v: 3},
+    ],
+    {x: "v", fill: "name"},
+    {},
+    {filter: (d) => d.datum.name === "a", channels: {v: "v"}},
+  );
+  const [x, y] = pointerOf(node.querySelector("path").getAttribute("d"));
+  const m = Math.PI / 4;
+  assert.ok(Math.abs(x - (100 + 50 * Math.sin(m))) < 1e-6 && Math.abs(y - (100 - 50 * Math.cos(m))) < 1e-6);
+});
+
+// Two series, a and b, at the angles of t from 0 to 4, a full turn: t 1 is at 3 o'clock, and 3 at 9.
+const radial = [0, 1, 2, 3].flatMap((t) => [
+  {t, v: 5, s: "a"},
+  {t, v: 8, s: "b"},
+]);
+
+function radialTips(t, options, [width, height] = [200, 200]) {
+  const renderer = cm.svg({width, height});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(radial.filter((d) => d.t === t))
+    .transform(cm.encode, {x: "t", y: "v", stroke: "s"})
+    .transform(cm.polar, {margin: 0, innerRadius: 0.2, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}})
+    .add(cm.tip, {shared: true, ...options});
+  root.render();
+  return renderer.node();
+}
+
+// The bounds of the box of a tip, from its path.
+function boxOf(node) {
+  const d = node.querySelector("path").getAttribute("d");
+  const xs = d.match(/[MH]([\d.]+)/g).map((s) => +s.slice(1));
+  const ys = [+d.match(/^M[\d.]+,([\d.]+)/)[1], ...d.match(/V([\d.]+)/g).map((s) => +s.slice(1))];
+  return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+}
+
+test("cm.tip in cm.polar with shared lists the rows at an angle, outside its spoke, so that the wedges stay in view", () => {
+  const right = radialTips(1, {rule: true});
+  const [line] = right.querySelectorAll("line");
+  // The spoke at 3 o'clock, from the inner radius, 20, to the outer, 100.
+  assert.deepStrictEqual(
+    ["x1", "y1", "x2", "y2"].map((k) => Math.round(+line.getAttribute(k))),
+    [120, 100, 200, 100],
+  );
+  const texts = Array.from(right.querySelectorAll("text"), (t) => t.textContent);
+  assert.deepStrictEqual(texts, ["1", "a", "5", "b", "8"]);
+  // In a frame wider than the disc, from 100 to 300 around 200, 100: at 3 o'clock the box is past the
+  // outer end of the spoke, at 300, centered on it; at 9 o'clock before its end, at 100.
+  const [x0, , y0, y1] = boxOf(radialTips(1, {}, [400, 200]));
+  assert.ok(Math.abs(x0 - 306) < 1e-6 && Math.abs((y0 + y1) / 2 - 100) < 1e-6);
+  const [, l1] = boxOf(radialTips(3, {}, [400, 200]));
+  assert.ok(Math.abs(l1 - 94) < 1e-6);
+  // In a frame taller than the disc, from 100 to 300 around 100, 200: at 12 o'clock it's above it.
+  const [, , , b1] = boxOf(radialTips(0, {}, [200, 400]));
+  assert.ok(Math.abs(b1 - 94) < 1e-6);
+});
+
+test("cm.tip in cm.polar with shared y draws a ring at the radius shared, outside which its box is", () => {
+  const ring = (polar, [width, height] = [200, 200]) => {
+    const renderer = cm.svg({width, height});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(radial.filter((d) => d.s === "a"))
+      .transform(cm.encode, {x: "t", y: "v", stroke: "s"})
+      .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}, ...polar})
+      .add(cm.tip, {shared: "y", rule: true});
+    root.render();
+    return renderer.node();
+  };
+  // A full turn: a ring of radius 50 around 100, 100.
+  const [path] = ring().querySelectorAll("path");
+  assert.match(path.getAttribute("d"), /^M50,100A50,50 /);
+  assert.strictEqual(path.getAttribute("fill"), "none");
+  // In a frame taller than the disc, around 100, 200, the box is above the top of the ring, at 150.
+  const tall = ring({}, [200, 400]);
+  const [, , , b1] = boxOf({querySelector: () => tall.querySelectorAll("path")[1]});
+  assert.ok(Math.abs(b1 - 144) < 1e-6);
+  // A sector from 9 to 3 o'clock, over the top: the arc of the sector only.
+  const half = ring({startAngle: -Math.PI / 2, endAngle: Math.PI / 2});
+  assert.strictEqual(half.querySelector("path").getAttribute("d"), "M50,100A50,50 0 0 1 150,100");
+});

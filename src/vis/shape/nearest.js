@@ -1,3 +1,4 @@
+import {isPolar, wedgeDistance, wedgesOf} from "../interaction/polar.js";
 import {register} from "../interaction/registry.js";
 import {originOf} from "../transform/scales.js";
 
@@ -21,6 +22,33 @@ export function pointsOf(I, {x: X = [], x1: X1, y: Y = [], y1: Y1}, [ox, oy]) {
   });
 }
 
+// The region of a group of rows: its frame, in the coordinates of the root, and its rows on the
+// screen, their boxes, or in a polar frame, their wedges, within the square around its outer
+// radius, with its center.
+export function regionOf(flow, value, frame, [ox, oy], {width, height}) {
+  if (isPolar(frame)) {
+    const {cx, cy, outerRadius: r} = frame;
+    return {
+      left: cx - r + ox,
+      right: cx + r + ox,
+      top: cy - r + oy,
+      bottom: cy + r + oy,
+      origin: [ox, oy],
+      polar: frame,
+      points: wedgesOf(flow._data, value, frame, [ox, oy]),
+    };
+  }
+  const {left = 0, right = width, top = 0, bottom = height} = frame ?? {};
+  return {
+    left: left + ox,
+    right: right + ox,
+    top: top + oy,
+    bottom: bottom + oy,
+    origin: [ox, oy],
+    points: pointsOf(flow._data, value, [ox, oy]),
+  };
+}
+
 // The distance from a point to a range, zero inside it.
 function gap(v, v0, v1) {
   return v < v0 ? v0 - v : v > v1 ? v - v1 : 0;
@@ -31,16 +59,28 @@ function gap(v, v0, v1) {
 // as near, such as segments sharing an edge, the one whose middle is nearest. A row is picked if it's
 // within maxDistance. The regions under the pointer are searched, such as the cell of a facet, or
 // the only one there is, such as the plot of a chart, as the pointer may be near it from its margins.
+// In a polar frame, the rows are wedges, such as slices, or points, and the distances are along the
+// angle, by the arc at the pointer's radius, and along the radius.
 function nearestOf([px, py], regions, [kx, ky], maxDistance) {
-  const inside = regions.filter(({left, right, top, bottom}) => px >= left && px <= right && py >= top && py <= bottom);
+  // A polar region, such as a pie nested at a point, is near the pointer within maxDistance of the
+  // square around it, as its wedges may be hit from past their outer radius.
+  const inside = regions.filter(({left, right, top, bottom, polar}) => {
+    const k = polar ? maxDistance : 0;
+    return px >= left - k && px <= right + k && py >= top - k && py <= bottom + k;
+  });
   const candidates = inside.length ? inside : regions.length === 1 ? regions : [];
   let nearest = null;
   let min = Infinity;
   let minMiddle = Infinity;
   for (const region of candidates) {
     for (const point of region.points) {
-      const d = Math.hypot(kx * gap(px, point.x0, point.x1), ky * gap(py, point.y0, point.y1));
-      const middle = Math.hypot(kx * (point.x - px), ky * (point.y - py));
+      // In a polar frame, the weights are along the angle and the radius, such as nearest by angle.
+      const [d, middle] = region.polar
+        ? wedgeDistance(region.polar, region.origin, [px, py], point, [kx, ky])
+        : [
+            Math.hypot(kx * gap(px, point.x0, point.x1), ky * gap(py, point.y0, point.y1)),
+            Math.hypot(kx * (point.x - px), ky * (point.y - py)),
+          ];
       if (d < min || (d === min && middle < minMiddle)) [min, minMiddle, nearest] = [d, middle, {region, point}];
     }
   }
@@ -88,23 +128,14 @@ function interactor(weights) {
     const renderer = flow.renderer();
     const [ox, oy] = originOf(node, index);
     const {width, height} = renderer._props;
-    const {left = 0, right = width, top = 0, bottom = height} = frame ?? {};
     const entry = register(
       renderer,
       node,
       index,
-      {
-        left: left + ox,
-        right: right + ox,
-        top: top + oy,
-        bottom: bottom + oy,
-        points: pointsOf(flow._data, value, [ox, oy]),
-        group,
-        value,
-        accessors,
-      },
+      regionOf(flow, value, frame, [ox, oy], {width, height}),
       flow._context,
     );
+    Object.assign(entry.regions[entry.regions.length - 1], {group, value, accessors});
     // The clause is set only when the row picked changes, as setting it draws the flow again.
     const set = (picked) => {
       const [clause, id] = picked ? clauseOf(picked, by) : [null, undefined];
