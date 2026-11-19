@@ -251,3 +251,90 @@ test("svg.render() removes what was drawn in a group before, if nothing is drawn
   renderer.render();
   assert.strictEqual(renderer.node().querySelectorAll("rect").length, 0);
 });
+
+test("svg.erase() and svg.render() write only what changed, without reading the DOM back", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const frame = (draw) => {
+    renderer.erase();
+    draw();
+    renderer.render();
+  };
+  const writes = [];
+  const set = Element.prototype.setAttribute;
+  const get = Element.prototype.getAttribute;
+  frame(() => renderer.rect({x: 1, y: 2, width: 3, height: 4, fill: "red"}));
+  Element.prototype.setAttribute = function (k, v) {
+    writes.push(k);
+    return set.call(this, k, v);
+  };
+  let reads = 0;
+  Element.prototype.getAttribute = function (k) {
+    reads++;
+    return get.call(this, k);
+  };
+  try {
+    frame(() => renderer.rect({x: 1, y: 2, width: 3, height: 5, fill: "red"}));
+  } finally {
+    Element.prototype.setAttribute = set;
+    Element.prototype.getAttribute = get;
+  }
+  assert.deepStrictEqual(writes, ["height"]);
+  assert.strictEqual(reads, 0);
+});
+
+test("svg.render() removes the attributes, the transforms and the texts of elements that no longer have them", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const frame = (draw) => {
+    renderer.erase();
+    draw();
+    renderer.render();
+  };
+  frame(() => {
+    renderer.save();
+    renderer.translate(10, 20);
+    renderer.rotate(Math.PI / 2);
+    renderer.rect({x: 0, y: 0, width: 5, height: 5, fill: "red"});
+    renderer.restore();
+    renderer.text({text: "a", x: 0, y: 0});
+  });
+  const g = renderer.node().querySelector("g");
+  assert.match(g.getAttribute("transform"), /^translate\(10,\s*20\) rotate\(90\)$/);
+  // The same transforms are joined as they were, not added to, and not written again.
+  const set = Element.prototype.setAttribute;
+  const remove = Element.prototype.removeAttribute;
+  let writes = 0;
+  Element.prototype.setAttribute = function (...args) {
+    writes++;
+    return set.apply(this, args);
+  };
+  Element.prototype.removeAttribute = function (...args) {
+    writes++;
+    return remove.apply(this, args);
+  };
+  try {
+    frame(() => {
+      renderer.save();
+      renderer.translate(10, 20);
+      renderer.rotate(Math.PI / 2);
+      renderer.rect({x: 0, y: 0, width: 5, height: 5, fill: "red"});
+      renderer.restore();
+      renderer.text({text: "a", x: 0, y: 0});
+    });
+  } finally {
+    Element.prototype.setAttribute = set;
+    Element.prototype.removeAttribute = remove;
+  }
+  assert.strictEqual(writes, 0);
+  assert.match(g.getAttribute("transform"), /^translate\(10,\s*20\) rotate\(90\)$/);
+  // Then without the transform, the fill or the same text.
+  frame(() => {
+    renderer.save();
+    renderer.rect({x: 0, y: 0, width: 5, height: 5});
+    renderer.restore();
+    renderer.text({text: "b", x: 0, y: 0});
+  });
+  const rect = renderer.node().querySelector("rect");
+  assert.strictEqual(rect.parentNode.getAttribute("transform"), null);
+  assert.strictEqual(rect.getAttribute("fill"), null);
+  assert.strictEqual(renderer.node().querySelector("text").textContent, "b");
+});

@@ -248,3 +248,75 @@ test("a signal read by the filter of a shape draws the rows that pass it again w
   vi.runAllTimers();
   assert.deepStrictEqual(rows, [[0, 1, 2], [2]]);
 });
+
+test("a composite is expanded again only if its rows or what it read changed, not when another shape's signal does", () => {
+  const counts = {a: 0, b: 0};
+  const other = cm.signal(1);
+  const read = cm.signal(1);
+  const rows = cm.signal([1, 2]);
+  const builtin = Object.assign(() => {}, {builtin: true});
+  const flow = root();
+  // A composite that reads nothing, one that reads a signal as it's expanded, and a shape of rows
+  // reading another signal.
+  flow.data([0]).append((flow) => (counts.a++, flow.data([0]).append(builtin)));
+  flow.data([0]).append((flow) => (counts.b++, read.value, flow.data([0]).append(builtin)));
+  flow.data(() => rows.value).append(builtin, {x: () => other.value});
+  flow.render();
+  assert.deepStrictEqual(counts, {a: 1, b: 1});
+  other.value = 2;
+  vi.runAllTimers();
+  assert.deepStrictEqual(counts, {a: 1, b: 1});
+  read.value = 2;
+  vi.runAllTimers();
+  assert.deepStrictEqual(counts, {a: 1, b: 2});
+});
+
+test("a composite whose rows change is expanded again", () => {
+  let count = 0;
+  const n = cm.signal(1);
+  const builtin = Object.assign(() => {}, {builtin: true});
+  const flow = root();
+  flow.data(() => [n.value]).append((flow) => (count++, flow.data([0]).append(builtin)));
+  flow.render();
+  n.value = 2;
+  vi.runAllTimers();
+  assert.strictEqual(count, 2);
+});
+
+test("a composite whose expansion threw, as what it read changed, is expanded again on the next render", () => {
+  let count = 0;
+  let fail = false;
+  const read = cm.signal(1);
+  const builtin = Object.assign(() => {}, {builtin: true});
+  const flow = root();
+  flow.data([0]).append((flow) => {
+    count++;
+    read.value;
+    if (fail) throw new Error("expansion failed");
+    flow.data([0]).append(builtin);
+  });
+  flow.render();
+  fail = true;
+  read.value = 2;
+  assert.throws(() => vi.runAllTimers(), /expansion failed/);
+  fail = false;
+  flow.render();
+  assert.strictEqual(count, 3);
+});
+
+test("the composites made by a composite expanded again, and a flow cleared, no longer read their signals", () => {
+  const rows = cm.signal([1]);
+  const inner = cm.signal(1);
+  const builtin = Object.assign(() => {}, {builtin: true});
+  const flow = root();
+  const innerComposite = (flow) => (inner.value, flow.data([0]).append(builtin));
+  flow.data(() => rows.value).append((flow) => flow.data([0]).append(innerComposite));
+  flow.render();
+  for (const n of [2, 3, 4]) {
+    rows.value = [n];
+    vi.runAllTimers();
+  }
+  assert.strictEqual(inner._readers.size, 1);
+  flow.clear();
+  assert.strictEqual(inner._readers.size, 0);
+});

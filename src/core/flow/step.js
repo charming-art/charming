@@ -84,6 +84,7 @@ export function discard(context, error) {
 export function reset(context) {
   for (const s of context.steps) unlink(s);
   unlink(context.expansion);
+  release(context.root._children);
   context.steps.length = 0;
   context.queue.length = 0;
   context.root._children = [];
@@ -159,6 +160,17 @@ function dirty(s) {
   s.dirty = true;
   s.context.stale = true;
   if (s.dependents) for (const d of Array.from(s.dependents)) dirty(d);
+}
+
+// Forgets what the expansions of the composites among nodes read, and those of the shapes they made,
+// such as when they're made again or their flow is dropped, so that the signals they read no
+// longer draw it.
+export function release(nodes) {
+  for (const node of nodes ?? []) {
+    if (node._expansion) unlink(node._expansion);
+    for (const made of node._made ?? []) release(made);
+    release(node._children);
+  }
 }
 
 // Forgets what a step read, before it runs again or when its flow is dropped.

@@ -2,14 +2,51 @@ import {color} from "d3-color";
 
 const namespace = "http://www.w3.org/2000/svg";
 
+// The attributes written to each element, as strings, and its text, so that an element drawn again
+// is compared with what was written to it rather than read back from the DOM.
+const written = new WeakMap();
+
+// What was written to an element, or what it has, if it wasn't written here.
+function writtenOf(node) {
+  let cached = written.get(node);
+  if (!cached) {
+    cached = {attributes: {}, text: undefined};
+    for (const {name, value} of Array.from(node.attributes)) cached.attributes[name] = value;
+    written.set(node, cached);
+  }
+  return cached;
+}
+
 // Creates an SVG element with the defined attributes, skipping null and undefined values.
 export function create(name, attributes = {}) {
   const node = document.createElementNS(namespace, name);
+  const cached = {};
   for (const key in attributes) {
     const value = attributes[key];
-    if (value != null) node.setAttribute(key, value);
+    if (value != null) node.setAttribute(key, (cached[key] = `${value}`));
   }
+  written.set(node, {attributes: cached, text: undefined});
   return node;
+}
+
+// Sets an attribute of an element, or removes it with null, if it changed.
+export function setAttribute(node, key, value) {
+  const {attributes} = writtenOf(node);
+  if (value == null) {
+    if (key in attributes) (node.removeAttribute(key), delete attributes[key]);
+  } else if (attributes[key] !== `${value}`) node.setAttribute(key, (attributes[key] = `${value}`));
+}
+
+// The value of an attribute of an element, as written.
+export function getAttribute(node, key) {
+  return writtenOf(node).attributes[key] ?? null;
+}
+
+// Sets the text of an element, if it changed.
+export function setText(node, text) {
+  const cached = writtenOf(node);
+  if (cached.text === undefined) cached.text = node.textContent;
+  if (cached.text !== text) node.textContent = cached.text = text;
 }
 
 // Appends an element to the current group of the renderer. Between erase and render, such as in the
@@ -31,8 +68,11 @@ export function append(renderer, name, attributes) {
   }
   const child = cursor.next;
   let node = child;
-  if (child && child.localName === name) update(child, attributes);
-  else {
+  if (child && child.localName === name) {
+    update(child, attributes);
+    // A group's transform is written as the group is transformed, in each frame.
+    if (name === "g") renderer._groups?.add(child);
+  } else {
     node = create(name, attributes);
     group.insertBefore(node, child);
   }
@@ -42,13 +82,19 @@ export function append(renderer, name, attributes) {
 }
 
 // Sets the defined attributes of an element that changed, and removes the others.
+// Writes the attributes of an element drawn again that changed, and removes those it no longer has,
+// comparing with what was written to it; the transform of a group is written by transform.
 function update(node, attributes) {
-  for (const {name} of Array.from(node.attributes)) {
-    if (attributes[name] == null) node.removeAttribute(name);
+  const cached = writtenOf(node).attributes;
+  for (const key in cached) {
+    if (attributes[key] == null && !(key === "transform" && node.localName === "g")) {
+      node.removeAttribute(key);
+      delete cached[key];
+    }
   }
   for (const key in attributes) {
     const value = attributes[key];
-    if (value != null && node.getAttribute(key) !== `${value}`) node.setAttribute(key, value);
+    if (value != null && cached[key] !== `${value}`) node.setAttribute(key, (cached[key] = `${value}`));
   }
 }
 

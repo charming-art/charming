@@ -9,8 +9,11 @@ export function Node(state = null, children = [], parent = null, shared = false)
     _children: {value: children, writable: true},
     _parent: {value: parent},
     _shared: {value: shared},
-    // The shapes that a composite shape made for each group, when the tree was expanded.
+    // The shapes that a composite shape made for each group, when the tree was expanded, the rows
+    // they were made for, and the entry that records what the expansion read.
     _made: {value: null, writable: true},
+    _expanded: {value: null, writable: true},
+    _expansion: {value: null, writable: true},
   });
 }
 

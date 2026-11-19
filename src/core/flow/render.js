@@ -1,5 +1,5 @@
 import {Flow} from "./index.js";
-import {concrete, discard, flush, replay, reset, tracking} from "./step.js";
+import {concrete, discard, flush, release, replay, reset, tracking} from "./step.js";
 import {animate, play, stopSequence, transitionOptions} from "../transition/index.js";
 import {recorder} from "../transition/record.js";
 import {withInsets} from "../inset.js";
@@ -189,14 +189,38 @@ function expand(nodes, context) {
     const data = node._data;
     if (!data) continue;
     if (data.length && !data[0].render.builtin) {
-      const children = node._children;
-      node._made = data.map(({render, I, value, options, group, context: bound}, index) => {
-        node._children = [];
-        // A composite also receives the data of its group and which group it is, among its node's.
-        render(new Flow(concrete([I]), I, node, context), value, {...bound, options, group, index});
-        return node._children;
-      });
-      node._children = children;
+      // A composite is expanded again only if its rows changed, as its step ran again, or what it
+      // read as it was expanded changed, such as a signal or the rows of another node, which its own
+      // entry records; else what it made is kept, such as the axes of a chart when a brush moves.
+      const entry = (node._expansion ??= {context, run: null, tracked: true, dirty: false});
+      if (!node._made || node._expanded !== data || entry.dirty) {
+        // It's dirty again if it throws, so that the next render tries again; a signal changed as it
+        // runs makes it dirty, as it's cleared first.
+        entry.dirty = false;
+        const previous = node._made;
+        try {
+          tracking(entry, () => {
+            const children = node._children;
+            try {
+              node._made = data.map(({render, I, value, options, group, context: bound}, index) => {
+                node._children = [];
+                // A composite also receives the data of its group and which group it is, among its
+                // node's.
+                render(new Flow(concrete([I]), I, node, context), value, {...bound, options, group, index});
+                return node._children;
+              });
+            } finally {
+              node._children = children;
+            }
+          });
+        } catch (error) {
+          entry.dirty = true;
+          throw error;
+        }
+        node._expanded = data;
+        // The shapes made before are dropped, and what their expansions read with them.
+        for (const made of previous ?? []) release(made);
+      }
       for (const made of node._made) expand(made, context);
     }
     expand(node._children, context);
@@ -241,11 +265,18 @@ function renderContext(context, scheduled) {
     // one drawn after the flow is cleared. What changes as it's drawn draws it again on the next frame.
     const again = context.rendered || context.cleared;
     context.stale = false;
+    // The time of each phase is added to timings, if given, such as for a benchmark: the steps run,
+    // the composites expanded, and the tree drawn.
+    const {timings} = context;
+    let t = timings && performance.now();
     replay(context);
     flush(context);
+    if (timings) timings.replay += performance.now() - t;
     context.depth++;
     try {
+      t = timings && performance.now();
       draw(context, again);
+      if (timings) timings.draw += performance.now() - t - context.expanding;
     } finally {
       context.depth--;
     }
@@ -312,7 +343,10 @@ function drawTree(context, again) {
   const {root, renderer} = context;
   const children = root._children;
   offsetsOf = new WeakMap();
+  const t = context.timings && performance.now();
   expand(children, context);
+  context.expanding = context.timings ? performance.now() - t : 0;
+  if (context.timings) context.timings.expand += context.expanding;
   if (!context.transitionState) context.transitionState = {};
   // With keyframes, each moment is recorded as a scene, and the scenes are played in turn, with
   // transitions even if they're off.

@@ -1,4 +1,4 @@
-import {append, degrees, paint} from "./create.js";
+import {append, degrees, paint, setText} from "./create.js";
 
 const anchors = {start: "start", left: "start", center: "middle", end: "end", right: "end"};
 
@@ -49,6 +49,6 @@ export function svg$text({
     "paint-order": paintOrder,
     "stroke-linejoin": strokeJoin,
   });
-  if (node.textContent !== content) node.textContent = content;
+  setText(node, content);
   return this;
 }
