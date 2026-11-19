@@ -19,8 +19,8 @@ export const visNonFacetedMarks = withSVG(async () => {
         .transform(cm.spreadX)
         .transform(cm.spreadY)
         .transform(cm.plane, {
-          x: {label: null, tickSize: 0, tickPadding: 24},
-          y: {label: null, tickSize: 0, tickPadding: 26, tickRotate: -90},
+          x: {label: null, tickSize: 0},
+          y: {label: null, tickSize: 0, tickRotate: -90},
         })
         .append(cm.g)
         .data(([sex, species]) => penguins.filter((d) => d.sex === sex && d.species === species))
