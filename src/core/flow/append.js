@@ -85,14 +85,18 @@ function appendNode(flow, render, options) {
       const context = data?.[j];
       const bound = context?.value;
       const I = context?.I ?? group.map((_, i) => i);
-      if (empty) return {I, render, options, value: {...bound}, group, context};
+      // A context may project the values of the shapes added to it, such as positions in other
+      // coordinates mapped to the screen; it decides which shapes it projects.
+      const project = (value) => (context?.project ? context.project(value, render, context, options) : value);
+      if (empty) return {I, render, options, value: project({...bound}), group, context};
       // A context may resolve the options of the shapes added to it, such as a context whose
       // strings name the fields of its data.
       const resolved = context?.resolve ? context.resolve(options, context) : options;
       const value = valueOf(bound ? rowsOf(bound, group) : group, resolved, bound);
       // The rows drawn are those that pass the filter option, if any, keeping their indices.
       const F = value.filter;
-      return {I: F ? I.filter((i) => F[i]) : I, render, options, value: {...bound, ...value}, group, context};
+      const drawn = F ? I.filter((i) => F[i]) : I;
+      return {I: drawn, render, options, value: project({...bound, ...value}), group, context};
     });
   });
   return new Node(state, [], flow._parent, typeof flow._data !== "function");

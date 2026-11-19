@@ -4,6 +4,14 @@ import {axisX, axisY, outerReach} from "../shape/axis.js";
 import {polarLabelBoxes} from "../shape/axisPolar.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
 import {point, scale} from "../../core/transform/scale.js";
+import {circle} from "../../core/shape/circle.js";
+import {g} from "../../core/shape/g.js";
+import {keyframe} from "../../core/shape/keyframe.js";
+import {text} from "../../core/shape/text.js";
+import {arc as arcShape} from "../shape/arc.js";
+import {areaRadial, areaX, areaY} from "../shape/area.js";
+import {label} from "../shape/label.js";
+import {lineRadial, lineX, lineY} from "../shape/line.js";
 import {
   allKeysOf,
   axisHint,
@@ -20,6 +28,7 @@ import {
   labeled,
   merge,
   nestedFrames,
+  polarPoint,
   positionRecord,
   positionOptions,
   positionScale,
@@ -321,8 +330,103 @@ export function polar(
       clipped: clip,
       guides,
       derived,
+      project,
     };
   });
+}
+
+// The shapes that place the rows of cm.polar themselves, by their angles and radii, such as wedges
+// and radial lines, and cm.g, whose nested charts are placed at the points of polar rows by their
+// frames, and keyframes, which have no positions. Composites, such as axes and tips, do too. The
+// lines and areas of a plane are left alone, as they sort their points along x or y, which on the
+// screen isn't the order around the frame: in cm.polar, they're cm.lineRadial and cm.areaRadial.
+const placed = new Set([arcShape, lineRadial, areaRadial, label, g, keyframe, lineX, lineY, areaX, areaY]);
+
+// The shapes centered in the box of their rows, from x to x1 and y to y1, unless a position is given
+// in their options without its pair, like cm.circle and cm.text.
+const centered = new Set([circle, text]);
+
+// The values of a shape added to cm.polar, such as cm.circle or cm.text, at their points on the
+// screen: x and y, an angle and a radius, become the point at that angle and radius around the
+// center of the frame, vertex by vertex for a polygon of several per row. A shape centered in its
+// box, such as a circle, is at the middle of the wedge, by angle and radius, as it would be in the
+// middle of a box in a plane, and a circle without r fits it, as it fits its box. The other points
+// of another shape are projected each, such
+// as the other end of cm.link, from x1 and y1, or the third vertex of cm.triangle, from x2 and y2.
+// The shapes that place the rows themselves keep their angles and radii.
+function project(value, render, {frame}, options = {}) {
+  if (!render.builtin || placed.has(render)) return value;
+  const {x: X, y: Y, x1: X1, y1: Y1, x2: X2, y2: Y2} = value;
+  if (!X && !Y) return value;
+  const n = (X ?? Y).length;
+  const at = (A, R) => {
+    const xs = new Array(n);
+    const ys = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = A?.[i] ?? 0;
+      const r = R?.[i] ?? 0;
+      // A row with vertices, such as a polygon, has arrays of angles and radii.
+      if (Array.isArray(a) || Array.isArray(r)) {
+        const m = Array.isArray(a) ? a.length : r.length;
+        const points = Array.from({length: m}, (_, j) =>
+          polarPoint(frame, Array.isArray(r) ? r[j] : r, Array.isArray(a) ? a[j] : a),
+        );
+        [xs[i], ys[i]] = [points.map(([x]) => x), points.map(([, y]) => y)];
+      } else [xs[i], ys[i]] = polarPoint(frame, r, a);
+    }
+    return [xs, ys];
+  };
+  const middle = (V, V1) => V.map((v, i) => (v + V1[i]) / 2);
+  const projected = {...value};
+  if (centered.has(render)) {
+    const spans = (key, key1) =>
+      value[key] !== undefined &&
+      value[key1] !== undefined &&
+      (options[key] === undefined || options[key1] !== undefined);
+    const [spanX, spanY] = [spans("x", "x1"), spans("y", "y1")];
+    const A = spanX ? middle(X, X1) : X;
+    const R = spanY ? middle(Y, Y1) : Y;
+    [projected.x, projected.y] = at(A, R);
+    // A circle without r fits its wedge, as it fits its box in a plane: half the smaller of the arc
+    // at its middle radius and of its radii.
+    if (render === circle && value.r === undefined && (spanX || spanY)) {
+      projected.r = Array.from({length: n}, (_, i) => {
+        const w = spanX ? Math.abs(X1[i] - X[i]) * Math.abs(R?.[i] ?? 0) : Infinity;
+        const h = spanY ? Math.abs(Y1[i] - Y[i]) : Infinity;
+        return Math.min(w, h) / 2;
+      });
+    }
+    // Its box is its point, so that it's centered there, as it would be in its box.
+    if (X1) projected.x1 = projected.x;
+    if (Y1) projected.y1 = projected.y;
+    states(projected, value, at, [["x", "y", A, R]]);
+    return projected;
+  }
+  [projected.x, projected.y] = at(X, Y);
+  if (X1 || Y1) [projected.x1, projected.y1] = at(X1 ?? X, Y1 ?? Y);
+  if (X2 || Y2) [projected.x2, projected.y2] = at(X2 ?? X, Y2 ?? Y);
+  states(projected, value, at, [
+    ["x", "y", X, Y],
+    ["x1", "y1", X1 ?? X, Y1 ?? Y],
+    ["x2", "y2", X2 ?? X, Y2 ?? Y],
+  ]);
+  return projected;
+}
+
+// The states of a shape as it appears, enters or exits, such as enter: {y: 0}, are positions too,
+// channels such as enterY: the angle or radius of a state replaces that of the row, and the point
+// they make is projected, both of its coordinates, such as a circle entering from the center.
+function states(projected, value, at, pairs) {
+  for (const stage of ["appear", "enter", "exit"]) {
+    for (const [kx, ky, A, R] of pairs) {
+      const sx = stage + kx[0].toUpperCase() + kx.slice(1);
+      const sy = stage + ky[0].toUpperCase() + ky.slice(1);
+      if (!value[sx] && !value[sy]) continue;
+      // A row without a state keeps its own angle or radius.
+      const or = (S, V) => (S ? S.map((v, i) => v ?? V?.[i]) : V);
+      [projected[sx], projected[sy]] = at(or(value[sx], A), or(value[sy], R));
+    }
+  }
 }
 
 // The axes and legends that a polar chart draws, when asked, before the shapes added to it.

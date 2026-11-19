@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import * as d3 from "d3";
-import {test} from "vitest";
+import {test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 import {widthOf} from "../../../src/vis/shape/axisUtils.js";
@@ -386,4 +386,191 @@ test("cm.polar takes the options of scales that change their values and domains,
     })._values;
   assert.deepStrictEqual(context.scales.x.domain, [0, 100]);
   assert.deepStrictEqual(context.scales.y.domain, [0, 9.7]);
+});
+
+// Draws shapes in a 200 × 200 polar frame without margins, centered at 100, 100, its radius from 0
+// to 100, with x from 0 to 4 a turn and y from 0 to 10 the radius, and returns the svg.
+function polarShapes(data, channels, add) {
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  const flow = root
+    .data(data)
+    .transform(cm.encode, channels)
+    .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}});
+  add(flow);
+  root.render();
+  return renderer.node();
+}
+
+const attrs = (node, selector, keys) =>
+  Array.from(node.querySelectorAll(selector), (e) => keys.map((k) => Math.round(+e.getAttribute(k) * 100) / 100));
+
+test("cm.circle in cm.polar is drawn at the point of its angle and radius", () => {
+  // t 1 is at 3 o'clock and t 2 at 6, at radii of 50 and 80.
+  const node = polarShapes(
+    [
+      {t: 1, v: 5},
+      {t: 2, v: 8},
+    ],
+    {x: "t", y: "v"},
+    (flow) => flow.add(cm.circle, {r: 3}),
+  );
+  assert.deepStrictEqual(attrs(node, "circle", ["cx", "cy"]), [
+    [150, 100],
+    [100, 180],
+  ]);
+});
+
+test("cm.link in cm.polar is drawn from the point of x and y to that of x1 and y1", () => {
+  // From t 0 at a radius of 20 to t 1 at 50: from 12 to 3 o'clock.
+  const node = polarShapes([{t: 0, t1: 1, v: 2, v1: 5}], {x: "t", x1: "t1", y: "v", y1: "v1"}, (flow) =>
+    flow.add(cm.link, {stroke: "black"}),
+  );
+  assert.deepStrictEqual(attrs(node, "line", ["x1", "y1", "x2", "y2"]), [[100, 80, 150, 100]]);
+});
+
+test("cm.circle and cm.text in cm.polar are centered in the wedge of their rows, unless a position is given alone", () => {
+  // A wedge from t 0 to 1 and from a radius of 40 to 80: its middle is at 45° and 60.
+  const data = [{t: 0, t1: 1, v: 4, v1: 8, label: "a"}];
+  const channels = {x: "t", x1: "t1", y: "v", y1: "v1"};
+  const m = [100 + 60 * Math.SQRT1_2, 100 - 60 * Math.SQRT1_2].map((v) => Math.round(v * 100) / 100);
+  const node = polarShapes(data, channels, (flow) => flow.add(cm.circle, {r: 3}).add(cm.text, {text: "label"}));
+  assert.deepStrictEqual(attrs(node, "circle", ["cx", "cy"]), [m]);
+  assert.deepStrictEqual(attrs(node, "text", ["x", "y"]), [m]);
+  assert.strictEqual(node.querySelector("text").getAttribute("text-anchor"), "middle");
+  // With y given alone, at the radius of y, 40, in the middle of the angles.
+  const point = polarShapes(data, channels, (flow) => flow.add(cm.circle, {y: "y", r: 3}));
+  const p = [100 + 40 * Math.SQRT1_2, 100 - 40 * Math.SQRT1_2].map((v) => Math.round(v * 100) / 100);
+  assert.deepStrictEqual(attrs(point, "circle", ["cx", "cy"]), [p]);
+});
+
+test("cm.circle in cm.polar draws the rows that pass its filter, at their points", () => {
+  const node = polarShapes(
+    [
+      {t: 1, v: 5},
+      {t: 2, v: 8},
+    ],
+    {x: "t", y: "v"},
+    (flow) => flow.add(cm.circle, {r: 3, filter: (d) => d.datum.t === 2}),
+  );
+  assert.deepStrictEqual(attrs(node, "circle", ["cx", "cy"]), [[100, 180]]);
+});
+
+test("the shapes that place the rows of cm.polar themselves receive their angles and radii", () => {
+  const seen = [];
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  const flow = root
+    .data([{t: 1, v: 5}])
+    .transform(cm.encode, {x: "t", y: "v"})
+    .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}});
+  // A composite, such as a tip, receives the angle and the radius.
+  flow.add((flow, value) => seen.push([value.x[0], value.y[0]]));
+  flow.add(cm.lineRadial);
+  root.render();
+  assertInDelta(seen[0][0], Math.PI / 2);
+  assertInDelta(seen[0][1], 50);
+  // The radial line is drawn around the center, not at the projected point: a path from 150, 100.
+  assert.match(renderer.node().querySelector("path").getAttribute("d"), /^M50,0/);
+});
+
+test("cm.circle in cm.polar enters and exits from the points of its states, such as the center for a radius of 0", () => {
+  vi.useFakeTimers();
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow({transition: {duration: 1000, ease: "linear"}}).renderer(renderer);
+  const draw = (data) => {
+    root
+      .data(data)
+      .transform(cm.encode, {x: "t", y: "v", key: "t"})
+      .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}})
+      .add(cm.circle, {r: 3, enter: {y: 0}});
+    root.render();
+  };
+  draw([{t: 1, v: 5}]);
+  vi.advanceTimersByTime(2000);
+  // A circle at t 2, 6 o'clock, at a radius of 80, enters from the center.
+  draw([
+    {t: 1, v: 5},
+    {t: 2, v: 8},
+  ]);
+  vi.advanceTimersByTime(1);
+  const entering = Array.from(renderer.node().querySelectorAll("circle"), (c) => [
+    +c.getAttribute("cx"),
+    +c.getAttribute("cy"),
+  ]);
+  vi.useRealTimers();
+  const [x, y] = entering[1];
+  assert.ok(Math.abs(x - 100) < 1 && Math.abs(y - 100) < 1, `${x}, ${y}`);
+});
+
+// The points of the polygons drawn, rounded.
+const pointsOf = (node) =>
+  Array.from(node.querySelectorAll("polygon"), (p) =>
+    p
+      .getAttribute("points")
+      .split(" ")
+      .map((point) => point.split(",").map((v) => Math.round(+v))),
+  );
+
+test("cm.triangle in cm.polar projects its three vertices, from x and y, x1 and y1, and x2 and y2", () => {
+  // At 12, 3 and 6 o'clock, at radii of 50: x2 and y2 aren't scaled, so they're given in radians and
+  // pixels.
+  const node = polarShapes([{t: 0, t1: 1, v: 5}], {x: "t", y: "v", x1: "t1", y1: "v"}, (flow) =>
+    flow.add(cm.triangle, {x2: () => Math.PI, y2: () => 50, fill: "black"}),
+  );
+  assert.deepStrictEqual(pointsOf(node), [
+    [
+      [100, 50],
+      [150, 100],
+      [100, 150],
+    ],
+  ]);
+});
+
+test("cm.polygon in cm.polar projects the vertices of each row", () => {
+  const node = polarShapes([{v: 5}], {y: "v"}, (flow) =>
+    flow.add(cm.polygon, {x: () => [0, Math.PI / 2, Math.PI], y: () => [50, 50, 50], fill: "black"}),
+  );
+  assert.deepStrictEqual(pointsOf(node), [
+    [
+      [100, 50],
+      [150, 100],
+      [100, 150],
+    ],
+  ]);
+});
+
+test("cm.circle without r in cm.polar fits the wedge of its row, as it fits its box in a plane", () => {
+  // A pie, whose wedges span the radius, from 0 to 100: a quarter, whose arc at its middle radius, 50,
+  // is 78.54, and the rest.
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([{v: 1}, {v: 3}])
+    .transform(cm.encode, {x: "v"})
+    .transform(cm.stackX)
+    .transform(cm.polar, {margin: 0})
+    .add(cm.circle);
+  root.render();
+  const radii = Array.from(renderer.node().querySelectorAll("circle"), (c) => +c.getAttribute("r"));
+  assertInDelta(radii[0], (Math.PI / 2) * 25);
+  assertInDelta(radii[1], 50);
+});
+
+test("cm.lineY and cm.areaY in cm.polar are left alone, as they're cm.lineRadial and cm.areaRadial there", () => {
+  for (const shape of [cm.lineY, cm.areaY]) {
+    const renderer = cm.svg({width: 200, height: 200});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data([
+        {t: 1, v: 5},
+        {t: 2, v: 5},
+      ])
+      .transform(cm.encode, {x: "t", y: "v", y1: () => 0})
+      .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}})
+      .add(shape, {stroke: "black"});
+    root.render();
+    // Their paths start at the angle of the first row, π / 2, as they read it, not at its point.
+    assert.match(renderer.node().querySelector("path").getAttribute("d"), /^M1\.57/);
+  }
 });

@@ -237,3 +237,38 @@ test("flow.append(shape) draws an overlay where it's nested, even after a draw t
   }
   assert.deepStrictEqual(transforms, ["translate(10,20)", "translate(1,1)"]);
 });
+
+test("flow.append(shape, options) draws the values a context projects, with or without options", () => {
+  const [shape, calls] = drawn();
+  render((root) => {
+    const projected = root.data([1, 2]).transform((flow) =>
+      flow._groups.map((group) => ({
+        I: group.map((_, i) => i),
+        group,
+        value: {x: group.map((d) => d)},
+        project: (value, render, context, options) => ({...value, x: value.x.map((x) => x * 10), options}),
+      })),
+    );
+    projected.append(shape);
+    projected.append(shape, {y: (d) => d.datum});
+  });
+  assert.deepStrictEqual(
+    calls.map(({value}) => value.x),
+    [
+      [10, 20],
+      [10, 20],
+    ],
+  );
+  assert.deepStrictEqual(calls[1].value.options, {y: calls[1].value.options.y});
+});
+
+test("flow.append(shape, options) draws the values as they are without a projection", () => {
+  const [shape, calls] = drawn();
+  render((root) =>
+    root
+      .data([1, 2])
+      .transform(cm.bind, {x: (d) => d})
+      .append(shape),
+  );
+  assert.deepStrictEqual(calls[0].value.x, [1, 2]);
+});
