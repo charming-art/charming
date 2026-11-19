@@ -857,7 +857,10 @@ export function scaleFlex(domain, weights, {paddingInner = 0, paddingOuter = 0, 
 const axisKeys = ["ticks", "tickFormat", "tickSize", "tickPadding", "tickRotate", "grid", "labelAnchor"];
 
 // The options of a legend given with the options of its scale, such as {fill: {legend: true}}.
-const legendKeys = ["ticks", "tickFormat", "width", "height"];
+// The options of a legend from those of its scale: its ticks and size, and as and source, the
+// selection that clicking its items sets, and the name of its clause, with multiple and fade, how
+// clicks choose and which items fade.
+const legendKeys = ["ticks", "tickFormat", "width", "height", "as", "source", "multiple", "fade"];
 
 function pick(options = {}, keys) {
   return definedOptions(Object.fromEntries(keys.map((key) => [key, options[key]])));

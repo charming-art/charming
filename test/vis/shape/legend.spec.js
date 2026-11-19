@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import * as d3 from "d3";
-import {test} from "vitest";
+import {test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 import {widthOf} from "../../../src/vis/shape/axisUtils.js";
@@ -547,4 +547,194 @@ test("cm.legend balances the rows of swatches at the top, like the columns on th
     (r) => r.getAttribute("y"),
   );
   assert.deepStrictEqual(Array.from(rows.values()), [3, 2]);
+});
+
+// Clicks a legend item by its label, with shift or not, and draws what changed.
+function clickItem(node, label, shiftKey = false) {
+  const t = Array.from(node.querySelectorAll("text")).find((t) => t.textContent === label);
+  let [x, y] = [+t.getAttribute("x") + 2, +t.getAttribute("y") + 4];
+  // In the coordinates of the node, past the translations of the groups it's drawn in.
+  for (let g = t.parentNode; g !== node; g = g.parentNode) {
+    const m = /translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(g.getAttribute("transform") ?? "");
+    if (m) [x, y] = [x + +m[1], y + +m[2]];
+  }
+  for (const type of ["pointerdown", "pointerup"])
+    node.dispatchEvent(new MouseEvent(type, {clientX: x, clientY: y, shiftKey}));
+  vi.runAllTimers();
+}
+
+// A chart of three categories, a, b and c, with a legend of fill that selects, and a shape that
+// records the categories of the rows it draws, those the selection chooses, each time it's drawn.
+function selecting({anchor = "top", explicit = false, ...more} = {}) {
+  const renderer = cm.svg({width: 400, height: 200});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i].k)), {
+    builtin: true,
+  });
+  const root = cm.flow().renderer(renderer);
+  const legendOptions = {legend: anchor === "right" ? "right" : true, as: selection, ...more};
+  const flow = root
+    .data([
+      {k: "a", v: 1},
+      {k: "b", v: 4},
+      {k: "c", v: 9},
+    ])
+    .transform(cm.encode, {x: "v", y: "v", fill: "k"})
+    .transform(cm.plane, {x: {axis: null}, y: {axis: null}, ...(explicit ? {} : {fill: legendOptions})})
+    .add(shape, {filter: selection});
+  if (explicit) flow.add(cm.legend, {fill: {as: selection}});
+  root.render();
+  const opacities = () => {
+    const items = rects(renderer.node()).filter((r) => r.getAttribute("width") === "10");
+    return items.map((r) => r.getAttribute("fill-opacity"));
+  };
+  return {node: renderer.node(), selection, drawn, opacities};
+}
+
+test("cm.legend given a selection as as selects the category of an item clicked, and fades the others", () => {
+  vi.useFakeTimers();
+  for (const anchor of ["top", "right"]) {
+    const {node, drawn, opacities} = selecting({anchor});
+    assert.deepStrictEqual(opacities(), ["1", "1", "1"]);
+    clickItem(node, "b");
+    assert.deepStrictEqual(drawn.at(-1), ["b"]);
+    assert.deepStrictEqual(opacities(), ["0.3", "1", "0.3"]);
+  }
+  vi.useRealTimers();
+});
+
+test("cm.legend with shift adds the category clicked to those chosen, or removes it, and a click on the one chosen alone clears", () => {
+  vi.useFakeTimers();
+  const {node, drawn, opacities} = selecting();
+  clickItem(node, "a");
+  clickItem(node, "c", true);
+  assert.deepStrictEqual(drawn.at(-1), ["a", "c"]);
+  clickItem(node, "a", true);
+  assert.deepStrictEqual(drawn.at(-1), ["c"]);
+  clickItem(node, "c");
+  assert.deepStrictEqual(drawn.at(-1), []);
+  assert.deepStrictEqual(opacities(), ["1", "1", "1"]);
+  vi.useRealTimers();
+});
+
+test("cm.legend added explicitly selects with as given in its options", () => {
+  vi.useFakeTimers();
+  const {node, drawn} = selecting({explicit: true});
+  clickItem(node, "c");
+  assert.deepStrictEqual(drawn.at(-1), ["c"]);
+  vi.useRealTimers();
+});
+
+test("cm.legend without as draws its items as before, without opacities, and selects nothing", () => {
+  const node = legend({fill: "k"}, {});
+  assert.ok(rects(node).every((r) => !r.hasAttribute("fill-opacity")));
+});
+
+test("cm.legend drawn once for a grid of facets selects for every cell", () => {
+  vi.useFakeTimers();
+  const renderer = cm.svg({width: 400, height: 200});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i].k)), {
+    builtin: true,
+  });
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([
+      [
+        "left",
+        [
+          {k: "a", v: 1},
+          {k: "b", v: 2},
+        ],
+      ],
+      [
+        "right",
+        [
+          {k: "a", v: 3},
+          {k: "b", v: 4},
+        ],
+      ],
+    ])
+    .transform(cm.encode, {x: ([name]) => name})
+    .transform(cm.spreadX)
+    .transform(cm.plane, {x: {axis: null}})
+    .append(cm.g)
+    .data(([, rows]) => rows)
+    .transform(cm.encode, {x: "v", y: "v", fill: "k"})
+    .transform(cm.plane, {x: {axis: null}, y: {axis: null}, fill: {legend: true, as: selection}})
+    .add(shape, {filter: selection});
+  root.render();
+  drawn.length = 0;
+  clickItem(renderer.node(), "b");
+  assert.deepStrictEqual(drawn, ["b", "b"]);
+  vi.useRealTimers();
+});
+
+test("cm.legend with multiple toggles the category of every item clicked, without shift", () => {
+  vi.useFakeTimers();
+  const {node, drawn} = selecting({multiple: true});
+  clickItem(node, "a");
+  clickItem(node, "c");
+  assert.deepStrictEqual(drawn.at(-1), ["a", "c"]);
+  clickItem(node, "a");
+  assert.deepStrictEqual(drawn.at(-1), ["c"]);
+  vi.useRealTimers();
+});
+
+test("cm.legend with fade chosen fades the items chosen, such as series hidden", () => {
+  vi.useFakeTimers();
+  const {node, opacities} = selecting({multiple: true, fade: "chosen"});
+  assert.deepStrictEqual(opacities(), ["1", "1", "1"]);
+  clickItem(node, "b");
+  assert.deepStrictEqual(opacities(), ["1", "0.3", "1"]);
+  vi.useRealTimers();
+});
+
+test("cm.legend clears the categories chosen on a double-click anywhere on the chart, not on a click off its items", () => {
+  vi.useFakeTimers();
+  const {node, drawn, opacities} = selecting({multiple: true});
+  clickItem(node, "a");
+  clickItem(node, "b");
+  // A click in the plot, off the items, keeps them.
+  for (const type of ["pointerdown", "pointerup"])
+    node.dispatchEvent(new MouseEvent(type, {clientX: 200, clientY: 150}));
+  vi.runAllTimers();
+  assert.deepStrictEqual(drawn.at(-1), ["a", "b"]);
+  node.dispatchEvent(new MouseEvent("dblclick", {clientX: 200, clientY: 150}));
+  vi.runAllTimers();
+  assert.deepStrictEqual(drawn.at(-1), []);
+  assert.deepStrictEqual(opacities(), ["1", "1", "1"]);
+  vi.useRealTimers();
+});
+
+test("cm.legend that no longer selects, as its scale isn't of categories anymore, drops its handlers and clears its clause", () => {
+  vi.useFakeTimers();
+  const numbers = cm.signal(false);
+  const selection = cm.selection();
+  const renderer = cm.svg({width: 400, height: 200});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(() => ["a", "b", "c"].map((k, i) => ({k: numbers.value ? i : k, v: i + 1})))
+    .transform(cm.encode, {x: "v", y: "v", fill: "k"})
+    .transform(cm.plane, {x: {axis: null}, y: {axis: null}, fill: {legend: true}})
+    .add(cm.legend, {fill: {as: selection}});
+  root.render();
+  const node = renderer.node();
+  const t = Array.from(node.querySelectorAll("text")).find((t) => t.textContent === "b");
+  const [x, y] = [+t.getAttribute("x") + 2, +t.getAttribute("y") + 4];
+  const click = () => {
+    for (const type of ["pointerdown", "pointerup"]) node.dispatchEvent(new MouseEvent(type, {clientX: x, clientY: y}));
+    vi.runAllTimers();
+  };
+  click();
+  assert.strictEqual(selection.test({datum: {k: "b"}}), true);
+  // The categories become numbers, and the legend a ramp.
+  numbers.value = true;
+  vi.runAllTimers();
+  assert.strictEqual(selection.test({datum: {k: "b"}}), false);
+  click();
+  assert.strictEqual(selection.test({datum: {k: 1}}), false);
+  vi.useRealTimers();
 });

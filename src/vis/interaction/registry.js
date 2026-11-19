@@ -28,6 +28,16 @@ export function register(renderer, node, index, region, context) {
   return entry;
 }
 
+// Drops the interactor of a node that no longer interacts, such as a legend drawn without a
+// selection, and what it selected.
+export function unregister(renderer, node) {
+  const registry = registries.get(renderer);
+  const entry = registry?.get(node);
+  if (!entry) return;
+  registry.delete(node);
+  entry.drop?.();
+}
+
 // The pointer in the coordinates of the renderer, whose node may be drawn at another size, such as
 // a canvas scaled by CSS.
 function pointerOf(renderer, event) {
@@ -56,14 +66,28 @@ function listen(renderer) {
   // A drag ends where the pointer is released. If the pointer isn't captured, such as one a browser
   // refuses to, it may be released outside the node, so the window listens for that pointer too.
   let release = null;
+  // A click is a press of the primary button released where it started, give or take a few pixels,
+  // unless it dragged, such as a brush; shift adds to what's selected rather than replace it.
+  let press = null;
   const up = (event) => {
     if (release && event.pointerId !== release.id) return;
     release?.remove();
     const point = pointerOf(renderer, event);
-    each((entry) => entry.up?.(point));
+    // An interactor whose gesture was a drag, such as a brush moved, says so, and it isn't a click.
+    const dragged = each((entry) => entry.up?.(point));
+    const pressed = press;
+    press = null;
+    if (dragged || event.type !== "pointerup" || !pressed || event.button > 0) return;
+    if (Math.hypot(point[0] - pressed[0], point[1] - pressed[1]) > 3) return;
+    // A click is offered to every interactor; those it missed hear of it only if none took it, such
+    // as cm.toggle clearing on a click on nothing, but not on a click on a legend's item.
+    const shift = event.shiftKey;
+    if (!each((entry) => entry.click?.(point, {shift}))) each((entry) => entry.miss?.(point, {shift}));
   };
   node.addEventListener("pointerdown", (event) => {
     const point = pointerOf(renderer, event);
+    // Only the primary button presses, for clicks.
+    press = event.button > 0 ? null : point;
     if (!each((entry) => entry.down?.(point))) return;
     event.preventDefault();
     try {
@@ -90,8 +114,21 @@ function listen(renderer) {
   });
   node.addEventListener("pointerup", up);
   node.addEventListener("pointercancel", up);
+  // A double-click clears what clicks selected, such as with a legend or cm.toggle, like Vega-Lite's;
+  // it doesn't select the text of the page, as the press of its second click would.
+  node.addEventListener("mousedown", (event) => {
+    if (event.detail > 1) event.preventDefault();
+  });
+  node.addEventListener("dblclick", (event) => {
+    event.preventDefault();
+    const point = pointerOf(renderer, event);
+    each((entry) => entry.dblclick?.(point));
+  });
   node.addEventListener("pointerleave", () => {
     pointers.delete(registry);
+    // A press is forgotten once the pointer leaves, as it may be released unseen; a pointer
+    // captured, such as by a brush, doesn't leave until it's released.
+    press = null;
     each((entry) => entry.leave?.());
   });
   return registry;

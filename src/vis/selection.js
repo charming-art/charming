@@ -46,6 +46,15 @@ Object.defineProperties(Selection.prototype, {
       return clauses.some((clause) => chooses(clause, row));
     },
   },
+  // Whether the clause of a source is one that test uses: with single, if it's the latest, else if
+  // it's set; such as for cm.toggle, whose rows are those shown only while its clause is used.
+  _uses: {
+    value(source) {
+      const clauses = this._clauses.value;
+      if (!clauses.has(source)) return false;
+      return this._resolve !== "single" || Array.from(clauses.keys()).at(-1) === source;
+    },
+  },
   // A channel by selection: selected for the rows chosen, else other, and empty for every row when the
   // selection is empty, the same as selected by default, such as an opacity that dims the rows not
   // hovered, and none while nothing is. Each may be a function of the row, such as (d) => d.fill to

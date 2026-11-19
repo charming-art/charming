@@ -145,10 +145,12 @@ function brusher(dims) {
       drag.moved = true;
       set(drag.extent ? moved(drag.extent, region, dx, dy) : extentOf(region, dims, drag.from, point));
     };
+    // A release ends a drag, and says whether it moved, as then it isn't a click.
     entry.up = () => {
       const {drag} = entry;
       entry.drag = null;
       if (drag && !drag.moved) set(null);
+      return !!drag?.moved;
     };
     entry.drop = () => selection.set(source, null);
     const extent = entry.extent.value;

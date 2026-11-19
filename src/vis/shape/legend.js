@@ -1,8 +1,11 @@
+import {InternSet} from "d3-array";
 import {circle} from "../../core/shape/circle.js";
 import {rect} from "../../core/shape/rect.js";
 import {text} from "../../core/shape/text.js";
+import {signal} from "../../core/signal.js";
+import {register, unregister} from "../interaction/registry.js";
 import {font} from "../font.js";
-import {channelHints, labeled, legendsOf, resolve, scaleOf} from "../transform/scales.js";
+import {channelHints, labeled, legendsOf, originOf, resolve, scaleOf} from "../transform/scales.js";
 import {formatOf, replaced, ticksOf, widthOf} from "./axisUtils.js";
 
 // The scales that have legends, in order: colors, then radii, then opacities.
@@ -75,6 +78,23 @@ function swatches(key, scale, options, maxWidth, maxHeight = Infinity) {
     draw(flow, x0, y0) {
       if (label != null) flow.datum(label).append(text, {...title, text: label, x: x0, y: y0});
       const k = keyOf(key);
+      // A legend whose items select, given a selection, keeps their boxes, and fades the items
+      // not chosen while some are.
+      const live = options.interactive;
+      const faded = live && {fillOpacity: ({d}) => (live.faded(d) ? 0.3 : 1)};
+      if (live) {
+        for (const {d, x, y} of items) {
+          const [left, top] = [x0 + x, y0 + y];
+          live.boxes.push({
+            key,
+            d,
+            left,
+            right: left + swatchSize + 4 + widthOf(format(d)),
+            top,
+            bottom: top + lineHeight,
+          });
+        }
+      }
       flow.data(items).append(rect, {
         key: ({d}) => k(d),
         x: ({x}) => x0 + x,
@@ -82,6 +102,7 @@ function swatches(key, scale, options, maxWidth, maxHeight = Infinity) {
         width: swatchSize,
         height: swatchSize,
         fill: ({d}) => color(d),
+        ...faded,
       });
       flow.data(items).append(text, {
         ...font,
@@ -90,6 +111,7 @@ function swatches(key, scale, options, maxWidth, maxHeight = Infinity) {
         x: ({x}) => x0 + x + swatchSize + 4,
         y: ({y}) => y0 + y,
         textBaseline: "top",
+        ...faded,
       });
     },
   };
@@ -255,6 +277,23 @@ function swatchRow(key, scale, options, maxWidth) {
     draw(flow, x0, y0) {
       if (label != null) flow.datum(label).append(text, {...title, text: label, x: x0, y: y0});
       const k = keyOf(key);
+      // A legend whose items select, given a selection, keeps their boxes, and fades the items
+      // not chosen while some are.
+      const live = options.interactive;
+      const faded = live && {fillOpacity: ({d}) => (live.faded(d) ? 0.3 : 1)};
+      if (live) {
+        for (const {d, x, y} of items) {
+          const [left, top] = [x0 + x, y0 + y];
+          live.boxes.push({
+            key,
+            d,
+            left,
+            right: left + swatchSize + 4 + widthOf(format(d)),
+            top,
+            bottom: top + lineHeight,
+          });
+        }
+      }
       flow.data(items).append(rect, {
         key: ({d}) => k(d),
         x: ({x}) => x0 + x,
@@ -262,6 +301,7 @@ function swatchRow(key, scale, options, maxWidth) {
         width: swatchSize,
         height: swatchSize,
         fill: ({d}) => color(d),
+        ...faded,
       });
       flow.data(items).append(text, {
         ...font,
@@ -270,6 +310,7 @@ function swatchRow(key, scale, options, maxWidth) {
         x: ({x}) => x0 + x + swatchSize + 4,
         y: ({y}) => y0 + y,
         textBaseline: "top",
+        ...faded,
       });
     },
   };
@@ -475,7 +516,7 @@ export function topLegends(data, colors, options, maxWidth) {
 // top of the parents' frames, from the left of the grid, or on the right of the grid, past its axes
 // there, with room kept for them; a chart nested elsewhere, such as glyphs at points, or one whose
 // data is shared by its cells, given as an array rather than a function, has none.
-export function legend(flow, value, {scales = {}, frame, guides, options = {}} = {}) {
+export function legend(flow, value, {scales = {}, frame, guides, index = 0, accessors = {}, options = {}} = {}) {
   if (frame?.nested && !guides?.legendAt) return;
   const legends = guides?.legends ?? {};
   let entries;
@@ -492,6 +533,7 @@ export function legend(flow, value, {scales = {}, frame, guides, options = {}} =
       });
   }
   entries = entries.filter(([key]) => scales[key]);
+  entries = interactive(flow, entries, scales, index, accessors);
   const {width, height} = flow.renderer()._props;
   const polar = frame?.type === "polar";
   // Where the legends are drawn, in the coordinates of the root: at the top, from the left of the
@@ -529,3 +571,83 @@ export function legend(flow, value, {scales = {}, frame, guides, options = {}} =
 
 // Legends receive their options as they are, such as a tickFormat function, not per datum.
 legend.raw = true;
+
+// What a value is compared by, like InternSet: its primitive value, such as a date by its time.
+const intern = (value) => (value !== null && typeof value === "object" ? value.valueOf() : value);
+
+// The legends of categories given a selection as as, such as .add(cm.legend, {fill: {as: sel}}),
+// select by their items: clicking an item chooses its category alone, or with shift, adds it to
+// those chosen or removes it, as every click does with multiple, such as for checkboxes; clicking
+// the category chosen alone, or a double-click anywhere on the chart, clears them. The clause, of
+// source, the legend by default, is that of the values of the channel in the data, by the accessor
+// that cm.encode recorded, so that the marks of every row of those categories react, such as by
+// filter or match. The categories chosen are kept in a signal, so that the legend draws again,
+// fading the others, or with fade "chosen", the categories chosen, such as series hidden.
+function interactive(flow, entries, scales, index, accessors) {
+  const selecting = entries.filter(
+    ([key, {as}]) => as && accessors[key] && scales[key]?.type === "ordinal" && key !== "r",
+  );
+  const node = flow._parent;
+  // A legend that no longer selects, such as one whose scale isn't of categories anymore, drops its
+  // handlers and clears what it chose.
+  if (!selecting.length) return (unregister(flow.renderer(), node), entries);
+  const boxes = [];
+  const origin = originOf(node, index);
+  // One region for the legends of a chart, drawn once, such as by one cell of a grid.
+  const entry = register(flow.renderer(), node, 0, {boxes, origin}, flow._context);
+  entry.chosen ??= new Map();
+  entry.sources ??= new Map();
+  const byKey = new Map();
+  const live = new Map();
+  for (const [key, options] of selecting) {
+    if (!entry.chosen.has(key)) entry.chosen.set(key, signal([]));
+    if (!entry.sources.has(key)) entry.sources.set(key, {});
+    const values = entry.chosen.get(key).value;
+    const chosen = new InternSet(values);
+    byKey.set(key, options);
+    // The items not chosen fade while some are, or with fade "chosen", those chosen, such as series
+    // hidden.
+    const faded = options.fade === "chosen" ? (d) => chosen.has(d) : (d) => values.length > 0 && !chosen.has(d);
+    live.set(key, {boxes, faded});
+  }
+  const sourceOf = (key) => byKey.get(key).source ?? entry.sources.get(key);
+  // A legend of a channel that no longer selects, or now selects in another selection, clears what
+  // it chose in the selection it had.
+  for (const [key, options] of entry.byKey ?? []) {
+    if (byKey.get(key)?.as === options.as) continue;
+    options.as.set(options.source ?? entry.sources.get(key), null);
+    entry.chosen.get(key).value = [];
+  }
+  entry.byKey = byKey;
+  entry.click = ([px, py], {shift}) => {
+    const [ox, oy] = origin;
+    const box = boxes.find((b) => px >= b.left + ox && px <= b.right + ox && py >= b.top + oy && py <= b.bottom + oy);
+    if (!box) return false;
+    const {key, d} = box;
+    const chosen = entry.chosen.get(key);
+    const values = chosen._value;
+    const has = values.some((v) => intern(v) === intern(d));
+    const next =
+      shift || byKey.get(key).multiple
+        ? has
+          ? values.filter((v) => intern(v) !== intern(d))
+          : [...values, d]
+        : has && values.length === 1
+          ? []
+          : [d];
+    chosen.value = next;
+    byKey.get(key).as.set(sourceOf(key), next.length ? {value: accessors[key], values: next} : null);
+    return true;
+  };
+  entry.dblclick = () => {
+    for (const [key, chosen] of entry.chosen) {
+      if (!byKey.has(key) || !chosen._value.length) continue;
+      chosen.value = [];
+      byKey.get(key).as.set(sourceOf(key), null);
+    }
+  };
+  entry.drop = () => {
+    for (const key of byKey.keys()) byKey.get(key).as.set(sourceOf(key), null);
+  };
+  return entries.map(([key, options]) => [key, live.has(key) ? {...options, interactive: live.get(key)} : options]);
+}

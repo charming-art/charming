@@ -18,4 +18,5 @@ export {selection} from "./selection.js";
 export {spreadX, spreadY} from "./transform/spread.js";
 export {stackEnter, stackExit, stackX, stackY} from "./transform/stack.js";
 export {tip} from "./shape/tip.js";
+export {toggle} from "./shape/toggle.js";
 export {unitX, unitY} from "./transform/unit.js";

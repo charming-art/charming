@@ -61,7 +61,7 @@ function gap(v, v0, v1) {
 // the only one there is, such as the plot of a chart, as the pointer may be near it from its margins.
 // In a polar frame, the rows are wedges, such as slices, or points, and the distances are along the
 // angle, by the arc at the pointer's radius, and along the radius.
-function nearestOf([px, py], regions, [kx, ky], maxDistance) {
+export function nearestOf([px, py], regions, [kx, ky], maxDistance) {
   // A polar region, such as a pie nested at a point, is near the pointer within maxDistance of the
   // square around it, as its wedges may be hit from past their outer radius.
   const inside = regions.filter(({left, right, top, bottom, polar}) => {
@@ -97,7 +97,7 @@ function keyOf(value) {
 // matches: by default, the row, by its key if it has one, else its datum; by a channel, such as by:
 // "x", every row with the same value of it in the data, such as every series at the date hovered,
 // from the accessor of the channel that cm.encode recorded.
-function clauseOf({region, point: {i}}, by) {
+export function clauseOf({region, point: {i}}, by) {
   const {group, value, accessors = {}} = region;
   const datum = group[i];
   if (by !== undefined && accessors[by]) {
@@ -112,7 +112,7 @@ function clauseOf({region, point: {i}}, by) {
   return [{datums: [datum]}, {kind: "datum", id: datum}];
 }
 
-const same = (a, b) => a === b || (a && b && a.kind === b.kind && Object.is(a.id, b.id));
+export const same = (a, b) => a === b || (a && b && a.kind === b.kind && Object.is(a.id, b.id));
 
 function interactor(weights) {
   // An interactor: it draws nothing, but listens to the pointer over the renderer, and sets the
