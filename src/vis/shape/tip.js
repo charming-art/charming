@@ -16,6 +16,10 @@ const swatchSize = 8;
 const swatchGap = 4;
 const bold = 1.1;
 
+// A tip follows the rows it describes at once, even in a flow with transitions, which animate the
+// marks: what it draws updates, enters and exits without a duration.
+const immediate = {duration: 0, enter: {duration: 0}, exit: {duration: 0}};
+
 // The channels shown by default: the positions and the series of a row, as in the data, by the
 // accessors cm.encode recorded, labeled like their scales.
 const defaults = ["x", "y", "z", "fill", "stroke", "r"];
@@ -246,14 +250,16 @@ export function tip(flow, value, {frame, scales = {}, group, index, accessors = 
     y1: (d) => d.y1,
     stroke: "currentColor",
     strokeOpacity: 0.5,
+    ...immediate,
   });
-  flow.data(boxes).append(path, {d: (d) => d.d, fill: "white", stroke: "currentColor", strokeWidth: 1});
+  flow.data(boxes).append(path, {d: (d) => d.d, fill: "white", stroke: "currentColor", strokeWidth: 1, ...immediate});
   flow.data(swatches).append(rect, {
     x: (d) => d.x,
     y: (d) => d.y,
     width: swatchSize,
     height: swatchSize,
     fill: (d) => d.fill,
+    ...immediate,
   });
   flow.data(texts).append(text, {
     ...font,
@@ -263,6 +269,7 @@ export function tip(flow, value, {frame, scales = {}, group, index, accessors = 
     fontWeight: (d) => d.fontWeight ?? "normal",
     textAlign: (d) => d.textAlign ?? "start",
     textBaseline: "top",
+    ...immediate,
   });
 }
 

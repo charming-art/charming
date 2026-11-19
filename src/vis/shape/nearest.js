@@ -3,7 +3,7 @@ import {originOf} from "../transform/scales.js";
 
 // The box of a row on the screen, from its position to its extents, such as a bar or a stacked
 // segment, else its point, and its middle.
-function pointsOf(I, {x: X = [], x1: X1, y: Y = [], y1: Y1}, [ox, oy]) {
+export function pointsOf(I, {x: X = [], x1: X1, y: Y = [], y1: Y1}, [ox, oy]) {
   return I.map((i) => {
     const x = ox + (X[i] ?? 0);
     const y = oy + (Y[i] ?? 0);
@@ -78,35 +78,42 @@ function interactor(weights) {
   // An interactor: it draws nothing, but listens to the pointer over the renderer, and sets the
   // clause of the row nearest it in a selection, given as as, or removes it when the pointer leaves
   // or is too far, more than maxDistance pixels; with by, it chooses every row with the same value
-  // of a channel, such as by: "x". It searches the rows of its flow in cm.plane, and in facets, those
+  // of a channel, such as by: "x". Its clause is that of source, the interactor by default, or a name
+  // given, such as for test's except. It searches the rows of its flow in cm.plane, and in facets, those
   // of the cell under the pointer.
   function nearest(flow, value, {frame, group, index, accessors, options = {}} = {}) {
-    const {as: selection, by, maxDistance = 40} = options;
+    const {as: selection, by, maxDistance = 40, source = flow._parent} = options;
     if (!selection) return;
     const node = flow._parent;
     const renderer = flow.renderer();
     const [ox, oy] = originOf(node, index);
     const {width, height} = renderer._props;
     const {left = 0, right = width, top = 0, bottom = height} = frame ?? {};
-    const entry = register(renderer, node, index, {
-      left: left + ox,
-      right: right + ox,
-      top: top + oy,
-      bottom: bottom + oy,
-      points: pointsOf(flow._data, value, [ox, oy]),
-      group,
-      value,
-      accessors,
-    });
+    const entry = register(
+      renderer,
+      node,
+      index,
+      {
+        left: left + ox,
+        right: right + ox,
+        top: top + oy,
+        bottom: bottom + oy,
+        points: pointsOf(flow._data, value, [ox, oy]),
+        group,
+        value,
+        accessors,
+      },
+      flow._context,
+    );
     // The clause is set only when the row picked changes, as setting it draws the flow again.
     const set = (picked) => {
       const [clause, id] = picked ? clauseOf(picked, by) : [null, undefined];
       if (same(id, entry.last)) return;
       entry.last = id;
-      selection.set(node, clause);
+      selection.set(source, clause);
     };
     entry.move = (point) => set(nearestOf(point, entry.regions, weights, maxDistance));
-    entry.leave = () => set(null);
+    entry.leave = entry.drop = () => set(null);
   }
   // An interactor receives its options as they are, such as its selection.
   nearest.raw = true;

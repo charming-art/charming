@@ -2,6 +2,7 @@ export {annotate} from "./shape/annotate.js";
 export {arc} from "./shape/arc.js";
 export {areaRadial, areaX, areaY} from "./shape/area.js";
 export {axis, axisX, axisY} from "./shape/axis.js";
+export {brush, brushX, brushY} from "./shape/brush.js";
 export {bin, binX, binY} from "./transform/bin.js";
 export {encode} from "./transform/encode.js";
 export {group, groupX, groupY} from "./transform/group.js";

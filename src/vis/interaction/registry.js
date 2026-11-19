@@ -2,12 +2,22 @@
 // node of the renderer, an SVG or a canvas, once for all of them.
 const registries = new WeakMap();
 
+// The flows whose draws prune each registry, as the interactors they no longer draw are dropped.
+const subscribed = new WeakMap();
+
 // The interactor of a node of the tree, drawn again as the flow is: its regions are those of its
 // groups, such as the cells of facets, recorded anew as the node is expanded, from the first. The
-// entry of a node is kept as it's drawn again, with what it last selected.
-export function register(renderer, node, index, region) {
+// entry of a node is kept as it's drawn again, with what it last selected. Once the flow is drawn,
+// the interactors it no longer draws are dropped, such as when it's built anew without them.
+export function register(renderer, node, index, region, context) {
   let registry = registries.get(renderer);
   if (!registry) registries.set(renderer, (registry = listen(renderer)));
+  let contexts = subscribed.get(registry);
+  if (!contexts) subscribed.set(registry, (contexts = new WeakSet()));
+  if (context && !contexts.has(context)) {
+    contexts.add(context);
+    context.drawn.add(() => prune(registry));
+  }
   let entry = registry.get(node);
   if (!entry) {
     registry.set(node, (entry = {regions: []}));
@@ -32,21 +42,57 @@ function pointerOf(renderer, event) {
 // The pointer over the node of each renderer, while it's over it.
 const pointers = new WeakMap();
 
+// The pointer is pressed, moved, released and leaves; a press handled by an interactor, such as a
+// brush starting, captures the pointer, so that a drag goes on outside the node.
 function listen(renderer) {
   const registry = new Map();
-  const node = renderer.node();
+  const node = (registry.node = renderer.node());
   const each = (callback) => {
     drop(registry);
-    for (const entry of Array.from(registry.values())) callback(entry);
+    let handled = false;
+    for (const entry of Array.from(registry.values())) if (callback(entry)) handled = true;
+    return handled;
   };
+  // A drag ends where the pointer is released. If the pointer isn't captured, such as one a browser
+  // refuses to, it may be released outside the node, so the window listens for that pointer too.
+  let release = null;
+  const up = (event) => {
+    if (release && event.pointerId !== release.id) return;
+    release?.remove();
+    const point = pointerOf(renderer, event);
+    each((entry) => entry.up?.(point));
+  };
+  node.addEventListener("pointerdown", (event) => {
+    const point = pointerOf(renderer, event);
+    if (!each((entry) => entry.down?.(point))) return;
+    event.preventDefault();
+    try {
+      node.setPointerCapture?.(event.pointerId);
+    } catch {
+      // A pointer that isn't active, such as one of a synthetic event, can't be captured.
+    }
+    if (node.hasPointerCapture?.(event.pointerId) || typeof window === "undefined") return;
+    release?.remove();
+    const id = event.pointerId;
+    const remove = () => {
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      release = null;
+    };
+    release = {id, remove};
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  });
   node.addEventListener("pointermove", (event) => {
     const point = pointerOf(renderer, event);
     pointers.set(registry, point);
-    each((entry) => entry.move(point));
+    each((entry) => entry.move?.(point));
   });
+  node.addEventListener("pointerup", up);
+  node.addEventListener("pointercancel", up);
   node.addEventListener("pointerleave", () => {
     pointers.delete(registry);
-    each((entry) => entry.leave());
+    each((entry) => entry.leave?.());
   });
   return registry;
 }
@@ -54,10 +100,17 @@ function listen(renderer) {
 // Drops the interactors no longer in the tree, such as those of a chart built anew, and what they
 // selected with them.
 function drop(registry) {
+  let dropped = false;
   for (const [key, entry] of Array.from(registry)) {
     if (attached(key)) continue;
     registry.delete(key);
-    entry.leave?.();
+    entry.drop?.();
+    dropped = true;
+  }
+  // Touches pan the page again over a renderer without interactors that drag, such as brushes.
+  if (dropped && !Array.from(registry.values()).some((entry) => entry.touch)) {
+    const style = registry.node?.style;
+    if (style?.touchAction === "none") style.touchAction = "";
   }
 }
 

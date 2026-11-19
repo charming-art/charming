@@ -134,3 +134,14 @@ test("flow.render() draws a composite shape once per group, without the children
     [[1], [4]],
   );
 });
+
+test("the callbacks in the drawn set of a flow's context run after each draw, also of a flow built again", () => {
+  const calls = [];
+  const flow = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+  flow._context.drawn.add(() => calls.push(flow._context.rendered));
+  flow.data([1]).append(cm.circle, {x: 10, y: 10, r: 2});
+  flow.render();
+  flow.data([2]).append(cm.circle, {x: 20, y: 10, r: 2});
+  flow.render();
+  assert.deepStrictEqual(calls, [true, true]);
+});

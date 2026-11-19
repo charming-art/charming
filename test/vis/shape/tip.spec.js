@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import {test} from "vitest";
+import {test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 import {textWidth} from "../../../src/core/textWidth.js";
@@ -262,4 +262,34 @@ test("cm.tip with shared x marks the middle of the rows at the x, such as groupe
   // The bands of A and B are from 0 to 100 and 100 to 200.
   const rules = Array.from(renderer.node().querySelectorAll("line"), (line) => +line.getAttribute("x1"));
   assert.deepStrictEqual(rules, [50, 150]);
+});
+
+test("cm.tip follows its rows at once in a flow with transitions", () => {
+  vi.useFakeTimers();
+  const renderer = cm.svg({width: 200, height: 100});
+  const hover = cm.selection();
+  const root = cm.flow({transition: {duration: 1000}}).renderer(renderer);
+  const data = [
+    {x: 2, y: 3},
+    {x: 8, y: 3},
+  ];
+  root
+    .data(data)
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
+    .add(cm.tip, {filter: hover, channels: {x: "x"}});
+  root.render();
+  const pointerX = () =>
+    +renderer
+      .node()
+      .querySelector("path")
+      .getAttribute("d")
+      .match(/L([\d.]+),/)[1];
+  hover.set("hover", {datums: [data[0]]});
+  vi.advanceTimersByTime(2000);
+  hover.set("hover", {datums: [data[1]]});
+  vi.advanceTimersByTime(50);
+  const x = pointerX();
+  vi.useRealTimers();
+  assert.strictEqual(x, 160);
 });

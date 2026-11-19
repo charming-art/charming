@@ -85,3 +85,41 @@ test("a selection as the filter of a shape of an encoded flow draws the rows it 
   vi.runAllTimers();
   assert.deepStrictEqual(rows, [[], [1]]);
 });
+
+test("selection.set(source, clause) chooses rows by ranges of the values of their datum mapped to pixels", () => {
+  const selection = cm.selection().set("brush", {
+    ranges: [
+      {value: (d) => d.v, map: (v) => v * 10, range: [20, 50]},
+      {value: (d) => d.name, map: (v) => ({a: 0, b: 30, c: 60})[v], range: [0, 40]},
+    ],
+  });
+  const chosen = [
+    {v: 2, name: "a"},
+    {v: 5, name: "b"},
+    {v: 6, name: "a"},
+    {v: 3, name: "c"},
+    {v: undefined, name: "a"},
+  ].map((datum) => selection.test({datum}));
+  assert.deepStrictEqual(chosen, [true, true, false, false, false]);
+});
+
+test("selection.test(row, {except, empty}) ignores the clause of a source, and gives empty without clauses", () => {
+  const selection = cm.selection({resolve: "intersect"}).set("one", {datums: [a, b]});
+  assert.strictEqual(selection.test({datum: c}), false);
+  assert.strictEqual(selection.test({datum: c}, {except: "one"}), false);
+  assert.strictEqual(selection.test({datum: c}, {except: "one", empty: true}), true);
+  selection.set("two", {datums: [b, c]});
+  assert.deepStrictEqual(
+    [a, b, c].map((datum) => selection.test({datum}, {except: "one"})),
+    [false, true, true],
+  );
+});
+
+test("selection.match(selected, other, empty) calls them with the row if they're functions", () => {
+  const selection = cm.selection();
+  const fill = selection.match((row) => row.fill, "gray");
+  assert.strictEqual(fill({fill: "red", datum: a}), "red");
+  selection.set("brush", {datums: [a]});
+  assert.strictEqual(fill({fill: "red", datum: a}), "red");
+  assert.strictEqual(fill({fill: "red", datum: b}), "gray");
+});

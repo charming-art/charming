@@ -1,0 +1,316 @@
+import assert from "node:assert";
+import {afterEach, beforeEach, test, vi} from "vitest";
+import "../../install-canvas-mock.js";
+import * as cm from "../../../src/index.js";
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+function event(node, type, clientX, clientY) {
+  node.dispatchEvent(new MouseEvent(type, {clientX, clientY}));
+  vi.runAllTimers();
+}
+
+// Drags the pointer over a node from a point to another, through a point between them.
+function drag(node, [x0, y0], [x1, y1]) {
+  event(node, "pointerdown", x0, y0);
+  event(node, "pointermove", (x0 + x1) / 2, (y0 + y1) / 2);
+  event(node, "pointermove", x1, y1);
+  event(node, "pointerup", x1, y1);
+}
+
+function click(node, x, y) {
+  event(node, "pointerdown", x, y);
+  event(node, "pointerup", x, y);
+}
+
+// A 100 × 100 plane without margins, x and y from 0 to 10, with a brush and a shape that records
+// the data of the rows it draws, those the selection chooses, each time it's drawn.
+const points = [
+  {x: 1, y: 1},
+  {x: 5, y: 5},
+  {x: 9, y: 9},
+];
+
+function chart(data = points, {brush = cm.brush, channels = {x: "x", y: "y"}, renderer, ...options} = {}) {
+  renderer ??= cm.svg({width: 100, height: 100});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
+    builtin: true,
+  });
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(data)
+    .transform(cm.encode, channels)
+    .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
+    .add(shape, {filter: selection})
+    .add(brush, {as: selection, ...options});
+  root.render();
+  const node = renderer.node();
+  const extent = () =>
+    Array.from(node.querySelectorAll("rect"), (r) => ["x", "y", "width", "height"].map((k) => +r.getAttribute(k)));
+  return {node, selection, drawn, extent, root};
+}
+
+test("cm.brush selects the rows whose points are in the extent dragged, and draws it", () => {
+  const {node, drawn, extent} = chart();
+  // From x 4 to 10 and y 0 to 6, in data units.
+  drag(node, [40, 100], [100, 40]);
+  assert.deepStrictEqual(drawn.at(-1), [points[1]]);
+  assert.deepStrictEqual(extent(), [[40, 40, 60, 60]]);
+});
+
+test("cm.brush selects the rows by their key, if they have one", () => {
+  const data = points.map((d, i) => ({...d, id: `p${i}`}));
+  const {node, selection} = chart(data, {channels: {x: "x", y: "y", key: "id"}});
+  drag(node, [40, 100], [100, 40]);
+  assert.strictEqual(selection.test({key: "p1", datum: {}}), true);
+  assert.strictEqual(selection.test({key: "p0", datum: {}}), false);
+});
+
+test("cm.brushX selects the range of x dragged, across the frame, as a range of the data", () => {
+  const {node, selection, extent} = chart(points, {brush: cm.brushX});
+  drag(node, [30, 50], [70, 50]);
+  assert.deepStrictEqual(extent(), [[30, 0, 40, 100]]);
+  // Any datum is tested by its x, such as one of another view.
+  assert.deepStrictEqual(
+    [{x: 2.9}, {x: 3}, {x: 6}, {x: 7.5}].map((datum) => selection.test({datum})),
+    [false, true, true, false],
+  );
+});
+
+test("cm.brushY selects the range of y dragged, across the frame", () => {
+  const {node, drawn, extent} = chart(points, {brush: cm.brushY});
+  drag(node, [50, 0], [50, 30]);
+  assert.deepStrictEqual(extent(), [[0, 0, 100, 30]]);
+  assert.deepStrictEqual(drawn.at(-1), [points[2]]);
+});
+
+test("cm.brushX with select rows selects the rows under it, and cm.brush with select range its ranges", () => {
+  const rows = chart(points, {brush: cm.brushX, select: "rows"});
+  drag(rows.node, [30, 50], [70, 50]);
+  assert.strictEqual(rows.selection.test({datum: {x: 6}}), false);
+  assert.deepStrictEqual(rows.drawn.at(-1), [points[1]]);
+  const range = chart(points, {select: "range"});
+  drag(range.node, [40, 100], [100, 40]);
+  assert.strictEqual(range.selection.test({datum: {x: 6, y: 3}}), true);
+  assert.strictEqual(range.selection.test({datum: {x: 6, y: 7}}), false);
+});
+
+test("cm.brush keeps its extent in the frame", () => {
+  const renderer = cm.svg({width: 120, height: 120});
+  const selection = cm.selection();
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(points)
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {margin: 10, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
+    .add(cm.brush, {as: selection});
+  root.render();
+  drag(renderer.node(), [50, 50], [200, -50]);
+  const rect = renderer.node().querySelector("rect");
+  assert.deepStrictEqual(
+    ["x", "y", "width", "height"].map((k) => +rect.getAttribute(k)),
+    [50, 10, 60, 40],
+  );
+});
+
+test("cm.brush moves its extent when dragged inside it, and a click clears it", () => {
+  const {node, drawn, extent, selection} = chart();
+  drag(node, [0, 100], [30, 70]);
+  assert.deepStrictEqual(drawn.at(-1), [points[0]]);
+  // Moved by 40 and -40, over the second point.
+  drag(node, [10, 90], [50, 50]);
+  assert.deepStrictEqual(extent(), [[40, 30, 30, 30]]);
+  assert.deepStrictEqual(drawn.at(-1), [points[1]]);
+  click(node, 90, 10);
+  assert.deepStrictEqual(extent(), []);
+  assert.strictEqual(selection.test({datum: points[1]}, {empty: "none"}), "none");
+});
+
+test("cm.brush sets the clause of source, which test may except", () => {
+  const {node, selection} = chart(points, {brush: cm.brushX, source: "x"});
+  drag(node, [30, 50], [70, 50]);
+  assert.strictEqual(selection.test({datum: {x: 9}}), false);
+  assert.strictEqual(selection.test({datum: {x: 9}}, {except: "x", empty: true}), true);
+});
+
+test("cm.brush listens to the pointer over a canvas", () => {
+  const {node, drawn} = chart(points, {renderer: cm.canvas({width: 100, height: 100})});
+  drag(node, [40, 100], [100, 40]);
+  assert.deepStrictEqual(drawn.at(-1), [points[1]]);
+});
+
+// Two cells side by side, each 100 × 100, with a point at x 5 and y 5.
+function facets() {
+  const renderer = cm.svg({width: 200, height: 100});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i])), {
+    builtin: true,
+  });
+  const cells = [
+    ["a", [{x: 5, y: 5, id: 0}]],
+    ["b", [{x: 5, y: 5, id: 1}]],
+  ];
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(cells)
+    .transform(cm.encode, {x: ([name]) => name})
+    .transform(cm.spreadX, {padding: 0})
+    .transform(cm.plane, {margin: 0, x: {axis: null}})
+    .append(cm.g)
+    .data(([, rows]) => rows)
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
+    .add(shape, {filter: selection})
+    .add(cm.brush, {as: selection});
+  root.render();
+  return {node: renderer.node(), drawn, cells};
+}
+
+test("cm.brush in facets brushes one cell at a time, drawn in that cell only", () => {
+  const {node, drawn, cells} = facets();
+  drag(node, [140, 40], [160, 60]);
+  assert.deepStrictEqual(drawn.slice(-1), [cells[1][1][0]]);
+  const rects = () => Array.from(node.querySelectorAll("rect"), (r) => +r.getAttribute("width"));
+  assert.deepStrictEqual(rects(), [20]);
+  // A brush in the other cell starts anew there; the rows drawn as it's dragged are of that cell.
+  drawn.length = 0;
+  drag(node, [40, 40], [60, 60]);
+  assert.deepStrictEqual(Array.from(new Set(drawn)), [cells[0][1][0]]);
+  assert.deepStrictEqual(rects(), [20]);
+});
+
+test("cm.brush of a chart built again without it drops what it selected, once the flow is drawn", async () => {
+  const {node, selection, root} = chart();
+  await Promise.resolve();
+  drag(node, [40, 100], [100, 40]);
+  assert.strictEqual(selection.test({datum: points[1]}), true);
+  await Promise.resolve();
+  root.data([0]).append(cm.circle, {x: 10, y: 10, r: 2});
+  root.render();
+  await Promise.resolve();
+  assert.strictEqual(selection.test({datum: points[1]}), false);
+  // Touches pan the page again over the renderer, as it has no brush.
+  assert.strictEqual(node.style.touchAction, "");
+});
+
+test("cm.brushX in a crossfilter filters the data of the other views by its range, but not its own", () => {
+  const days = [
+    {a: 1, b: 9},
+    {a: 5, b: 5},
+    {a: 9, b: 1},
+  ];
+  const selection = cm.selection({resolve: "intersect"});
+  const view = (field) => {
+    const renderer = cm.svg({width: 100, height: 100});
+    const drawn = [];
+    const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
+      builtin: true,
+    });
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(() => days.filter((d) => selection.test({datum: d}, {except: field, empty: true})))
+      .transform(cm.encode, {x: field, y: () => 0})
+      .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {axis: null}})
+      .add(shape)
+      .add(cm.brushX, {as: selection, source: field});
+    root.render();
+    return {node: renderer.node(), drawn};
+  };
+  const a = view("a");
+  const b = view("b");
+  // Brushing a from 4 to 10 keeps the days whose a is in it in b, and every day in a.
+  drag(a.node, [40, 50], [100, 50]);
+  assert.deepStrictEqual(b.drawn.at(-1), [days[1], days[2]]);
+  assert.deepStrictEqual(a.drawn.at(-1), days);
+  // Brushing b too, from 0 to 6, keeps in a the days whose b is in it, and in b, those of a.
+  drag(b.node, [0, 50], [60, 50]);
+  assert.deepStrictEqual(a.drawn.at(-1), [days[1], days[2]]);
+  assert.deepStrictEqual(b.drawn.at(-1), [days[1], days[2]]);
+});
+
+test("cm.brush follows the pointer at once in a flow with transitions", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const selection = cm.selection();
+  const root = cm.flow({transition: {duration: 1000}}).renderer(renderer);
+  root
+    .data(points)
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
+    .add(cm.circle, {r: 3})
+    .add(cm.brushX, {as: selection});
+  root.render();
+  vi.advanceTimersByTime(2000);
+  const node = renderer.node();
+  const width = () => +node.querySelector("rect")?.getAttribute("width");
+  node.dispatchEvent(new MouseEvent("pointerdown", {clientX: 20, clientY: 50}));
+  node.dispatchEvent(new MouseEvent("pointermove", {clientX: 40, clientY: 50}));
+  vi.advanceTimersByTime(50);
+  assert.strictEqual(width(), 20);
+  node.dispatchEvent(new MouseEvent("pointermove", {clientX: 80, clientY: 50}));
+  vi.advanceTimersByTime(50);
+  assert.strictEqual(width(), 60);
+});
+
+test("cm.brush keeps touches from panning the page over its renderer, so that they drag it", () => {
+  const {node} = chart();
+  assert.strictEqual(node.style.touchAction, "none");
+});
+
+test("cm.brush ends a drag when the pointer is released outside the node, if it isn't captured", () => {
+  const {node, drawn} = chart();
+  event(node, "pointerdown", 40, 100);
+  event(node, "pointermove", 100, 40);
+  window.dispatchEvent(new MouseEvent("pointerup", {clientX: 120, clientY: 40}));
+  vi.runAllTimers();
+  // Moving the pointer back over the node, without a button down, doesn't drag the brush.
+  event(node, "pointermove", 0, 0);
+  assert.deepStrictEqual(drawn.at(-1), [points[1]]);
+});
+
+test("cm.brush is cleared by a click that moves the pointer nowhere", () => {
+  const {node, selection, extent} = chart();
+  drag(node, [40, 100], [100, 40]);
+  event(node, "pointerdown", 10, 10);
+  event(node, "pointermove", 10, 10);
+  event(node, "pointerup", 10, 10);
+  assert.deepStrictEqual(extent(), []);
+  assert.strictEqual(selection.test({datum: points[1]}, {empty: "none"}), "none");
+});
+
+test("cm.brush selects the bars it overlaps, by their boxes, not their middles", () => {
+  // Bars from 0 to 10 high, from x 1 to 3 and from x 5 to 7: the extent from x 25 to 45 overlaps
+  // the first, whose middle is at 20, and neither in range mode tests the middle only.
+  const data = [
+    {x: 1, x1: 3, y: 0, y1: 10},
+    {x: 5, x1: 7, y: 0, y1: 10},
+  ];
+  const channels = {x: "x", x1: "x1", y: "y", y1: "y1"};
+  const rows = chart(data, {brush: cm.brushX, select: "rows", channels});
+  drag(rows.node, [25, 50], [45, 50]);
+  assert.deepStrictEqual(rows.drawn.at(-1), [data[0]]);
+});
+
+test("cm.brushX over bands selects the categories whose bands it overlaps", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const selection = cm.selection();
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(["a", "b", "c", "d"].map((name) => ({name, v: 1})))
+    .transform(cm.encode, {x: "name", y: "v"})
+    .transform(cm.spreadX, {padding: 0})
+    .transform(cm.plane, {margin: 0, x: {axis: null}, y: {axis: null}})
+    .add(cm.rect)
+    .add(cm.brushX, {as: selection});
+  root.render();
+  // The bands are 25 wide; from 30 to 45 overlaps b only, whose middle, 37.5, is in it, and from 45
+  // to 55 overlaps b and c, whose middles are out of it.
+  const chosen = () => ["a", "b", "c", "d"].map((name) => selection.test({datum: {name}}));
+  drag(renderer.node(), [30, 50], [45, 50]);
+  assert.deepStrictEqual(chosen(), [false, true, false, false]);
+  drag(renderer.node(), [46, 50], [54, 50]);
+  assert.deepStrictEqual(chosen(), [false, true, true, false]);
+});

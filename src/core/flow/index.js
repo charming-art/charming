@@ -67,7 +67,8 @@ export function flow({transition} = {}) {
   // The steps built and not yet run, in order, and how deep the steps running or the render are, while
   // which the steps built run right away; flows built otherwise run when they're drawn. The steps
   // built, in order, are kept with the tree once it's drawn, so that the signals they read draw it
-  // again, on the next frame; expansion records what the composite shapes read as they expand.
+  // again, on the next frame; expansion records what the composite shapes read as they expand. The
+  // callbacks in drawn run after each draw, such as to drop what the shapes no longer drawn left.
   const context = {
     root,
     renderer: null,
@@ -80,6 +81,7 @@ export function flow({transition} = {}) {
     stale: false,
     scheduled: false,
     expansion: {context: null, run: null, tracked: true, dirty: false},
+    drawn: new Set(),
   };
   context.expansion.context = context;
   context.request = () => request(context);

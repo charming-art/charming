@@ -258,6 +258,9 @@ function renderContext(context, scheduled) {
     }
     throw error;
   }
+  // Once the flow is drawn, the callbacks given to know it run, such as to drop what the shapes no
+  // longer drawn left.
+  for (const callback of Array.from(context.drawn)) callback();
 }
 
 // Draws a flow again on the next frame, once for any number of changes to the signals it reads, if

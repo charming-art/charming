@@ -267,6 +267,13 @@ test("cm.nearestX of a chart built again drops what the old one selected once it
   assert.strictEqual(selection.test({datum: points[1]}), false);
 });
 
+test("cm.nearestX sets the clause of source, which test may except", () => {
+  const {node, selection} = chart(points, {source: "hover"});
+  move(node, 52, 50);
+  assert.strictEqual(selection.test({datum: points[1]}), true);
+  assert.strictEqual(selection.test({datum: points[1]}, {except: "hover"}), false);
+});
+
 test("cm.nearestX with by tells apart values that are objects, as the selection does", () => {
   const a = {name: "a"};
   const b = {name: "b"};
