@@ -65,6 +65,8 @@ export function flow$append(render, options = {}) {
   if (this._join) throw new Error("Split a joined flow before appending into it: const [a, b] = flow.");
   const flow = this._data ? this : this.data((d) => [d]);
   const node = appendNode(flow, render, options);
+  // A shape marked overlay, such as a tip, is drawn over everything the flow draws, after it.
+  if (render.overlay) Object.defineProperty(node, "_overlay", {value: true});
   this._parent._children.push(node);
   const state = step(this._context, () => ({groups: flow._groups, values: null, branches: null}));
   return new Flow(state, null, node, this._context);
@@ -88,7 +90,9 @@ function appendNode(flow, render, options) {
       // strings name the fields of its data.
       const resolved = context?.resolve ? context.resolve(options, context) : options;
       const value = valueOf(bound ? rowsOf(bound, group) : group, resolved, bound);
-      return {I, render, options, value: {...bound, ...value}, group, context};
+      // The rows drawn are those that pass the filter option, if any, keeping their indices.
+      const F = value.filter;
+      return {I: F ? I.filter((i) => F[i]) : I, render, options, value: {...bound, ...value}, group, context};
     });
   });
   return new Node(state, [], flow._parent, typeof flow._data !== "function");

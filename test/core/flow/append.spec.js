@@ -140,3 +140,100 @@ test("flow.append(shape, options) keeps strings that don't name a bound channel 
   assert.deepStrictEqual(calls[0].text, ["name"]);
   assert.deepStrictEqual(calls[0].fill, ["steelblue"]);
 });
+
+// A builtin shape that records the rows it draws and their values.
+function drawn() {
+  const calls = [];
+  const shape = Object.assign((renderer, I, value) => calls.push({I, value}), {builtin: true});
+  return [shape, calls];
+}
+
+test("flow.append(shape, {filter}) draws the rows that pass the filter, keeping their indices", () => {
+  const [shape, calls] = drawn();
+  render((root) => root.data([1, 2, 3, 4]).append(shape, {filter: (d) => d % 2 === 0, x: (d) => d * 10}));
+  assert.deepStrictEqual(calls[0].I, [1, 3]);
+  assert.deepStrictEqual(calls[0].value.x, [10, 20, 30, 40]);
+});
+
+test("flow.append(shape, {filter}) takes a constant, an array or a bound channel", () => {
+  const [shape, calls] = drawn();
+  render((root) => {
+    const bound = root.data([1, 2, 3]).transform(cm.bind, {selected: (d) => d > 1});
+    bound.append(shape, {filter: false});
+    bound.append(shape, {filter: [true, false, true]});
+    bound.append(shape, {filter: "selected"});
+  });
+  assert.deepStrictEqual(
+    calls.map(({I}) => I),
+    [[], [0, 2], [1, 2]],
+  );
+});
+
+test("flow.append(shape, {filter}) filters the rows of each group", () => {
+  const [shape, calls] = drawn();
+  render((root) =>
+    root
+      .data([[1, 2], [3]])
+      .append(cm.g)
+      .data((d) => d)
+      .append(shape, {filter: (d) => d !== 2}),
+  );
+  assert.deepStrictEqual(
+    calls.map(({I}) => I),
+    [[0], [0]],
+  );
+});
+
+test("flow.append(shape) draws a shape marked overlay over everything the flow draws, where it's nested", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const mark = (fill, overlay) =>
+    Object.assign((renderer) => renderer.rect({x: 0, y: 0, width: 1, height: 1, fill}), {
+      builtin: true,
+      overlay,
+    });
+  const cell = root.data([{x: 10, y: 20}]).append(cm.g, {x: (d) => d.x, y: (d) => d.y});
+  cell.data([0]).append(mark("overlay", true));
+  cell.data([0]).append(mark("nested"));
+  root.data([0]).append(mark("later"));
+  root.render();
+  const rects = Array.from(renderer.node().querySelectorAll("rect"), (rect) => rect.getAttribute("fill"));
+  assert.deepStrictEqual(rects, ["nested", "later", "overlay"]);
+  // It's drawn under the translations of the rows it's nested in.
+  const overlay = renderer.node().querySelector('rect[fill="overlay"]');
+  assert.match(overlay.parentNode.getAttribute("transform") ?? "", /translate\(10,\s*20\)/);
+});
+
+test("flow.append(shape) draws an overlay where it's nested, even after a draw that threw while drawing one", () => {
+  let fail = true;
+  const overlay = Object.assign(() => {}, {builtin: true, overlay: true});
+  const child = Object.assign(
+    (renderer) => {
+      if (fail) throw new Error("overlay failed");
+      renderer.rect({x: 0, y: 0, width: 1, height: 1});
+    },
+    {builtin: true},
+  );
+  // The overlay is nested in a translated cell, and its rows translate what's in them; both draws
+  // are on the same renderer.
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const draw = () => {
+    root
+      .data([{x: 10, y: 20}])
+      .append(cm.g, {x: (d) => d.x, y: (d) => d.y})
+      .data([0])
+      .append(overlay, {x: 1, y: 1})
+      .append(child);
+    root.render();
+  };
+  assert.throws(draw, /overlay failed/);
+  fail = false;
+  draw();
+  // The rect is drawn under the two translations only, not in the groups the throw left open.
+  const transforms = [];
+  for (let node = renderer.node().querySelector("rect").parentNode; node !== renderer.node(); node = node.parentNode) {
+    transforms.unshift(node.getAttribute("transform")?.replace(/\s/g, "") ?? null);
+  }
+  assert.deepStrictEqual(transforms, ["translate(10,20)", "translate(1,1)"]);
+});

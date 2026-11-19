@@ -1,6 +1,7 @@
 import {bind} from "../../core/transform/bind.js";
 import {isColor} from "../color.js";
 import {scaledKeys} from "./scales.js";
+import {Selection} from "../selection.js";
 
 const field = (name) => (d) => d[name];
 
@@ -63,7 +64,11 @@ export function isField(key, value) {
 // encoded flow read the fields of the datum of each row, and those of cm.annotate the fields of its
 // own data.
 export function fieldOptions(options, channels = new Set(), field = (name) => (d) => d.datum?.[name]) {
-  const resolve = (key, value) => (isField(key, value) && !channels.has(value) ? field(value) : value);
+  const resolve = (key, value) => {
+    // A selection given as a filter draws the rows it chooses.
+    if (key === "filter" && value instanceof Selection) return (d) => value.test(d);
+    return isField(key, value) && !channels.has(value) ? field(value) : value;
+  };
   const resolved = {};
   for (const [key, value] of Object.entries(options)) {
     const state = stages.has(key) && value !== null && typeof value === "object" && !Array.isArray(value);
@@ -104,9 +109,18 @@ export function encode(flow, data, options = {}) {
     else if (scaledKeys.includes(key) && (typeof channel === "function" || Array.isArray(channel))) hints[key] = {};
   }
   // The hints of the channels encoded again are replaced, and the others are kept. The shapes added
-  // to an encoded flow read the strings of their channels as fields, like cm.encode.
+  // to an encoded flow read the strings of their channels as fields, like cm.encode. So are the
+  // accessors of the channels, by which interactions choose rows by the value of a channel in the
+  // data, such as every row at the date hovered.
+  const accessors = Object.fromEntries(Object.entries(channels).filter(([, channel]) => typeof channel === "function"));
   return bind(flow, data, channels).map((context) => {
     const kept = Object.entries(context.hints ?? {}).filter(([key]) => !(key in options));
-    return {...context, hints: {...Object.fromEntries(kept), ...hints}, resolve: resolveFields};
+    const keptAccessors = Object.entries(context.accessors ?? {}).filter(([key]) => !(key in options));
+    return {
+      ...context,
+      hints: {...Object.fromEntries(kept), ...hints},
+      resolve: resolveFields,
+      accessors: {...Object.fromEntries(keptAccessors), ...accessors},
+    };
   });
 }

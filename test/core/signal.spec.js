@@ -236,3 +236,15 @@ test("a step that throws before it reads the signal that woke it still wakes whe
     [[1], [3]],
   );
 });
+
+test("a signal read by the filter of a shape draws the rows that pass it again when it changes", () => {
+  const rows = [];
+  const shape = Object.assign((renderer, I) => rows.push(I), {builtin: true});
+  const min = cm.signal(1);
+  const flow = root();
+  flow.data([1, 2, 3]).append(shape, {filter: (d) => d >= min.value});
+  flow.render();
+  min.value = 3;
+  vi.runAllTimers();
+  assert.deepStrictEqual(rows, [[0, 1, 2], [2]]);
+});

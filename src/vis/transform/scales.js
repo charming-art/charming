@@ -524,7 +524,7 @@ function parentRows(flow, n) {
 // The origin of the j-th group of a node in the coordinates of the root: the shapes of a node,
 // such as cm.g, are drawn at the point of each row of their parent, so the origin of a group is
 // the sum of the points of the rows it's drawn under, up to the root.
-function originOf(node, j) {
+export function originOf(node, j) {
   const parent = node?._parent;
   if (!parent?._data) return [0, 0];
   let n = 0;

@@ -9,6 +9,12 @@ import {withInsets} from "../inset.js";
 // The tree is kept from draw to draw while groups change, so they're computed anew for each draw.
 let offsetsOf = new WeakMap();
 
+// The shapes marked overlay, such as tips, are drawn over everything the flow draws, after it, under
+// the translations of the rows they were drawn in: those deferred as the tree is drawn, and the
+// translations of the rows being drawn.
+let overlays = null;
+const translations = [];
+
 function offsets(node) {
   let O = offsetsOf.get(node);
   if (O) return O;
@@ -67,31 +73,40 @@ function renderNode(renderer, node, index, context, path, scope, time, pick) {
     renderer.save();
     renderer.clip(clip);
   }
-  if (builtin) {
-    renderer.begin?.({path: `${scope}${path}`, scope, index, I, value, group});
-    // Its rows may clip what they draw to their boxes, by fractions from each side.
-    render(withInsets(renderer, I, value), I, value, options, group);
-    renderer.end?.();
-  }
-  const rows = children.length ? (pick === undefined ? I : [pick]) : [];
-  for (let i = 0; i < rows.length; i++) {
-    const k = rows[i];
-    // A keyframe isn't a group in space: its rows are moments, which share one scope.
-    const translated = value && !keyframe;
-    if (translated) {
-      const {x: X = [], y: Y = [], rotate: R = []} = value;
-      const x = X[k] ?? 0;
-      const y = Y[k] ?? 0;
-      const r = R[k];
-      renderer.save();
-      renderer.translate(x, y);
-      if (r !== undefined) renderer.rotate(r);
+  // What's saved is restored even if drawing throws, so that the renderer isn't left inside a group,
+  // such as a clip or a translation, for the next draw.
+  try {
+    if (builtin) {
+      renderer.begin?.({path: `${scope}${path}`, scope, index, I, value, group});
+      // Its rows may clip what they draw to their boxes, by fractions from each side.
+      render(withInsets(renderer, I, value), I, value, options, group);
+      renderer.end?.();
     }
-    const rowScope = `${scope}${path}[${keyframe ? "k" : rowOf(value, group, index, k)}]`;
-    renderChildren(renderer, children, (child) => childIndex(child, node, index, k), context, path, rowScope, time);
-    if (translated) renderer.restore();
+    const rows = children.length ? (pick === undefined ? I : [pick]) : [];
+    for (let i = 0; i < rows.length; i++) {
+      const k = rows[i];
+      // A keyframe isn't a group in space: its rows are moments, which share one scope.
+      const translated = value && !keyframe;
+      if (translated) {
+        const {x: X = [], y: Y = [], rotate: R = []} = value;
+        const x = X[k] ?? 0;
+        const y = Y[k] ?? 0;
+        const r = R[k];
+        renderer.save();
+        renderer.translate(x, y);
+        if (r !== undefined) renderer.rotate(r);
+        translations.push([x, y, r]);
+      }
+      const rowScope = `${scope}${path}[${keyframe ? "k" : rowOf(value, group, index, k)}]`;
+      try {
+        renderChildren(renderer, children, (child) => childIndex(child, node, index, k), context, path, rowScope, time);
+      } finally {
+        if (translated) (renderer.restore(), translations.pop());
+      }
+    }
+  } finally {
+    if (clip) renderer.restore();
   }
-  if (clip) renderer.restore();
 }
 
 // Draws the children of a row. With keyframes, the keyframes among them form a sequence, the rows of
@@ -125,6 +140,10 @@ function renderChildren(renderer, children, indexOf, context, path, scope, time)
     // A node without values for the group, such as the marks of a transform that resolved none,
     // draws nothing.
     if (!child._data?.[j]) continue;
+    if (child._overlay && overlays) {
+      overlays.push({child, j, path: `${path}/${c}`, scope, time, translations: translations.slice()});
+      continue;
+    }
     if (time && child._data[j]?.render.keyframe) {
       // Keyframes without rows have no moment to draw.
       if (moment?.child !== child) continue;
@@ -171,9 +190,10 @@ function expand(nodes, context) {
     if (!data) continue;
     if (data.length && !data[0].render.builtin) {
       const children = node._children;
-      node._made = data.map(({render, I, value, options, context: bound}) => {
+      node._made = data.map(({render, I, value, options, group, context: bound}, index) => {
         node._children = [];
-        render(new Flow(concrete([I]), I, node, context), value, {...bound, options});
+        // A composite also receives the data of its group and which group it is, among its node's.
+        render(new Flow(concrete([I]), I, node, context), value, {...bound, options, group, index});
         return node._children;
       });
       node._children = children;
@@ -259,6 +279,32 @@ function draw(context, again) {
   tracking(context.expansion, () => drawTree(context, again));
 }
 
+// Draws the tree, then the overlays deferred as it's drawn, each under the translations it was drawn
+// under; an overlay in an overlay is drawn with it.
+function renderRoot(renderer, children, context, time) {
+  // A draw starts with no translations, even if the last threw while drawing an overlay.
+  translations.length = 0;
+  const deferred = (overlays = []);
+  try {
+    renderChildren(renderer, children, () => 0, context, "", "", time);
+  } finally {
+    overlays = null;
+    translations.length = 0;
+  }
+  for (const {child, j, path, scope, time, translations: T} of deferred) {
+    renderer.save();
+    for (const [x, y, r] of T) {
+      renderer.translate(x, y);
+      if (r !== undefined) renderer.rotate(r);
+    }
+    try {
+      renderNode(renderer, child, j, context, path, scope, time);
+    } finally {
+      renderer.restore();
+    }
+  }
+}
+
 function drawTree(context, again) {
   const {root, renderer} = context;
   const children = root._children;
@@ -275,7 +321,7 @@ function drawTree(context, again) {
       const target = recorder();
       time.m = m;
       time.timings = [];
-      renderChildren(target, children, () => 0, context, "", "", time);
+      renderRoot(target, children, context, time);
       scenes.push({primitives: target.recorded, timing: sceneTiming(time.timings)});
     }
     play(context.transitionState, renderer, scenes, transition);
@@ -289,7 +335,7 @@ function drawTree(context, again) {
   if (again && !transition) renderer.erase?.();
   // The children are drawn as in the scenes of keyframes, with the same paths, so that a render
   // after keyframes matches what they show.
-  renderChildren(target, children, () => 0, context, "", "");
+  renderRoot(target, children, context);
   if (transition) animate(context.transitionState, renderer, target.recorded, transition);
   else if (renderer.render) renderer.render();
 }

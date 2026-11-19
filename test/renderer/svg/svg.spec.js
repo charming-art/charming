@@ -238,3 +238,16 @@ test("svg.text(options) paints the stroke under the fill with paintOrder stroke,
   assert.strictEqual(halo.getAttribute("paint-order"), "stroke");
   assert.strictEqual(plain.getAttribute("paint-order"), null);
 });
+
+test("svg.render() removes what was drawn in a group before, if nothing is drawn in it again", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  renderer.save();
+  renderer.translate(10, 10);
+  renderer.rect({x: 0, y: 0, width: 10, height: 10});
+  renderer.restore();
+  renderer.erase();
+  renderer.save();
+  renderer.restore();
+  renderer.render();
+  assert.strictEqual(renderer.node().querySelectorAll("rect").length, 0);
+});

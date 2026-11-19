@@ -1,0 +1,123 @@
+import {register} from "../interaction/registry.js";
+import {originOf} from "../transform/scales.js";
+
+// The box of a row on the screen, from its position to its extents, such as a bar or a stacked
+// segment, else its point, and its middle.
+function pointsOf(I, {x: X = [], x1: X1, y: Y = [], y1: Y1}, [ox, oy]) {
+  return I.map((i) => {
+    const x = ox + (X[i] ?? 0);
+    const y = oy + (Y[i] ?? 0);
+    const x1 = X1 ? ox + X1[i] : x;
+    const y1 = Y1 ? oy + Y1[i] : y;
+    return {
+      i,
+      x0: Math.min(x, x1),
+      x1: Math.max(x, x1),
+      y0: Math.min(y, y1),
+      y1: Math.max(y, y1),
+      x: (x + x1) / 2,
+      y: (y + y1) / 2,
+    };
+  });
+}
+
+// The distance from a point to a range, zero inside it.
+function gap(v, v0, v1) {
+  return v < v0 ? v0 - v : v > v1 ? v - v1 : 0;
+}
+
+// The row of a region nearest the pointer, by the distance to its box weighted along each axis, so
+// that the bar under the pointer is picked rather than a shorter one whose middle is nearer; of rows
+// as near, such as segments sharing an edge, the one whose middle is nearest. A row is picked if it's
+// within maxDistance. The regions under the pointer are searched, such as the cell of a facet, or
+// the only one there is, such as the plot of a chart, as the pointer may be near it from its margins.
+function nearestOf([px, py], regions, [kx, ky], maxDistance) {
+  const inside = regions.filter(({left, right, top, bottom}) => px >= left && px <= right && py >= top && py <= bottom);
+  const candidates = inside.length ? inside : regions.length === 1 ? regions : [];
+  let nearest = null;
+  let min = Infinity;
+  let minMiddle = Infinity;
+  for (const region of candidates) {
+    for (const point of region.points) {
+      const d = Math.hypot(kx * gap(px, point.x0, point.x1), ky * gap(py, point.y0, point.y1));
+      const middle = Math.hypot(kx * (point.x - px), ky * (point.y - py));
+      if (d < min || (d === min && middle < minMiddle)) [min, minMiddle, nearest] = [d, middle, {region, point}];
+    }
+  }
+  return min <= maxDistance ? nearest : null;
+}
+
+// What a selection compares a value by, like InternSet: its primitive value, such as a date by its
+// time, else the object itself.
+function keyOf(value) {
+  return value !== null && typeof value === "object" ? value.valueOf() : value;
+}
+
+// The clause of the row picked, and what tells it apart from others, compared as the clause
+// matches: by default, the row, by its key if it has one, else its datum; by a channel, such as by:
+// "x", every row with the same value of it in the data, such as every series at the date hovered,
+// from the accessor of the channel that cm.encode recorded.
+function clauseOf({region, point: {i}}, by) {
+  const {group, value, accessors = {}} = region;
+  const datum = group[i];
+  if (by !== undefined && accessors[by]) {
+    const v = accessors[by](datum);
+    return [
+      {value: accessors[by], values: [v]},
+      {kind: by, id: keyOf(v)},
+    ];
+  }
+  const key = value.key?.[i];
+  if (key !== undefined) return [{keys: [key]}, {kind: "key", id: keyOf(key)}];
+  return [{datums: [datum]}, {kind: "datum", id: datum}];
+}
+
+const same = (a, b) => a === b || (a && b && a.kind === b.kind && Object.is(a.id, b.id));
+
+function interactor(weights) {
+  // An interactor: it draws nothing, but listens to the pointer over the renderer, and sets the
+  // clause of the row nearest it in a selection, given as as, or removes it when the pointer leaves
+  // or is too far, more than maxDistance pixels; with by, it chooses every row with the same value
+  // of a channel, such as by: "x". It searches the rows of its flow in cm.plane, and in facets, those
+  // of the cell under the pointer.
+  function nearest(flow, value, {frame, group, index, accessors, options = {}} = {}) {
+    const {as: selection, by, maxDistance = 40} = options;
+    if (!selection) return;
+    const node = flow._parent;
+    const renderer = flow.renderer();
+    const [ox, oy] = originOf(node, index);
+    const {width, height} = renderer._props;
+    const {left = 0, right = width, top = 0, bottom = height} = frame ?? {};
+    const entry = register(renderer, node, index, {
+      left: left + ox,
+      right: right + ox,
+      top: top + oy,
+      bottom: bottom + oy,
+      points: pointsOf(flow._data, value, [ox, oy]),
+      group,
+      value,
+      accessors,
+    });
+    // The clause is set only when the row picked changes, as setting it draws the flow again.
+    const set = (picked) => {
+      const [clause, id] = picked ? clauseOf(picked, by) : [null, undefined];
+      if (same(id, entry.last)) return;
+      entry.last = id;
+      selection.set(node, clause);
+    };
+    entry.move = (point) => set(nearestOf(point, entry.regions, weights, maxDistance));
+    entry.leave = () => set(null);
+  }
+  // An interactor receives its options as they are, such as its selection.
+  nearest.raw = true;
+  return nearest;
+}
+
+// Like Plot's pointerX, the nearest row along x, then along y.
+export const nearestX = interactor([1, 0.01]);
+
+// Like Plot's pointerY, the nearest row along y, then along x.
+export const nearestY = interactor([0.01, 1]);
+
+// The nearest row by distance.
+export const nearest = interactor([1, 1]);
