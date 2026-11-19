@@ -2,6 +2,7 @@ import {flow$add} from "./add.js";
 import {flow$branch, flow$iterator} from "./branch.js";
 import {flow$append} from "./append.js";
 import {flow$call} from "./call.js";
+import {flow$pipe} from "./pipe.js";
 import {flow$data} from "./data.js";
 import {flow$datum} from "./datum.js";
 import {flow$transform} from "./transform.js";
@@ -47,6 +48,7 @@ Object.defineProperties(Flow.prototype, {
 
 Object.defineProperties(Flow.prototype, {
   call: {value: flow$call},
+  pipe: {value: flow$pipe},
   append: {value: flow$append},
   add: {value: flow$add},
   branch: {value: flow$branch},

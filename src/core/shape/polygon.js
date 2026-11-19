@@ -1,10 +1,10 @@
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
 function isFlatArray(value) {
   return Array.isArray(value) && !Array.isArray(value[0]);
 }
 
-export const polygon = define((renderer, I, value) => {
+export const polygon = primitive((renderer, I, value) => {
   if (!I.length) return;
   const {
     x: X = [],

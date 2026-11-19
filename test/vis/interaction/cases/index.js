@@ -12,6 +12,7 @@ export {visInteractionLegendHide} from "./vis-interaction-legend-hide.js";
 export {visInteractionLegendLines} from "./vis-interaction-legend-lines.js";
 export {visInteractionLegendTransition} from "./vis-interaction-legend-transition.js";
 export {visInteractionLine} from "./vis-interaction-line.js";
+export {visInteractionMarkBarY} from "./vis-interaction-mark-bar-y.js";
 export {visInteractionMultiLineY} from "./vis-interaction-multi-line-y.js";
 export {visInteractionMultiLine} from "./vis-interaction-multi-line.js";
 export {visInteractionPieGlyphs} from "./vis-interaction-pie-glyphs.js";

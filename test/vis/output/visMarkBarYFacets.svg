@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300" viewBox="0 0 800 300">
+  <g transform="translate(38.53658536585363,134)">
+    <text x="22.16341463414637" y="-131" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">segment</text>
+    <rect x="22.16341463414637" y="-116" width="10" height="10" fill="#5470c6"></rect>
+    <rect x="116.86341463414638" y="-116" width="10" height="10" fill="#91cc75"></rect>
+    <rect x="204.46341463414637" y="-116" width="10" height="10" fill="#fac858"></rect>
+    <rect x="306.4634146341464" y="-116" width="10" height="10" fill="#ee6666"></rect>
+    <text x="36.16341463414637" y="-117" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Almond lovers</text>
+    <text x="130.86341463414638" y="-117" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Berry buyers</text>
+    <text x="218.46341463414637" y="-117" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Carrots-n-more</text>
+    <text x="320.4634146341464" y="-117" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Delicious-n-new</text>
+    <rect x="26.10767400356933" y="-93" width="35.49833432480667" height="219" fill="#5470c6"></rect>
+    <rect x="65.55026769779897" y="16.5" width="35.49833432480668" height="109.5" fill="#91cc75"></rect>
+    <rect x="104.9928613920286" y="71.25" width="35.49833432480665" height="54.75" fill="#fac858"></rect>
+    <rect x="144.43545508625823" y="103.1875" width="35.49833432480665" height="22.8125" fill="#ee6666"></rect>
+    <line x1="22.16341463414637" y1="126" x2="16.16341463414637" y2="126" stroke="currentColor" stroke-width="1"></line>
+    <line x1="22.16341463414637" y1="97.484375" x2="16.16341463414637" y2="97.484375" stroke="currentColor" stroke-width="1"></line>
+    <line x1="22.16341463414637" y1="68.96874999999999" x2="16.16341463414637" y2="68.96874999999999" stroke="currentColor" stroke-width="1"></line>
+    <line x1="22.16341463414637" y1="40.453125" x2="16.16341463414637" y2="40.453125" stroke="currentColor" stroke-width="1"></line>
+    <line x1="22.16341463414637" y1="11.937499999999993" x2="16.16341463414637" y2="11.937499999999993" stroke="currentColor" stroke-width="1"></line>
+    <line x1="22.16341463414637" y1="-16.578124999999993" x2="16.16341463414637" y2="-16.578124999999993" stroke="currentColor" stroke-width="1"></line>
+    <line x1="22.16341463414637" y1="-45.09375" x2="16.16341463414637" y2="-45.09375" stroke="currentColor" stroke-width="1"></line>
+    <line x1="22.16341463414637" y1="-73.609375" x2="16.16341463414637" y2="-73.609375" stroke="currentColor" stroke-width="1"></line>
+    <text x="13.16341463414637" y="126" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0</text>
+    <text x="13.16341463414637" y="97.484375" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">500</text>
+    <text x="13.16341463414637" y="68.96874999999999" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">1,000</text>
+    <text x="13.16341463414637" y="40.453125" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">1,500</text>
+    <text x="13.16341463414637" y="11.937499999999993" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">2,000</text>
+    <text x="13.16341463414637" y="-16.578124999999993" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">2,500</text>
+    <text x="13.16341463414637" y="-45.09375" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">3,000</text>
+    <text x="13.16341463414637" y="-73.609375" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">3,500</text>
+  </g>
+  <g transform="translate(223.90243902439025,134)">
+    <rect x="20.424747174300997" y="34.749999999999986" width="35.49833432480667" height="91.25000000000001" fill="#5470c6"></rect>
+    <rect x="59.86734086853064" y="43.875" width="35.49833432480667" height="82.125" fill="#91cc75"></rect>
+    <rect x="99.30993456276028" y="71.25" width="35.49833432480665" height="54.75" fill="#fac858"></rect>
+    <rect x="138.7525282569899" y="103.1875" width="35.49833432480665" height="22.8125" fill="#ee6666"></rect>
+  </g>
+  <g transform="translate(594.6341463414634,134)">
+    <rect x="9.05889351576443" y="89.5" width="35.49833432480667" height="36.5" fill="#5470c6"></rect>
+    <rect x="48.50148720999407" y="71.25" width="35.49833432480668" height="54.75" fill="#91cc75"></rect>
+    <rect x="87.94408090422371" y="89.5" width="35.49833432480666" height="36.5" fill="#fac858"></rect>
+    <rect x="127.38667459845333" y="103.1875" width="35.49833432480666" height="22.8125" fill="#ee6666"></rect>
+  </g>
+  <g transform="translate(409.2682926829268,134)">
+    <rect x="14.741820345032673" y="107.75" width="35.4983343248067" height="18.25" fill="#5470c6"></rect>
+    <rect x="54.18441403926234" y="98.625" width="35.4983343248067" height="27.375" fill="#91cc75"></rect>
+    <rect x="93.62700773349201" y="89.5" width="35.49833432480668" height="36.5" fill="#fac858"></rect>
+    <rect x="133.06960142772166" y="103.1875" width="35.49833432480668" height="22.8125" fill="#ee6666"></rect>
+  </g>
+  <line x1="121.9512195121951" y1="268" x2="121.9512195121951" y2="268" stroke="currentColor" stroke-width="1"></line>
+  <line x1="307.3170731707317" y1="268" x2="307.3170731707317" y2="268" stroke="currentColor" stroke-width="1"></line>
+  <line x1="492.6829268292683" y1="268" x2="492.6829268292683" y2="268" stroke="currentColor" stroke-width="1"></line>
+  <line x1="678.0487804878048" y1="268" x2="678.0487804878048" y2="268" stroke="currentColor" stroke-width="1"></line>
+  <text x="121.9512195121951" y="271" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Auburn, AL</text>
+  <text x="307.3170731707317" y="271" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Birmingham, AL</text>
+  <text x="492.6829268292683" y="271" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Durham, NC</text>
+  <text x="678.0487804878048" y="271" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Gainesville, FL</text>
+  <text x="400" y="287" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">market</text>
+</svg>

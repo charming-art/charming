@@ -12,6 +12,7 @@ export {polygon} from "./shape/polygon.js";
 export {point} from "./shape/point.js";
 export {path} from "./shape/path.js";
 export {text} from "./shape/text.js";
+export {mark, primitive, shape} from "./shape/define.js";
 export {bind} from "./transform/bind.js";
 export {scale} from "./transform/scale.js";
 export {fit} from "./transform/fit.js";

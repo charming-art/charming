@@ -21,24 +21,28 @@ export function flow$branch(...branches) {
     }
   }
   const data = flows.map((flow) => flow._data);
-  const state = step(this._context, () => {
-    const groups = [];
-    const values = [];
-    const counts = [];
-    for (const flow of flows) {
-      const n = flow._groups.length;
-      for (let j = 0; j < n; j++) {
-        groups.push(flow._groups[j]);
-        values.push(flow._values?.[j]);
+  const state = step(
+    this._context,
+    () => {
+      const groups = [];
+      const values = [];
+      const counts = [];
+      for (const flow of flows) {
+        const n = flow._groups.length;
+        for (let j = 0; j < n; j++) {
+          groups.push(flow._groups[j]);
+          values.push(flow._values?.[j]);
+        }
+        counts.push({count: n, data: flow._data});
       }
-      counts.push({count: n, data: flow._data});
-    }
-    const hasValues = flows.some((flow) => flow._values);
-    if (hasValues && !flows.every((flow) => flow._values)) {
-      throw new Error("Either every branch or none binds channels, such as with cm.encode, before the join.");
-    }
-    return {groups, values: hasValues ? values : null, branches: counts};
-  });
+      const hasValues = flows.some((flow) => flow._values);
+      if (hasValues && !flows.every((flow) => flow._values)) {
+        throw new Error("Either every branch or none binds channels, such as with cm.encode, before the join.");
+      }
+      return {groups, values: hasValues ? values : null, branches: counts};
+    },
+    this._parent,
+  );
   return new Flow(state, data, this._parent, this._context, data);
 }
 
@@ -48,13 +52,17 @@ export function* flow$iterator() {
   const join = this._join;
   if (!join) return yield this;
   for (let b = 0; b < join.length; b++) {
-    const state = step(this._context, () => {
-      const {groups, values, branches} = force(this._state);
-      let start = 0;
-      for (let k = 0; k < b; k++) start += branches[k].count;
-      const end = start + branches[b].count;
-      return {groups: groups.slice(start, end), values: values ? values.slice(start, end) : null, branches: null};
-    });
+    const state = step(
+      this._context,
+      () => {
+        const {groups, values, branches} = force(this._state);
+        let start = 0;
+        for (let k = 0; k < b; k++) start += branches[k].count;
+        const end = start + branches[b].count;
+        return {groups: groups.slice(start, end), values: values ? values.slice(start, end) : null, branches: null};
+      },
+      this._parent,
+    );
     yield new Flow(state, join[b], this._parent, this._context);
   }
 }

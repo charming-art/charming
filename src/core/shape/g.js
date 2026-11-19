@@ -1,3 +1,3 @@
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
-export const g = define(() => {});
+export const g = primitive(() => {});

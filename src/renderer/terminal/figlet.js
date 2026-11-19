@@ -1,6 +1,6 @@
-import {define} from "../../core/shape/define.js";
+import {primitive} from "../../core/shape/define.js";
 
-export const figlet = define((renderer, I, value) => {
+export const figlet = primitive((renderer, I, value) => {
   if (!renderer.figlet) throw new Error("cm.figlet requires the terminal renderer.");
   const {
     text: T = [],

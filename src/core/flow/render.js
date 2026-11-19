@@ -60,8 +60,7 @@ function renderNode(renderer, node, index, context, path, scope, time, pick) {
   if (!builtin) {
     // A composite shape draws the shapes it made for the group when the tree was expanded, as
     // children of its own, such as the keyframes it made, which play one moment at a time.
-    const made = node._made?.[index] ?? [];
-    renderChildren(renderer, made, () => 0, context, `${path}/m`, scope, time);
+    renderMade(renderer, node, index, context, path, scope, time);
   }
   // A shape is clipped to the clip shape of its context, such as the frame of cm.plane, if its clip
   // option says so, else if the context's does, such as cm.plane({clip: true}), on renderers that
@@ -82,7 +81,8 @@ function renderNode(renderer, node, index, context, path, scope, time, pick) {
       render(withInsets(renderer, I, value), I, value, options, group);
       renderer.end?.();
     }
-    const rows = children.length ? (pick === undefined ? I : [pick]) : [];
+    // A mark that returned an outlet draws what's appended to it there, with what it made.
+    const rows = children.length && !node._outlets ? (pick === undefined ? I : [pick]) : [];
     for (let i = 0; i < rows.length; i++) {
       const k = rows[i];
       // A keyframe isn't a group in space: its rows are moments, which share one scope.
@@ -156,6 +156,44 @@ function renderChildren(renderer, children, indexOf, context, path, scope, time)
   }
 }
 
+// Draws the shapes a composite made for a group: those of its flow once, and those nested in its
+// rows, such as the chart a mark makes for each row, at each row, all of a row together, like the
+// shapes appended to a composite. What's appended to a mark that returned an outlet is drawn with
+// them, as if appended to the outlet: once, or at each row if the outlet is nested in its rows.
+function renderMade(renderer, node, index, context, path, scope, time) {
+  const made = new Set(node._made?.[index]);
+  const outlet = node._outlets?.[index];
+  const appended = outlet ? node._children : [];
+  const once = Array.from(made).filter((child) => child._shared);
+  const rows = Array.from(made).filter((child) => !child._shared);
+  (outlet?.rows ? rows : once).push(...appended);
+  renderChildren(renderer, once, (child) => (made.has(child) ? 0 : outlet.offset), context, `${path}/m`, scope, time);
+  if (!rows.length) return;
+  const {I, value = {}, group} = node._data[index];
+  for (let p = 0; p < I.length; p++) {
+    const k = I[p];
+    const at = (child) => (made.has(child) ? p : outlet.offset + p);
+    const rowScope = `${scope}${path}/m[${rowOf(value, group, index, k)}]`;
+    atRow(renderer, value, k, () => renderChildren(renderer, rows, at, context, `${path}/m`, rowScope, time));
+  }
+}
+
+// Draws at the position of row k of a composite's values, if its rows have positions.
+function atRow(renderer, {x: X, y: Y, rotate: R}, k, draw) {
+  if (!X && !Y && !R) return draw();
+  const [x, y, r] = [X?.[k] ?? 0, Y?.[k] ?? 0, R?.[k]];
+  renderer.save();
+  renderer.translate(x, y);
+  if (r !== undefined) renderer.rotate(r);
+  translations.push([x, y, r]);
+  try {
+    draw();
+  } finally {
+    renderer.restore();
+    translations.pop();
+  }
+}
+
 // The timing of the transition into a moment, from the options of its keyframe.
 function timingOf(value = {}, k) {
   const timing = {};
@@ -189,42 +227,75 @@ function expand(nodes, context) {
     const data = node._data;
     if (!data) continue;
     if (data.length && !data[0].render.builtin) {
-      // A composite is expanded again only if its rows changed, as its step ran again, or what it
-      // read as it was expanded changed, such as a signal or the rows of another node, which its own
-      // entry records; else what it made is kept, such as the axes of a chart when a brush moves.
-      const entry = (node._expansion ??= {context, run: null, tracked: true, dirty: false});
-      if (!node._made || node._expanded !== data || entry.dirty) {
-        // It's dirty again if it throws, so that the next render tries again; a signal changed as it
-        // runs makes it dirty, as it's cleared first.
-        entry.dirty = false;
-        const previous = node._made;
-        try {
-          tracking(entry, () => {
-            const children = node._children;
-            try {
-              node._made = data.map(({render, I, value, options, group, context: bound}, index) => {
-                node._children = [];
-                // A composite also receives the data of its group and which group it is, among its
-                // node's.
-                render(new Flow(concrete([I]), I, node, context), value, {...bound, options, group, index});
-                return node._children;
-              });
-            } finally {
-              node._children = children;
-            }
-          });
-        } catch (error) {
-          entry.dirty = true;
-          throw error;
-        }
-        node._expanded = data;
-        // The shapes made before are dropped, and what their expansions read with them.
-        for (const made of previous ?? []) release(made);
-      }
+      expandNode(node, context);
       for (const made of node._made) expand(made, context);
     }
     expand(node._children, context);
   }
+}
+
+// Expands a composite shape, if it isn't, such as as the tree is drawn, or before, as the shapes
+// appended to a mark need where they go. A composite is expanded again only if its rows changed, as
+// its step ran again, or what it read as it was expanded changed, such as a signal or the rows of
+// another node, which its own entry records; else what it made is kept, such as the axes of a chart
+// when a brush moves. A mark may return the flow where what's appended to it goes, its outlet, such
+// as the chart it made.
+export function expandNode(node, context) {
+  const data = node._data;
+  const entry = (node._expansion ??= {context, run: null, tracked: true, dirty: false});
+  if (node._made && node._expanded === data && !entry.dirty) return;
+  // It's dirty again if it throws, so that the next render tries again; a signal changed as it runs
+  // makes it dirty, as it's cleared first.
+  entry.dirty = false;
+  const previous = node._made;
+  context.depth++;
+  try {
+    tracking(entry, () => {
+      const children = node._children;
+      const outlets = [];
+      try {
+        node._made = data.map(({render, I, value, options, group, context: bound}, index) => {
+          node._children = [];
+          node._expanding = index;
+          // A composite also receives the data of its group and which group it is, among its
+          // node's.
+          const outlet = render(new Flow(concrete([I]), I, node, context), value, {...bound, options, group, index});
+          // An outlet is a flow built from the mark's, such as flow.data(data); a mark that returns
+          // another, such as the flow of a shape it appended, has none.
+          if (render.raw && outlet instanceof Flow && outlet._parent === node) outlets[index] = outlet;
+          return node._children;
+        });
+      } finally {
+        node._children = children;
+        node._expanding = null;
+      }
+      node._outlets = outlets.length ? outletsOf(data, outlets) : null;
+    });
+  } catch (error) {
+    entry.dirty = true;
+    throw error;
+  } finally {
+    context.depth--;
+  }
+  node._expanded = data;
+  // The shapes made before are dropped, and what their expansions read with them.
+  for (const made of previous ?? []) release(made);
+}
+
+// Where what's appended to a mark goes, for each of its groups: the groups of its outlet, numbered
+// across the mark's groups, which are those of the outlet's flow, drawn once, or of the mark's rows,
+// with data nested in each row, such as a chart for each row.
+function outletsOf(data, outlets) {
+  let offset = 0;
+  return data.map((_, index) => {
+    const flow = outlets[index];
+    if (!flow) return null;
+    const groups = flow._groups;
+    const values = flow._values ?? groups.map(() => null);
+    const outlet = {flow, offset, groups, values, rows: typeof flow._data === "function"};
+    offset += groups.length;
+    return outlet;
+  });
 }
 
 // Whether a flow has keyframes, which are then animated, from moment to moment.

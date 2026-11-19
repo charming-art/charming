@@ -1,4 +1,4 @@
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
 // A rect can span from x to x1 and from y to y1, in either direction.
 function maybeSpan(value) {
@@ -16,7 +16,7 @@ function maybeSpan(value) {
   return value;
 }
 
-export const rect = define((renderer, I, value, options, group) => {
+export const rect = primitive((renderer, I, value, options, group) => {
   value = maybeSpan(value);
   if (renderer.rects) return renderer.rects(I, value, group);
   const {

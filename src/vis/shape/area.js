@@ -1,6 +1,6 @@
 import {ascending} from "d3-array";
 import {area as d3area} from "d3-shape";
-import {define} from "../../core/shape/define.js";
+import {primitive} from "../../core/shape/define.js";
 import {curveOf, polarContext, seriesGroups} from "./curve.js";
 
 // The points of a series, sorted along the position it runs on, such as x for cm.areaY. A row with a
@@ -53,7 +53,7 @@ function drawArea(renderer, I, value, options, shape, [p, p1, v, v1], center) {
 // Draws one area per series along x, from y1 to y, such as the bands of a stacked area chart. Over
 // the bands of cm.spreadX, it's flat across each bar, so that with curve "bump-x" it's a ribbon
 // between bars. The curve option names a curve of Plot, such as "step" or "bump-x".
-export const areaY = define((renderer, I, value, options = {}) =>
+export const areaY = primitive((renderer, I, value, options = {}) =>
   drawArea(
     renderer,
     I,
@@ -69,7 +69,7 @@ export const areaY = define((renderer, I, value, options = {}) =>
 
 // Draws one area per series along y, from x1 to x, such as the halves of a population pyramid.
 // It mirrors cm.areaY: over the bands of cm.spreadY, it's flat across each bar.
-export const areaX = define((renderer, I, value, options = {}) =>
+export const areaX = primitive((renderer, I, value, options = {}) =>
   drawArea(
     renderer,
     I,
@@ -86,7 +86,7 @@ export const areaX = define((renderer, I, value, options = {}) =>
 // Draws the areas of cm.polar around the center cx and cy: x is the angle and y the outer radius,
 // y1 the inner radius, as for cm.arc. The curve applies in angle and radius, and edges follow the
 // circle, so that a "bump-x" ribbon spirals between the arcs of its bars.
-export const areaRadial = define((renderer, I, value, options = {}) => {
+export const areaRadial = primitive((renderer, I, value, options = {}) => {
   const shape = d3area()
     .x((d) => d[0])
     .y0((d) => d[2])

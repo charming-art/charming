@@ -1661,3 +1661,151 @@ test("cm.plane gives a log time scale a domain without 0", () => {
   assert.strictEqual(enterDelay[0], 1);
   assert.strictEqual(enterDuration[1], 1000);
 });
+
+// A chart of bars made by a mark for each row of its group, of its own data, or of the data of the
+// row.
+const barY = cm.mark((flow, value, {group, options: {data, encode, ...style}}) =>
+  flow
+    .data((i) => (typeof data === "function" ? data(group[i]) : data))
+    .transform(cm.encode, encode)
+    .transform(cm.spreadX)
+    .transform(cm.stackY)
+    .transform(cm.plane)
+    .add(cm.rect, style),
+);
+
+const sales = [
+  {month: "Jan", revenue: 3, region: "North"},
+  {month: "Feb", revenue: 5, region: "North"},
+  {month: "Jan", revenue: 2, region: "South"},
+  {month: "Feb", revenue: 7, region: "South"},
+];
+
+function markup(build) {
+  const renderer = cm.svg({width: 300, height: 200});
+  const root = cm.flow().renderer(renderer);
+  build(root);
+  root.render();
+  return renderer.node().outerHTML;
+}
+
+test("cm.plane(options) in a mark at the root draws the chart drawn at the root", () => {
+  assert.strictEqual(
+    markup((root) => root.append(barY, {data: sales, encode: {x: "month", y: "revenue"}})),
+    markup((root) =>
+      root
+        .data(sales)
+        .transform(cm.encode, {x: "month", y: "revenue"})
+        .transform(cm.spreadX)
+        .transform(cm.stackY)
+        .transform(cm.plane)
+        .add(cm.rect),
+    ),
+  );
+});
+
+test("cm.plane(options) in a mark appended to the rows of a chart draws a chart in each row's cell, like facets", () => {
+  const regions = d3.groups(sales, (d) => d.region).map(([name, sales]) => ({name, sales}));
+  const facets = (root) =>
+    root.data(regions).transform(cm.encode, {x: "name"}).transform(cm.spreadX).transform(cm.plane);
+  assert.strictEqual(
+    markup((root) => facets(root).append(barY, {data: (d) => d.sales, encode: {x: "month", y: "revenue"}})),
+    markup((root) =>
+      facets(root)
+        .append(cm.g)
+        .data((d) => d.sales)
+        .transform(cm.encode, {x: "month", y: "revenue"})
+        .transform(cm.spreadX)
+        .transform(cm.stackY)
+        .transform(cm.plane)
+        .add(cm.rect),
+    ),
+  );
+});
+
+test("cm.plane(options) in a mark draws what's appended to the mark in its chart, as if added to the chart", () => {
+  const chart = (root) =>
+    root
+      .data(sales)
+      .transform(cm.encode, {x: "month", y: "revenue"})
+      .transform(cm.spreadX)
+      .transform(cm.stackY)
+      .transform(cm.plane)
+      .add(cm.rect);
+  const added = (flow) =>
+    flow.add(cm.annotate(cm.link), {y: 4, stroke: "red"}).add(cm.text, {text: "revenue", x: "x", y: "y"});
+  assert.strictEqual(
+    markup((root) => added(root.append(barY, {data: sales, encode: {x: "month", y: "revenue"}}))),
+    markup((root) => added(chart(root))),
+  );
+  // A mark appended in another's chart, such as a chart of a library of charts.
+  const outer = cm.mark((flow, value, {options}) => {
+    added(flow.append(barY, {data: options.data, encode: {x: "month", y: "revenue"}}));
+  });
+  assert.strictEqual(
+    markup((root) => root.append(outer, {data: sales})),
+    markup((root) => added(chart(root))),
+  );
+});
+
+test("cm.plane(options) in a mark appended to the rows of a chart draws what's appended to the mark in each row's chart", () => {
+  const regions = d3.groups(sales, (d) => d.region).map(([name, sales]) => ({name, sales}));
+  const facets = (root) =>
+    root.data(regions).transform(cm.encode, {x: "name"}).transform(cm.spreadX).transform(cm.plane);
+  assert.strictEqual(
+    markup((root) =>
+      facets(root)
+        .append(barY, {data: (d) => d.sales, encode: {x: "month", y: "revenue"}})
+        .add(cm.annotate(cm.link), {y: 4}),
+    ),
+    markup((root) =>
+      facets(root)
+        .append(cm.g)
+        .data((d) => d.sales)
+        .transform(cm.encode, {x: "month", y: "revenue"})
+        .transform(cm.spreadX)
+        .transform(cm.stackY)
+        .transform(cm.plane)
+        .add(cm.rect)
+        .add(cm.annotate(cm.link), {y: 4}),
+    ),
+  );
+});
+
+test("cm.plane(options) in a mark appended to the rows of a chart draws a chart of the mark's own data in each row's cell", () => {
+  const facets = (root) =>
+    root
+      .data(["North", "South"])
+      .transform(cm.encode, {x: (d) => d})
+      .transform(cm.spreadX)
+      .transform(cm.plane);
+  assert.strictEqual(
+    markup((root) => facets(root).append(barY, {data: sales, encode: {x: "month", y: "revenue"}})),
+    markup((root) =>
+      facets(root)
+        .append(cm.g)
+        .data(() => sales)
+        .transform(cm.encode, {x: "month", y: "revenue"})
+        .transform(cm.spreadX)
+        .transform(cm.stackY)
+        .transform(cm.plane)
+        .add(cm.rect),
+    ),
+  );
+});
+
+test("cm.plane(options) in a mark draws an axis appended to the mark instead of its implicit one", () => {
+  assert.strictEqual(
+    markup((root) => root.append(barY, {data: sales, encode: {x: "month", y: "revenue"}}).add(cm.axisY, {grid: true})),
+    markup((root) =>
+      root
+        .data(sales)
+        .transform(cm.encode, {x: "month", y: "revenue"})
+        .transform(cm.spreadX)
+        .transform(cm.stackY)
+        .transform(cm.plane)
+        .add(cm.rect)
+        .add(cm.axisY, {grid: true}),
+    ),
+  );
+});

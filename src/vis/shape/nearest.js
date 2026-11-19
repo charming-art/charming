@@ -1,3 +1,4 @@
+import {mark} from "../../core/shape/define.js";
 import {isPolar, wedgeDistance, wedgesOf} from "../interaction/polar.js";
 import {register} from "../interaction/registry.js";
 import {originOf} from "../transform/scales.js";
@@ -147,8 +148,7 @@ function interactor(weights) {
     entry.leave = entry.drop = () => set(null);
   }
   // An interactor receives its options as they are, such as its selection.
-  nearest.raw = true;
-  return nearest;
+  return mark(nearest);
 }
 
 // Like Plot's pointerX, the nearest row along x, then along y.

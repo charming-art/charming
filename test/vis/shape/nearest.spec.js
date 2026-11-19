@@ -496,3 +496,33 @@ test("cm.nearest in charts in cm.polar nested at points picks a slice near the p
   move(renderer.node(), 180, 50);
   assert.deepStrictEqual(drawn.slice(-1), ["b right"]);
 });
+
+test("cm.nearestX appended to a mark picks the rows of the chart the mark returns, in each row's cell", () => {
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
+    builtin: true,
+  });
+  const scatter = cm.mark((flow, value, {group}) =>
+    flow
+      .data((i) => group[i].points)
+      .transform(cm.encode, {x: "x", y: "y"})
+      .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}}),
+  );
+  const renderer = cm.svg({width: 200, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([{points: points.slice(0, 1)}, {points: points.slice(1)}])
+    .transform(cm.encode, {x: (d, i) => i})
+    .transform(cm.spreadX, {padding: 0})
+    .transform(cm.plane, {margin: 0, x: {axis: null}})
+    .append(scatter)
+    .add(shape, {filter: selection})
+    .add(cm.nearestX, {as: selection});
+  root.render();
+  // The second cell spans 100 to 200: its x 5 is at 150, and 6 at 160.
+  move(renderer.node(), 158, 50);
+  assert.deepStrictEqual(drawn.slice(-2), [[], [points[2]]]);
+  move(renderer.node(), 20, 50);
+  assert.deepStrictEqual(drawn.slice(-2), [[points[0]], []]);
+});

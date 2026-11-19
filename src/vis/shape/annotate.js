@@ -1,3 +1,4 @@
+import {mark} from "../../core/shape/define.js";
 import {link} from "../../core/shape/link.js";
 import {rect} from "../../core/shape/rect.js";
 import {fieldOptions} from "../transform/encode.js";
@@ -115,6 +116,5 @@ export function annotate(shape) {
     });
   }
   // An annotation receives its options as they are, such as accessors of its own data.
-  annotation.raw = true;
-  return annotation;
+  return mark(annotation);
 }

@@ -1,11 +1,11 @@
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
 const defaults = {
   stroke: "#000",
   strokeWidth: 1,
 };
 
-export const link = define((renderer, I, value) => {
+export const link = primitive((renderer, I, value) => {
   const {
     x: X,
     y: Y,

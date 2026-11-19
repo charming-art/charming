@@ -1,6 +1,6 @@
 import {ascending} from "d3-array";
 import {line as d3line} from "d3-shape";
-import {define} from "../../core/shape/define.js";
+import {primitive} from "../../core/shape/define.js";
 import {curveOf, polarContext, seriesGroups} from "./curve.js";
 
 // The points of a series, sorted along the position it runs on, such as x for cm.lineY. A row with
@@ -49,7 +49,7 @@ function drawLine(renderer, I, value, options, shape, [p, p1, v], center) {
 
 // Draws one line per series along x, at y, such as a time series. The curve option names a curve
 // of Plot, such as "step" or "monotone-x".
-export const lineY = define((renderer, I, value, options = {}) =>
+export const lineY = primitive((renderer, I, value, options = {}) =>
   drawLine(
     renderer,
     I,
@@ -63,7 +63,7 @@ export const lineY = define((renderer, I, value, options = {}) =>
 );
 
 // Draws one line per series along y, at x. It mirrors cm.lineY.
-export const lineX = define((renderer, I, value, options = {}) =>
+export const lineX = primitive((renderer, I, value, options = {}) =>
   drawLine(
     renderer,
     I,
@@ -78,7 +78,7 @@ export const lineX = define((renderer, I, value, options = {}) =>
 
 // Draws the lines of cm.polar around the center cx and cy: x is the angle and y the radius. As for
 // cm.areaRadial, the curve applies in angle and radius, and straight segments follow the circle.
-export const lineRadial = define((renderer, I, value, options = {}) => {
+export const lineRadial = primitive((renderer, I, value, options = {}) => {
   const shape = d3line()
     .x((d) => d[0])
     .y((d) => d[1]);

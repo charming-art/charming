@@ -1,6 +1,6 @@
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
-export const line = define((renderer, I, value, options) => {
+export const line = primitive((renderer, I, value, options) => {
   const {close = false} = options;
   const {x: X, y: Y, stroke: S = [], strokeWidth: SW = []} = value;
   if (!I.length) return;

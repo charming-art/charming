@@ -1,6 +1,6 @@
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
-export const point = define((renderer, I, value) => {
+export const point = primitive((renderer, I, value) => {
   const {
     x: X = [],
     y: Y = [],

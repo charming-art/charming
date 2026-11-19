@@ -1,4 +1,5 @@
 import {InternSet} from "d3-array";
+import {mark} from "../../core/shape/define.js";
 import {circle} from "../../core/shape/circle.js";
 import {rect} from "../../core/shape/rect.js";
 import {text} from "../../core/shape/text.js";
@@ -516,7 +517,7 @@ export function topLegends(data, colors, options, maxWidth) {
 // top of the parents' frames, from the left of the grid, or on the right of the grid, past its axes
 // there, with room kept for them; a chart nested elsewhere, such as glyphs at points, or one whose
 // data is shared by its cells, given as an array rather than a function, has none.
-export function legend(flow, value, {scales = {}, frame, guides, index = 0, accessors = {}, options = {}} = {}) {
+function drawLegend(flow, value, {scales = {}, frame, guides, index = 0, accessors = {}, options = {}} = {}) {
   if (frame?.nested && !guides?.legendAt) return;
   const legends = guides?.legends ?? {};
   let entries;
@@ -570,7 +571,7 @@ export function legend(flow, value, {scales = {}, frame, guides, index = 0, acce
 }
 
 // Legends receive their options as they are, such as a tickFormat function, not per datum.
-legend.raw = true;
+export const legend = mark(drawLegend);
 
 // What a value is compared by, like InternSet: its primitive value, such as a date by its time.
 const intern = (value) => (value !== null && typeof value === "object" ? value.valueOf() : value);

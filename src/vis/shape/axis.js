@@ -1,3 +1,4 @@
+import {mark} from "../../core/shape/define.js";
 import {link} from "../../core/shape/link.js";
 import {text} from "../../core/shape/text.js";
 import {polarAxisX, polarAxisY} from "./axisPolar.js";
@@ -170,7 +171,7 @@ function extentOf(range) {
 // the top with anchor "top"; or the angle axis of cm.polar. Its options default to the guides of the
 // plane, such as {x: {axis: "top", grid: true}}; cm.plane draws it implicitly, and an axis added
 // explicitly over the same contexts replaces the implicit one.
-export function axisX(flow, value, {scales = {}, frame, titles, guides, options = {}} = {}) {
+export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, options = {}} = {}) => {
   options = axisOptions(flow, guides, "x", options, [axis, axisX]);
   if (!options) return;
   const {x, y} = scales;
@@ -230,12 +231,12 @@ export function axisX(flow, value, {scales = {}, frame, titles, guides, options 
     textAlign: center ? "center" : labelAnchor === "left" ? "start" : "end",
     textBaseline: isTop ? "bottom" : "top",
   });
-}
+});
 
 // Draws the y axis of the scales recorded by cm.plane, on the left of the chart, like Plot, or on
 // the right with anchor "right"; or the radius axis of cm.polar. Like cm.axisX, its options default
 // to the guides of the plane, and an axis added explicitly replaces the implicit one.
-export function axisY(flow, value, {scales = {}, frame, titles, guides, options = {}} = {}) {
+export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, options = {}} = {}) => {
   options = axisOptions(flow, guides, "y", options, [axis, axisY]);
   if (!options) return;
   const {x, y} = scales;
@@ -314,7 +315,7 @@ export function axisY(flow, value, {scales = {}, frame, titles, guides, options 
     // Turned a quarter counterclockwise, the text sits left of its point, or right of it.
     textBaseline: isRight ? "top" : "bottom",
   });
-}
+});
 
 // Whether a chart draws a legend at its top, from its guides, for a scale it has.
 function hasTopLegend(guides, scales) {
@@ -323,11 +324,8 @@ function hasTopLegend(guides, scales) {
 
 // Draws both axes. The options x and y are the options of each axis, or false to skip it; the
 // other options apply to both.
-export function axis(flow, value, {options = {}, ...context} = {}) {
+export const axis = mark((flow, value, {options = {}, ...context} = {}) => {
   const {x = {}, y = {}, ...shared} = options;
   if (x !== false) axisX(flow, value, {...context, options: {...shared, ...x}});
   if (y !== false) axisY(flow, value, {...context, options: {...shared, ...y}});
-}
-
-// Axes receive their options as they are, such as a tickFormat function, not per datum.
-axis.raw = axisX.raw = axisY.raw = true;
+});

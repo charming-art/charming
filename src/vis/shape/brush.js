@@ -1,3 +1,4 @@
+import {mark} from "../../core/shape/define.js";
 import {rect} from "../../core/shape/rect.js";
 import {signal} from "../../core/signal.js";
 import {register} from "../interaction/registry.js";
@@ -169,9 +170,7 @@ function brusher(dims) {
   }
   // A brush receives its options as they are, such as its selection, and its extent is drawn over
   // the chart.
-  brush.raw = true;
-  brush.overlay = true;
-  return brush;
+  return mark(brush, {overlay: true});
 }
 
 // Brushes along x, such as the dates of a time series.

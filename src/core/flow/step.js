@@ -1,3 +1,5 @@
+import {own} from "../node.js";
+
 // A step of a flow: what a builder records, such as the transform of flow.transform, to run once
 // when it's needed. The steps of a flow's context are queued in the order they're built and run in
 // that order, so that each sees the effects of the ones before it, as when flows ran as they were
@@ -9,10 +11,15 @@
 // the steps whose values it needs, such as its parent's rows. When a signal changes, the steps that
 // read it and the steps that needed theirs are dirty, and run again when they're needed next, so
 // that a flow drawn again computes only what changed. The steps built as another runs are part of
-// what it computes: what they read is its own, and they're built anew as it runs again.
-export function step(context, run) {
+// what it computes: what they read is its own, and they're built anew as it runs again; those
+// built under a node whose steps are their own, such as under a mark's outlet, record what they read
+// themselves, and run again when it changes, as they're needed.
+export function step(context, run, parent) {
   const s = {context, run, state: "pending", value: undefined, queued: false, tracked: false, dirty: false};
-  if (context.depth > 0) return (runStep(s), s);
+  if (context.depth > 0) {
+    if (parent && own(parent)) s.tracked = true;
+    return (runStep(s), s);
+  }
   // Building a flow after it's drawn starts anew, as when an animation draws each frame.
   if (context.rendered) reset(context);
   s.tracked = true;
@@ -20,6 +27,26 @@ export function step(context, run) {
   context.queue.push(s);
   s.queued = true;
   return s;
+}
+
+// A step that runs only when it's needed, rather than in the order it was built, even as another
+// runs, such as where the shapes appended to a mark go, which expands the mark: one never needed,
+// such as of a mark nothing is appended to, never runs. It records what it reads itself, even if
+// it's built as another runs, such as for a mark appended as another mark expands.
+export function lazy(context, run) {
+  const s = {context, run, state: "pending", value: undefined, queued: false, tracked: true, dirty: false, lazy: true};
+  if (context.depth > 0) return s;
+  if (context.rendered) reset(context);
+  context.steps.push(s);
+  return s;
+}
+
+// Records that the step running needs an entry, such as the expansion of a mark, so that it runs
+// again when the entry is redone.
+export function depend(entry) {
+  if (!current || current === entry) return;
+  (current.inputs ??= new Set()).add(entry);
+  (entry.dependents ??= new Set()).add(current);
 }
 
 // A step already run, with its value, such as the root of a flow.
@@ -52,6 +79,7 @@ export function force(s) {
       throw error;
     }
   }
+  if (s.state === "pending" && s.lazy) runStep(s);
   while (s.state === "pending") {
     // Only the steps queued before it run; one that isn't queued has no place in the order.
     if (!s.queued) throw new Error("A step of the flow was never queued.");
@@ -163,11 +191,14 @@ function dirty(s) {
 }
 
 // Forgets what the expansions of the composites among nodes read, and those of the shapes they made,
-// such as when they're made again or their flow is dropped, so that the signals they read no
-// longer draw it.
+// and what the steps of their own read, such as of the shapes appended to a mark's outlet, such as
+// when they're made again or their flow is dropped, so that the signals they read no longer draw
+// it.
 export function release(nodes) {
   for (const node of nodes ?? []) {
     if (node._expansion) unlink(node._expansion);
+    if (node._state?.tracked) unlink(node._state);
+    if (node._appended) unlink(node._appended);
     for (const made of node._made ?? []) release(made);
     release(node._children);
   }

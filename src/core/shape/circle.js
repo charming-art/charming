@@ -1,5 +1,5 @@
 import {center} from "./box.js";
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
 // Like cm.rect, a circle can span from x to x1 and from y to y1, in either order: it's centered in
 // that box, and without r, it fits the box.
@@ -16,7 +16,7 @@ function maybeBox(value, options) {
   return centered;
 }
 
-export const circle = define((renderer, I, value, options, group) => {
+export const circle = primitive((renderer, I, value, options, group) => {
   value = maybeBox(value, options);
   if (renderer.circles) return renderer.circles(I, value, group);
   const {

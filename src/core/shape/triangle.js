@@ -1,6 +1,6 @@
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
-export const triangle = define((renderer, I, value) => {
+export const triangle = primitive((renderer, I, value) => {
   if (renderer.triangles) return renderer.triangles(I, value);
   const {
     x: X,

@@ -16,14 +16,18 @@ export function flow$data(data) {
 
   // The data of each row, numbered across the groups, computed when the flow is needed.
   const flow = this;
-  const state = step(this._context, () => {
-    const groups = flow._groups;
-    const newGroups = [];
-    for (const group of groups) {
-      const n = group.length;
-      for (let i = 0; i < n; i++) newGroups.push(data.call(flow, group[i], i, group, flow));
-    }
-    return {groups: newGroups, values: null, branches: null};
-  });
+  const state = step(
+    this._context,
+    () => {
+      const groups = flow._groups;
+      const newGroups = [];
+      for (const group of groups) {
+        const n = group.length;
+        for (let i = 0; i < n; i++) newGroups.push(data.call(flow, group[i], i, group, flow));
+      }
+      return {groups: newGroups, values: null, branches: null};
+    },
+    this._parent,
+  );
   return new Flow(state, data, this._parent, this._context);
 }

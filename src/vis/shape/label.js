@@ -1,5 +1,5 @@
 import {rgb} from "d3-color";
-import {define} from "../../core/shape/define.js";
+import {primitive} from "../../core/shape/define.js";
 import {formatsOf} from "../../core/shape/text.js";
 import {font} from "../font.js";
 import {polarPoint} from "../transform/scales.js";
@@ -70,7 +70,7 @@ const paints = ["fill", "fillOpacity", "stroke", "strokeOpacity", "strokeWidth"]
 // is black or white by the fill of the mark bound to the flow, and its opacity; with contrast a
 // color, such as a fill given only to the mark, by that color. With halo, a stroke of haloWidth is
 // painted under it.
-export const label = define((renderer, I, value, options = {}) => {
+export const label = primitive((renderer, I, value, options = {}) => {
   // Like cm.text, a position set in the options without its pair is a point, such as {x: (d) =>
   // d.x1} over a bar, rather than an edge of the box.
   const point = (key, key1) => key in options && !(key1 in options);

@@ -1,6 +1,6 @@
 import {format as numberFormat} from "d3-format";
 import {center} from "./box.js";
-import {define} from "./define.js";
+import {primitive} from "./define.js";
 
 // Like cm.circle, a text can be centered in a box from x to x1 and from y to y1; it's then aligned
 // at its center along each position that spans, unless an alignment is given.
@@ -23,7 +23,7 @@ export function formatsOf(F) {
   });
 }
 
-export const text = define((renderer, I, value, options) => {
+export const text = primitive((renderer, I, value, options) => {
   value = maybeBox(value, options);
   const {
     text: T = [],

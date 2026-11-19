@@ -1,3 +1,4 @@
+import {mark} from "../../core/shape/define.js";
 import {register} from "../interaction/registry.js";
 import {originOf} from "../transform/scales.js";
 import {clauseOf, nearestOf, regionOf, same} from "./nearest.js";
@@ -20,7 +21,7 @@ function clauseOfPicks(picks) {
 // by, it selects every row with the same value of a channel, such as by: "fill" for a series. Like
 // cm.nearest, it picks the rows by their boxes, or in cm.polar, their wedges, and in facets, those
 // of the cell clicked.
-export function toggle(flow, value, {frame, group, index, accessors, options = {}} = {}) {
+export const toggle = mark((flow, value, {frame, group, index, accessors, options = {}} = {}) => {
   const {as: selection, by, maxDistance = 4, source = flow._parent} = options;
   if (!selection) return;
   const node = flow._parent;
@@ -59,7 +60,4 @@ export function toggle(flow, value, {frame, group, index, accessors, options = {
     if (selection._uses(source) && entry.picks.length) set([]);
   };
   entry.drop = () => selection.set(source, null);
-}
-
-// A toggle receives its options as they are, such as its selection.
-toggle.raw = true;
+});

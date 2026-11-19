@@ -453,12 +453,22 @@ export function withSeries(context) {
   return Z ? {...context, value: {...value, z: Z}, derived: [...(context.derived ?? []), "z"]} : context;
 }
 
+// Whether a node doesn't place what's drawn in it: a keyframe, a moment in time rather than a
+// place, or a composite whose rows have no positions, such as a mark at the root that makes a chart.
+function unplaced(node) {
+  const data = node._data;
+  if (!data?.length) return false;
+  const {render} = data[0];
+  if (render.keyframe) return true;
+  return !render.builtin && data.every(({value}) => !value?.x && !value?.y);
+}
+
 // Whether a flow is nested in a mark, such as flow.append(cm.g).data((d) => d.rows), rather
-// than at the root of the chart.
+// than at the root of the chart, such as in a keyframe at the root, or a chart made by a mark at
+// the root.
 export function isNested(flow) {
-  // Keyframes are moments in time, not places, so a chart in a keyframe at the root is at the root.
   let node = flow._parent;
-  while (node !== flow._context.root && node._data?.[0]?.render.keyframe) node = node._parent;
+  while (node !== flow._context.root && unplaced(node)) node = node._parent;
   return node !== flow._context.root;
 }
 
@@ -509,12 +519,17 @@ export function polarPoint({cx, cy}, r, a) {
 
 // The parent row of each context of a nested flow: the groups of flow.data((d) => d.rows) are
 // numbered across the rows of all the parent's groups, as when they're rendered. The branches of a
-// joined flow are each numbered from the first row, as each is drawn on its own.
+// joined flow are each numbered from the first row, as each is drawn on its own. In a composite as
+// it expands, such as a mark that makes a chart for each row, they're numbered across the rows it
+// draws, of the group it's making shapes for.
 function parentRows(flow, n) {
   const counts = flow._branches?.map(({count}) => count) ?? [n];
+  const parent = flow._parent;
+  const i = parent._expanding;
   return counts.flatMap((count) => {
+    if (i !== null && i !== undefined) return parent._data[i].I.slice(0, count).map((k) => [parent._data[i], k, i]);
     const rows = [];
-    flow._parent._data.forEach((entry, i) => {
+    parent._data.forEach((entry, i) => {
       for (let k = 0; k < entry.group.length && rows.length < count; k++) rows.push([entry, k, i]);
     });
     return rows;

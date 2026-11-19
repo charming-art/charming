@@ -272,3 +272,138 @@ test("flow.append(shape, options) draws the values as they are without a project
   );
   assert.deepStrictEqual(calls[0].value.x, [1, 2]);
 });
+
+// A mark that draws nothing of its own and returns the flow of the data given as data, at x, as its
+// outlet, counting how many times it's made.
+function outletOf(made = {count: 0}) {
+  return cm.mark((flow, value, {group, options: {data}}) => {
+    made.count++;
+    const rows = typeof data === "function" ? flow.data((i) => data(group[i])) : flow.data(data);
+    return rows.transform(cm.bind, {x: (d) => d, y: 0});
+  });
+}
+
+const circles = (renderer) =>
+  Array.from(renderer.node().querySelectorAll("circle"), (circle) => [
+    +circle.getAttribute("cx"),
+    circle.parentNode.getAttribute("transform"),
+  ]);
+
+test("flow.append(mark) returns a flow whose shapes are appended to the outlet the mark returns", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root.append(outletOf(), {data: [10, 20]}).append(cm.circle, {x: "x", y: "y", r: 2});
+  root.render();
+  assert.deepStrictEqual(circles(renderer), [
+    [10, null],
+    [20, null],
+  ]);
+});
+
+test("flow.append(mark) appends to the outlet of each row, at the row, for an outlet nested in the mark's rows", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([[1], [2, 3]])
+    .transform(cm.bind, {x: (d, i) => i * 50, y: 0})
+    .append(outletOf(), {data: (d) => d})
+    .append(cm.circle, {x: "x", y: "y", r: 2});
+  root.render();
+  assert.deepStrictEqual(circles(renderer), [
+    [1, "translate(0,0)"],
+    [2, "translate(50,0)"],
+    [3, "translate(50,0)"],
+  ]);
+});
+
+test("flow.append(mark) appends to the rows of a mark that returns no outlet, as for other shapes", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const none = cm.mark((flow) => {
+    flow.append(cm.rect, {x: 0, y: 0, width: 1, height: 1});
+  });
+  root
+    .data([1, 2])
+    .transform(cm.bind, {x: (d) => d * 10, y: 0})
+    .append(none)
+    .append(cm.circle, {x: 0, y: 0, r: 2});
+  root.render();
+  assert.deepStrictEqual(circles(renderer), [
+    [0, "translate(10,0)"],
+    [0, "translate(20,0)"],
+  ]);
+});
+
+test("flow.append(mark) takes a flow a mark returns for its outlet only if it's built from the mark's", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const other = cm.mark((flow) => flow.data([5]).append(cm.rect, {x: 0, y: 0, width: 1, height: 1}));
+  root.data([1]).transform(cm.bind, {x: 30, y: 0}).append(other).append(cm.circle, {x: 0, y: 0, r: 2});
+  root.render();
+  assert.deepStrictEqual(circles(renderer), [[0, "translate(30,0)"]]);
+});
+
+test("a signal read by a shape appended to a mark's outlet draws it again without making the mark again", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const made = {count: 0};
+  const r = cm.signal(2);
+  root.append(outletOf(made), {data: [10, 20]}).append(cm.circle, {x: "x", y: "y", r: () => r.value});
+  root.render();
+  r.value = 4;
+  root.render();
+  assert.strictEqual(made.count, 1);
+  assert.deepStrictEqual(
+    Array.from(renderer.node().querySelectorAll("circle"), (circle) => circle.getAttribute("r")),
+    ["4", "4"],
+  );
+});
+
+test("the shapes appended to a mark's outlet follow it when the mark is made again", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const n = cm.signal(1);
+  const first = cm.mark((flow) => flow.data([10, 20, 30].slice(0, n.value)).transform(cm.bind, {x: (d) => d, y: 0}));
+  root.append(first).append(cm.circle, {x: "x", y: "y", r: 2});
+  root.render();
+  n.value = 3;
+  root.render();
+  assert.deepStrictEqual(
+    circles(renderer).map(([x]) => x),
+    [10, 20, 30],
+  );
+});
+
+test("a signal read by a shape appended to a mark's outlet as another mark expands draws it again without making either mark again", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const made = {inner: 0, outer: 0};
+  const r = cm.signal(2);
+  const inner = cm.mark((flow) => {
+    made.inner++;
+    return flow.data([10, 20]).transform(cm.bind, {x: (d) => d, y: 0});
+  });
+  const outer = cm.mark((flow) => {
+    made.outer++;
+    flow.append(inner).append(cm.circle, {x: "x", y: "y", r: () => r.value});
+  });
+  root.append(outer);
+  root.render();
+  r.value = 4;
+  root.render();
+  assert.deepStrictEqual(made, {inner: 1, outer: 1});
+  assert.deepStrictEqual(
+    Array.from(renderer.node().querySelectorAll("circle"), (circle) => circle.getAttribute("r")),
+    ["4", "4"],
+  );
+});
+
+test("flow.append(mark) gives what's appended to it the groups of an outlet with many rows", () => {
+  const n = 150000;
+  const perRow = cm.mark((flow) => flow.data((i) => [i]));
+  const appended = cm
+    .flow()
+    .data(Array.from({length: n}, (_, i) => i))
+    .append(perRow);
+  assert.strictEqual(appended._groups.length, n);
+});

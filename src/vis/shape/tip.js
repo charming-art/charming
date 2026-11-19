@@ -1,4 +1,5 @@
 import {InternMap} from "d3-array";
+import {shape} from "../../core/shape/define.js";
 import {link} from "../../core/shape/link.js";
 import {path} from "../../core/shape/path.js";
 import {rect} from "../../core/shape/rect.js";
@@ -171,7 +172,7 @@ function beside(p, w, h, [x0, x1, y0, y1], {top, right, bottom, left}, axis, anc
 // slice, and a shared box is outside the spoke at the angle shared, or with shared "y", outside the
 // ring at the radius shared; the rule is that spoke or ring, an arc in a sector, and anchor doesn't
 // apply.
-export function tip(flow, value, {frame, scales = {}, group, index, accessors = {}, options = {}} = {}) {
+function drawTip(flow, value, {frame, scales = {}, group, index, accessors = {}, options = {}} = {}) {
   const I = flow._data;
   if (!I.length) return;
   const {shared, channels, format, rule} = options;
@@ -335,4 +336,4 @@ function rankOf(order, value) {
 
 // A tip is drawn over everything, such as the marks and axes of its chart, and of the charts it's
 // nested in, such as the labels of facets.
-tip.overlay = true;
+export const tip = shape(drawTip, {overlay: true});

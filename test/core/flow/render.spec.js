@@ -145,3 +145,39 @@ test("the callbacks in the drawn set of a flow's context run after each draw, al
   flow.render();
   assert.deepStrictEqual(calls, [true, true]);
 });
+
+test("flow.render() draws the shapes a composite makes in the rows of its group at each row, and those of its flow once", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const rows = cm.shape((flow) => {
+    flow.append(cm.rect, {x: 0, y: 0, width: 1, height: 1});
+    flow.data((i) => [i]).append(cm.circle, {x: 0, y: 0, r: (d) => d + 1});
+  });
+  root.data([0, 1]).append(rows, {x: (d) => d * 10, y: 5});
+  root.render();
+  // The rects of its flow, one per row, are drawn once, as they are.
+  const rects = Array.from(renderer.node().querySelectorAll("rect"));
+  assert.ok(rects.length === 2 && rects.every((rect) => rect.parentNode === renderer.node()));
+  assert.deepStrictEqual(
+    Array.from(renderer.node().querySelectorAll("circle"), (circle) => [
+      circle.getAttribute("r"),
+      circle.parentNode.getAttribute("transform"),
+    ]),
+    [
+      ["1", "translate(0,5)"],
+      ["2", "translate(10,5)"],
+    ],
+  );
+});
+
+test("flow.render() draws the shapes a composite makes in rows without positions as they are", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const rows = cm.mark((flow) => flow.data((i) => [i]).append(cm.circle, {x: 0, y: 0, r: (d) => d + 1}));
+  root.data([0, 1]).append(rows);
+  root.render();
+  assert.strictEqual(
+    renderer.node().innerHTML,
+    '<circle cx="0" cy="0" r="1"></circle><circle cx="0" cy="0" r="2"></circle>',
+  );
+});
