@@ -6,7 +6,7 @@ import {flow$data} from "./data.js";
 import {flow$datum} from "./datum.js";
 import {flow$transform} from "./transform.js";
 import {flow$renderer} from "./renderer.js";
-import {flow$render} from "./render.js";
+import {flow$clear, flow$render, request} from "./render.js";
 import {flow$finished} from "./finished.js";
 import {Node} from "../node.js";
 import {concrete, force} from "./step.js";
@@ -56,6 +56,7 @@ Object.defineProperties(Flow.prototype, {
   transform: {value: flow$transform},
   renderer: {value: flow$renderer},
   render: {value: flow$render},
+  clear: {value: flow$clear},
   finished: {value: flow$finished},
 });
 
@@ -64,7 +65,23 @@ Object.defineProperties(Flow.prototype, {
 export function flow({transition} = {}) {
   const root = new Node();
   // The steps built and not yet run, in order, and how deep the steps running or the render are, while
-  // which the steps built run right away; flows built otherwise run when they're drawn.
-  const context = {root, renderer: null, transition, queue: [], depth: 0};
+  // which the steps built run right away; flows built otherwise run when they're drawn. The steps
+  // built, in order, are kept with the tree once it's drawn, so that the signals they read draw it
+  // again, on the next frame; expansion records what the composite shapes read as they expand.
+  const context = {
+    root,
+    renderer: null,
+    transition,
+    queue: [],
+    depth: 0,
+    steps: [],
+    rendered: false,
+    cleared: false,
+    stale: false,
+    scheduled: false,
+    expansion: {context: null, run: null, tracked: true, dirty: false},
+  };
+  context.expansion.context = context;
+  context.request = () => request(context);
   return new Flow(concrete([[0]]), [0], root, context);
 }

@@ -10,7 +10,8 @@ export function intro(node, root, draw, wait = 1500) {
       await root.finished();
       await sleep(wait);
       if (!node.isConnected) break;
-      root.render();
+      // The chart is cleared, so that its marks exit, then built again, so that they enter.
+      root.clear().render();
       await root.finished();
       await sleep(300);
       if (!node.isConnected) break;

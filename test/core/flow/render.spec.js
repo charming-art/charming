@@ -35,13 +35,29 @@ test("flow.render() on a child flow renders the whole tree from the root", () =>
   assert.strictEqual(callsB.length, 1);
 });
 
-test("flow.render() clears the tree, so rendering again draws nothing new", () => {
-  const [shape, calls] = probe();
+test("flow.render() keeps the tree, so rendering again draws it again, until flow.clear()", () => {
+  const [shape, calls] = drawn();
   const root = cm.flow().renderer(cm.canvas({width: 10, height: 10}));
-  root.append(shape, {});
+  root.data([1, 2]).append(shape);
   root.render();
   root.render();
-  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls.length, 2);
+  root.clear();
+  root.render();
+  assert.strictEqual(calls.length, 2);
+});
+
+test("flow.render() starts anew when the flow is built after it's drawn, as for each frame of an animation", () => {
+  const [shape, calls] = drawn();
+  const root = cm.flow().renderer(cm.canvas({width: 10, height: 10}));
+  root.data([1]).append(shape, {v: (d) => d});
+  root.render();
+  root.data([2]).append(shape, {v: (d) => d});
+  root.render();
+  assert.deepStrictEqual(
+    calls.map((d) => d.v),
+    [[1], [2]],
+  );
 });
 
 test("flow.render() renders children for each index of the parent in order", () => {

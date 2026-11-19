@@ -15,6 +15,8 @@ export function transitionWipe() {
   ];
   let shown = true;
   const frame = () => {
+    // Hidden, the chart is cleared, so that its marks exit.
+    if (!shown) root.clear();
     if (shown) {
       for (const [i, {name, state}] of wipes.entries()) {
         root.data([0]).append(cm.rect, {

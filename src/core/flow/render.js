@@ -1,12 +1,13 @@
 import {Flow} from "./index.js";
-import {concrete, discard, flush} from "./step.js";
+import {concrete, discard, flush, replay, reset, tracking} from "./step.js";
 import {animate, play, stopSequence, transitionOptions} from "../transition/index.js";
 import {recorder} from "../transition/record.js";
 import {withInsets} from "../inset.js";
 
 // The first row of each group of a node, across all its groups: the groups of a child flow, such
 // as flow.data((d) => d.children), are numbered across the rows of all the parent's groups.
-const offsetsOf = new WeakMap();
+// The tree is kept from draw to draw while groups change, so they're computed anew for each draw.
+let offsetsOf = new WeakMap();
 
 function offsets(node) {
   let O = offsetsOf.get(node);
@@ -192,32 +193,76 @@ function hasKeyframe(nodes) {
 }
 
 export function flow$render() {
+  renderContext(this._context, false);
+  return this;
+}
+
+// Clears what the flow has drawn and built, such as to draw nothing until the flow is built again.
+export function flow$clear() {
   const context = this._context;
+  // What it drew is still shown, so the next render erases it, even with nothing to draw.
+  if (context.rendered) context.cleared = true;
+  reset(context);
+  return this;
+}
+
+// Draws a flow's tree: the steps whose reads changed run again, in the order they were built, then
+// the steps built run, the composite shapes are expanded, and the tree is drawn. The flows built as
+// composites expand, such as an axis's ticks, run as they're built, and what they read is recorded,
+// so that a signal read by an axis draws the flow again. The tree is kept once it's drawn, so that
+// drawing it again draws what changed, until the flow is built anew. A render that throws discards
+// what was built, so that the next one, such as the next frame of an animation, starts anew rather
+// than throwing the same error; one drawn again for a signal keeps it, so that the next change may
+// draw it.
+function renderContext(context, scheduled) {
   if (!context.renderer) throw new Error("No renderer: call flow.renderer(renderer) before flow.render().");
-  // The steps built run first, in the order they were built, then the composite shapes are expanded,
-  // and the tree is drawn; the flows built as composites expand, such as an axis's ticks, run as
-  // they're built. A render that throws discards what
-  // was built, as one that draws does, so that the next one, such as the next frame of an animation,
-  // starts anew rather than throwing the same error.
   try {
+    // A tree drawn again replaces what it drew, rather than drawing over it like a new frame, as does
+    // one drawn after the flow is cleared. What changes as it's drawn draws it again on the next frame.
+    const again = context.rendered || context.cleared;
+    context.stale = false;
+    replay(context);
     flush(context);
     context.depth++;
     try {
-      return draw.call(this);
+      draw(context, again);
     } finally {
       context.depth--;
     }
+    context.rendered = true;
+    context.cleared = false;
   } catch (error) {
-    context.root._children = [];
-    discard(context, error);
+    if (!scheduled) {
+      discard(context, error);
+      reset(context);
+    }
     throw error;
   }
 }
 
-function draw() {
-  const context = this._context;
+// Draws a flow again on the next frame, once for any number of changes to the signals it reads, if
+// it's drawn and anything changed by then, such as when it's drawn before.
+export function request(context) {
+  if (context.scheduled) return;
+  context.scheduled = true;
+  const frame = () => {
+    context.scheduled = false;
+    if (context.rendered && context.stale) renderContext(context, true);
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(frame);
+  else setTimeout(frame, 0);
+}
+
+// The composite shapes expand and the tree is drawn with what they read recorded, so that a signal
+// read by an axis, or by a shape as it draws, draws the flow again.
+function draw(context, again) {
+  tracking(context.expansion, () => drawTree(context, again));
+}
+
+function drawTree(context, again) {
   const {root, renderer} = context;
   const children = root._children;
+  offsetsOf = new WeakMap();
   expand(children, context);
   if (!context.transitionState) context.transitionState = {};
   // With keyframes, each moment is recorded as a scene, and the scenes are played in turn, with
@@ -233,20 +278,18 @@ function draw() {
       renderChildren(target, children, () => 0, context, "", "", time);
       scenes.push({primitives: target.recorded, timing: sceneTiming(time.timings)});
     }
-    root._children = [];
     play(context.transitionState, renderer, scenes, transition);
-    return this;
+    return;
   }
   // With transitions, what's drawn is recorded, then animated from what the renderer shows; without,
   // a sequence of keyframes playing is stopped first, so that it doesn't draw over the new chart.
   const transition = transitionOptions(context.transition);
   if (!transition) stopSequence(context.transitionState);
   const target = transition ? recorder() : renderer;
+  if (again && !transition) renderer.erase?.();
   // The children are drawn as in the scenes of keyframes, with the same paths, so that a render
   // after keyframes matches what they show.
   renderChildren(target, children, () => 0, context, "", "");
-  root._children = [];
   if (transition) animate(context.transitionState, renderer, target.recorded, transition);
   else if (renderer.render) renderer.render();
-  return this;
 }

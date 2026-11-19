@@ -5,5 +5,6 @@ export {visTransitionGroupedBar} from "./vis-transition-grouped-bar.js";
 export {visTransitionGroupedBarByX} from "./vis-transition-grouped-bar-by-x.js";
 export {visTransitionNightingale} from "./vis-transition-nightingale.js";
 export {visTransitionPointKeyframe} from "./vis-transition-point-keyframe.js";
+export {visTransitionSignal} from "./vis-transition-signal.js";
 export {visTransitionWheel} from "./vis-transition-wheel.js";
 export {visTransitionWipe} from "./vis-transition-wipe.js";

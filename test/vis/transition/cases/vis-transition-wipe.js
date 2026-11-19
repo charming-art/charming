@@ -12,6 +12,8 @@ export async function visTransitionWipe() {
   const root = cm.flow({transition: {duration: 1000}}).renderer(renderer);
   let shown = true;
   const frame = () => {
+    // Hidden, the chart is cleared, so that its marks exit.
+    if (!shown) root.clear();
     if (shown) {
       root
         .data(data)

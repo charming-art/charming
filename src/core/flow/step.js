@@ -4,23 +4,27 @@
 // built, such as a renderer resized by cm.plane before a chart nested in it reads its size. While a
 // step runs, or while the flow renders, the steps built then run right away, such as the flows that
 // an axis builds as it draws. A step keeps what it runs, so that it may run again.
+//
+// As a step built with the flow runs, it records what it reads: the signals, such as n.value, and
+// the steps whose values it needs, such as its parent's rows. When a signal changes, the steps that
+// read it and the steps that needed theirs are dirty, and run again when they're needed next, so
+// that a flow drawn again computes only what changed. The steps built as another runs are part of
+// what it computes: what they read is its own, and they're built anew as it runs again.
 export function step(context, run) {
-  const s = {context, run, state: "pending", value: undefined, queued: false};
-  if (context.depth > 0) runStep(s);
-  else (context.queue.push(s), (s.queued = true));
+  const s = {context, run, state: "pending", value: undefined, queued: false, tracked: false, dirty: false};
+  if (context.depth > 0) return (runStep(s), s);
+  // Building a flow after it's drawn starts anew, as when an animation draws each frame.
+  if (context.rendered) reset(context);
+  s.tracked = true;
+  context.steps.push(s);
+  context.queue.push(s);
+  s.queued = true;
   return s;
 }
 
 // A step already run, with its value, such as the root of a flow.
 export function done(value) {
-  return {context: null, run: null, state: "done", value, queued: false};
-}
-
-// Drops the steps queued in a context, failed with an error, such as when a render throws, so that
-// reading one of them throws it again rather than running the steps queued since.
-export function discard(context, error) {
-  for (const s of context.queue) Object.assign(s, {state: "failed", value: error, queued: false});
-  context.queue.length = 0;
+  return {context: null, run: null, state: "done", value, queued: false, tracked: false, dirty: false};
 }
 
 // The state of a flow whose rows are known as it's built, such as the root's.
@@ -28,10 +32,26 @@ export function concrete(groups) {
   return done({groups, values: null, branches: null});
 }
 
-// The value of a step: the steps queued before it run first, in order. An error is thrown again
-// by the steps that depend on the one that threw it.
+// The step running, which records what it reads.
+let current = null;
+
+// The value of a step: the steps queued before it run first, in order, and a step whose reads
+// changed runs again. An error is thrown again by the steps that depend on the one that threw it.
 export function force(s) {
   const {context} = s;
+  if (current && current !== s && s.run) {
+    (current.inputs ??= new Set()).add(s);
+    (s.dependents ??= new Set()).add(current);
+  }
+  if (s.dirty) {
+    s.dirty = false;
+    try {
+      runStep(s);
+    } catch (error) {
+      s.dirty = true;
+      throw error;
+    }
+  }
   while (s.state === "pending") {
     // Only the steps queued before it run; one that isn't queued has no place in the order.
     if (!s.queued) throw new Error("A step of the flow was never queued.");
@@ -47,18 +67,122 @@ export function flush(context) {
   while (context.queue.length) runStep(shift(context));
 }
 
+// Runs again, in the order they were built, the steps of a context whose reads changed.
+export function replay(context) {
+  for (const s of context.steps) if (s.dirty) force(s);
+}
+
+// Drops the steps queued in a context, failed with an error, such as when a render throws, so that
+// reading one of them throws it again rather than running the steps queued since.
+export function discard(context, error) {
+  for (const s of context.queue) Object.assign(s, {state: "failed", value: error, queued: false});
+  context.queue.length = 0;
+}
+
+// Drops what a context has built, such as before a flow is built anew: its tree, its steps, and what
+// they read, so that the signals they read no longer draw it.
+export function reset(context) {
+  for (const s of context.steps) unlink(s);
+  unlink(context.expansion);
+  context.steps.length = 0;
+  context.queue.length = 0;
+  context.root._children = [];
+  context.rendered = false;
+  context.stale = false;
+}
+
+// Runs fn with the reads it makes recorded by an entry of its own, such as the expansion of a flow's
+// composite shapes, which is redone whenever the flow is drawn, so that a signal read by an axis
+// draws the flow again.
+export function tracking(entry, fn) {
+  return record(entry, fn);
+}
+
+// Runs fn as an entry, a step or an expansion, recording what it reads afresh. Once it succeeds, what
+// it no longer reads is forgotten; if it throws, what it read before is kept too, so that the
+// signals that woke it may wake it again, even if it threw before reading them.
+function record(entry, fn) {
+  const {reads, inputs} = entry;
+  entry.reads = null;
+  entry.inputs = null;
+  const previous = current;
+  current = entry;
+  try {
+    const value = fn();
+    if (inputs) for (const input of inputs) if (!entry.inputs?.has(input)) input.dependents?.delete(entry);
+    if (reads) for (const [signal, ref] of reads) signal._readers.delete(ref);
+    return value;
+  } catch (error) {
+    if (inputs) for (const input of inputs) (entry.inputs ??= new Set()).add(input);
+    if (reads) {
+      for (const [signal, ref] of reads) {
+        if (entry.reads?.has(signal)) signal._readers.delete(ref);
+        else (entry.reads ??= new Map()).set(signal, ref);
+      }
+    }
+    throw error;
+  } finally {
+    current = previous;
+  }
+}
+
+// Records that the step running reads a signal. A signal holds its readers weakly, so that a flow no
+// longer in use, such as a chart replaced by another, isn't kept, nor drawn again, by the signals it
+// read; a flow in use keeps its steps.
+export function track(signal) {
+  if (!current) return;
+  const reads = (current.reads ??= new Map());
+  if (reads.has(signal)) return;
+  const ref = new WeakRef(current);
+  reads.set(signal, ref);
+  signal._readers.add(ref);
+}
+
+// Marks the readers of a signal that changed dirty, and what needed them, and asks for their flows
+// to be drawn again.
+export function changed(signal) {
+  for (const ref of Array.from(signal._readers)) {
+    const reader = ref.deref();
+    if (!reader) {
+      signal._readers.delete(ref);
+      continue;
+    }
+    dirty(reader);
+    // A reader already dirty, such as one that threw as the flow was drawn again, is asked again.
+    reader.context.stale = true;
+    reader.context.request?.();
+  }
+}
+
+function dirty(s) {
+  if (s.dirty) return;
+  s.dirty = true;
+  s.context.stale = true;
+  if (s.dependents) for (const d of Array.from(s.dependents)) dirty(d);
+}
+
+// Forgets what a step read, before it runs again or when its flow is dropped.
+function unlink(s) {
+  if (s.inputs) for (const input of s.inputs) input.dependents?.delete(s);
+  if (s.reads) for (const [signal, ref] of s.reads) signal._readers.delete(ref);
+  s.inputs?.clear();
+  s.reads?.clear();
+}
+
 function shift(context) {
   const s = context.queue.shift();
   s.queued = false;
   return s;
 }
 
+// Runs a step. A step built with the flow records its reads afresh; one built as another runs reads
+// on behalf of that one.
 function runStep(s) {
-  const {context} = s;
+  const {context, tracked} = s;
   s.state = "running";
   context.depth++;
   try {
-    s.value = s.run();
+    s.value = tracked ? record(s, s.run) : s.run();
     s.state = "done";
   } catch (error) {
     s.value = error;

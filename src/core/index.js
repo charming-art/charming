@@ -1,4 +1,5 @@
 export {flow} from "./flow/index.js";
+export {signal} from "./signal.js";
 export {circle} from "./shape/circle.js";
 export {link} from "./shape/link.js";
 export {clear} from "./shape/clear.js";
