@@ -1,6 +1,6 @@
 import "../../install-canvas-mock.js";
 import {afterEach, describe, expect, test} from "vitest";
-import {prepareMemo as _prepareMemo} from "../../../src/util/text/prepareMemo.js";
+import {prepareMemo as _prepareMemo} from "../../../src/toolkit/text/prepareMemo.js";
 import * as cm from "../../../src/index.js";
 
 const defaultLayoutFont = {
