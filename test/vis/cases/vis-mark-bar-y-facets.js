@@ -14,7 +14,7 @@ export const visMarkBarYFacets = withSVG(async () => {
         .data(markets)
         .transform(cm.encode, {x: "market"})
         .transform(cm.spreadX)
-        .transform(cm.plane, {x: {tickSize: 0}})
+        .transform(cm.plane, {width: "auto", x: {tickSize: 0}})
         .append(barY, {
           data: (d) => d.rows,
           encode: {x: "segment", y: "value", fill: "segment"},

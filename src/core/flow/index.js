@@ -84,6 +84,7 @@ export function flow({transition} = {}) {
     scheduled: false,
     expansion: {context: null, run: null, tracked: true, dirty: false},
     drawn: new Set(),
+    settling: new Set(),
   };
   context.expansion.context = context;
   context.request = () => request(context);

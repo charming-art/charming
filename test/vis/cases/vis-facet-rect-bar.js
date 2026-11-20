@@ -13,7 +13,7 @@ export const visFacetRectBar = withSVG(async () => {
         .transform(cm.encode, {x: "day", y: "week"})
         .transform(cm.spreadX, {domain: days})
         .transform(cm.spreadY)
-        .transform(cm.plane, {x: {tickSize: 0}, y: {tickSize: 0, tickPadding: 8}})
+        .transform(cm.plane, {width: "auto", x: {tickSize: 0}, y: {tickSize: 0, tickPadding: 8}})
         .append(cm.g)
         .data((cell) => cell.rows)
         .transform(cm.encode, {x: "activity", y: "value", fill: "activity"})

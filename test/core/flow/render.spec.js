@@ -3,6 +3,7 @@ import {test} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 import {probe} from "../../helpers.js";
+import {cleanup, settle} from "../../../src/core/flow/step.js";
 
 // A builtin shape that records the values it draws, in the order it draws them, unlike probe's
 // composite, which records them as the tree is expanded.
@@ -180,4 +181,99 @@ test("flow.render() draws the shapes a composite makes in rows without positions
     renderer.node().innerHTML,
     '<circle cx="0" cy="0" r="1"></circle><circle cx="0" cy="0" r="2"></circle>',
   );
+});
+
+// A transform that leaves its flow as it is and calls f as it runs, with the flow.
+const calling = (f) => (flow, data) => (f(flow), data);
+
+test("flow.render() builds again what a settle callback changed before drawing it, once", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  const r = cm.signal(1);
+  root
+    .data([0])
+    .transform(calling((flow) => settle(flow._context, () => r.value !== 5 && ((r.value = 5), true))))
+    .append(cm.circle, {x: 0, y: 0, r: () => r.value});
+  root.render();
+  assert.strictEqual(renderer.node().querySelector("circle").getAttribute("r"), "5");
+  // What settling changed is drawn, so the flow isn't drawn again on the next frame.
+  assert.strictEqual(root._context.stale, false);
+});
+
+test("flow.render() settles a tree at most three times, and doesn't draw it again on the next frame", () => {
+  const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+  const n = cm.signal(0);
+  let calls = 0;
+  root
+    .data([0])
+    .transform(calling((flow) => settle(flow._context, () => (calls++, (n.value += 1), true))))
+    .append(cm.circle, {x: 0, y: 0, r: () => n.value});
+  root.render();
+  assert.strictEqual(calls, 3);
+  assert.strictEqual(root._context.stale, false);
+});
+
+test("settle(context, fn) outside a step drops fn when the flow is built anew", () => {
+  const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+  let calls = 0;
+  settle(root._context, () => (calls++, false));
+  root.data([0]).append(cm.circle, {x: 0, y: 0, r: 1});
+  root.render();
+  root.data([0]).append(cm.circle, {x: 0, y: 0, r: 1});
+  root.render();
+  assert.strictEqual(calls, 1);
+});
+
+test("cleanup(fn) is called before the step that registered it runs again, and when its flow is built anew", () => {
+  const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+  const n = cm.signal(0);
+  const log = [];
+  const build = () =>
+    root
+      .data([0])
+      .transform(
+        calling(() => {
+          const k = n.value;
+          cleanup(() => log.push(k));
+        }),
+      )
+      .append(cm.circle, {x: 0, y: 0, r: 1});
+  build();
+  root.render();
+  n.value = 1;
+  root.render();
+  assert.deepStrictEqual(log, [0]);
+  build();
+  assert.deepStrictEqual(log, [0, 1]);
+});
+
+test("cleanup(fn) registered as a composite expands is called when it expands again", () => {
+  const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+  const n = cm.signal(0);
+  const log = [];
+  const mark = cm.mark((flow) => {
+    const k = n.value;
+    cleanup(() => log.push(k));
+    flow.append(cm.circle, {x: 0, y: 0, r: 1});
+  });
+  root.append(mark);
+  root.render();
+  n.value = 1;
+  root.render();
+  assert.deepStrictEqual(log, [0]);
+});
+
+test("settle(context, fn) drops fn with the step that registered it", () => {
+  const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+  const calls = [];
+  const build = (name) =>
+    root
+      .data([0])
+      .transform(calling((flow) => settle(flow._context, () => (calls.push(name), false))))
+      .append(cm.circle, {x: 0, y: 0, r: 1});
+  build("a");
+  root.render();
+  build("b");
+  root.render();
+  assert.deepStrictEqual(calls, ["a", "b"]);
 });

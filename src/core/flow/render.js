@@ -298,6 +298,13 @@ function outletsOf(data, outlets) {
   });
 }
 
+// Calls the callbacks that settle a tree, and says whether any changed what it reads.
+function unsettled(context) {
+  let changed = false;
+  for (const fn of Array.from(context.settling)) if (fn()) changed = true;
+  return changed;
+}
+
 // Whether a flow has keyframes, which are then animated, from moment to moment.
 function hasKeyframe(nodes) {
   for (const node of nodes) {
@@ -416,6 +423,16 @@ function drawTree(context, again) {
   offsetsOf = new WeakMap();
   const t = context.timings && performance.now();
   expand(children, context);
+  // The tree is settled before it's drawn: what the callbacks changed, such as the layout of a
+  // parent by what its nested charts need, is built again, up to three times. What settling changed
+  // is drawn now, rather than again on the next frame, even if it doesn't hold after three times,
+  // so that a tree that never settles isn't drawn again on every frame.
+  for (let round = 0; round < 3 && unsettled(context); round++) {
+    replay(context);
+    flush(context);
+    expand(children, context);
+    context.stale = false;
+  }
   context.expanding = context.timings ? performance.now() - t : 0;
   if (context.timings) context.timings.expand += context.expanding;
   if (!context.transitionState) context.transitionState = {};

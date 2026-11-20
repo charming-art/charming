@@ -29,6 +29,6 @@ export const visTitanicUnitHistogram = withSVG(async () => {
         .transform(cm.plane, {x: {axis: "bottom"}, fill: {type: "ordinal", range: ["#2b8cbe", "#ff8408"]}})
         .add(cm.circle, {r: 2.5}); // centered in its cell
     },
-    {width: 800, height: 600},
+    {width: 800},
   );
 });

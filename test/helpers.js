@@ -51,7 +51,9 @@ export function renderPretext({
 
 let createRenderer = ({width, height}) => cm.canvas({width, height, dpi: 1});
 
-export function renderFlow(draw, {width = 200, height = 200} = {}) {
+// Renders a flow, 200 × 200 by default; a size given without a width or a height leaves it to the
+// flow, such as {width: 640} for a chart as tall as it asks.
+export function renderFlow(draw, {width, height} = {width: 200, height: 200}) {
   const renderer = createRenderer({width, height});
   const root = cm.flow().renderer(renderer);
   draw(root, width, height);

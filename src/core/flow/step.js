@@ -41,6 +41,28 @@ export function lazy(context, run) {
   return s;
 }
 
+// Registers a function that undoes what the step running, or the expansion, registered elsewhere,
+// such as a report to a parent: it's called before it runs again, and when its flow is dropped.
+export function cleanup(fn) {
+  if (current) (current.cleanups ??= []).push(fn);
+}
+
+function runCleanups(entry) {
+  const cleanups = entry.cleanups;
+  if (!cleanups) return;
+  entry.cleanups = null;
+  for (const fn of cleanups) fn();
+}
+
+// Registers a callback that settles the tree before it's drawn, such as a parent laid out by what
+// the charts nested in it need: it's called once the tree is built and its composites expanded,
+// and returns true if it changed what the tree reads, which is then built again before it's drawn.
+// It's dropped with the step running, or the expansion, that registered it.
+export function settle(context, fn) {
+  context.settling.add(fn);
+  cleanup(() => context.settling.delete(fn));
+}
+
 // Records that the step running needs an entry, such as the expansion of a mark, so that it runs
 // again when the entry is redone.
 export function depend(entry) {
@@ -113,6 +135,8 @@ export function reset(context) {
   for (const s of context.steps) unlink(s);
   unlink(context.expansion);
   release(context.root._children);
+  // The callbacks registered to settle it go with it, even those that no step or expansion held.
+  context.settling.clear();
   context.steps.length = 0;
   context.queue.length = 0;
   context.root._children = [];
@@ -131,6 +155,8 @@ export function tracking(entry, fn) {
 // it no longer reads is forgotten; if it throws, what it read before is kept too, so that the
 // signals that woke it may wake it again, even if it threw before reading them.
 function record(entry, fn) {
+  // What it registered when it ran before is undone first, as it registers it again.
+  runCleanups(entry);
   const {reads, inputs} = entry;
   entry.reads = null;
   entry.inputs = null;
@@ -206,6 +232,7 @@ export function release(nodes) {
 
 // Forgets what a step read, before it runs again or when its flow is dropped.
 function unlink(s) {
+  runCleanups(s);
   if (s.inputs) for (const input of s.inputs) input.dependents?.delete(s);
   if (s.reads) for (const [signal, ref] of s.reads) signal._readers.delete(ref);
   s.inputs?.clear();

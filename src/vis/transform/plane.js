@@ -1,7 +1,7 @@
 import {InternSet} from "d3-array";
 import {discrete, point, scale} from "../../core/transform/scale.js";
 import {axisX, axisY, extentX, extentY, outerReach} from "../shape/axis.js";
-import {labelOf, widthOf} from "../shape/axisUtils.js";
+import {formatOf, labelOf, ticksOf, widthOf} from "../shape/axisUtils.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
 import {
   allKeysOf,
@@ -33,15 +33,62 @@ import {
   withScaleOptions,
   withSeries,
 } from "./scales.js";
+import {edgeRecord, layoutOf, report, sizesOf, warpRecord} from "./layout.js";
 
 // Like Plot, the height is 400 for a continuous y; for a categorical y, a frame of 20px per
 // category (up to 60) plus 10, and without y, a frame of 30px, each with the top and bottom margins
 // of the chart, such as 70 without y with the default bottom axis, or more with an axis at the top.
-function autoHeight(value, keys, {type, domain, band}, margins) {
+function autoHeight(value, keys, scale, margins) {
   if (!hasAny(value, keys)) return 30 + margins;
+  const n = categoriesOf(value, keys, scale);
+  return n === null ? 400 : Math.min(60, n) * 20 + 10 + margins;
+}
+
+// The categories of a position, in bands or points, or null if it's continuous.
+function categoriesIn(value, keys, {type, domain, band}) {
   const V = keys.filter((key) => key in value).flatMap((key) => Array.from(value[key]));
-  const categories = band?.domain ?? (discrete(type, V) ? (domain ?? Array.from(new InternSet(V))) : null);
-  return categories ? Math.min(60, categories.length) * 20 + 10 + margins : 400;
+  return band?.domain ?? (discrete(type, V) ? (domain ?? Array.from(new InternSet(V))) : null);
+}
+
+// How many categories a position has, or null if it's continuous.
+function categoriesOf(value, keys, scale) {
+  return categoriesIn(value, keys, scale)?.length ?? null;
+}
+
+// The labels an axis of x draws for the categories of a recorded position scale, with the options
+// of the axis, formatted as cm.axisX formats them.
+function labelsOf(record, axis) {
+  const scale = scaleOf(record);
+  const format = formatOf(scale, axis);
+  return ticksOf(scale, axis).map((d) => `${format(d) ?? ""}`);
+}
+
+// The width of a category along x, for a width "auto": 20px, or wider for the widest of the labels
+// of its axis, if it draws one, plus 6px between them.
+function stepOf(labels) {
+  return labels ? Math.max(20, Math.ceil(Math.max(0, ...labels.map((label) => widthOf(label)))) + 6) : 20;
+}
+
+// The width of a chart with width "auto", along its categories of x: a step per category (up to
+// 60) plus 10, or 640 for a continuous x or without x.
+function categoriesWidth(n, step) {
+  return n === null ? 640 : Math.min(60, n) * step + 10;
+}
+
+// Like Plot's height of facets, the height of a frame whose rows are cells of charts nested in it,
+// count of them, as the charts ask: 20px per category of their y, or for a continuous y, at least 7
+// rows of 20px, or 340px for one row of cells, up to 60 rows in all, plus the room their axes keep
+// at the edges of the grid; and likewise along x, the width of a frame of count columns of cells.
+// A cell may also ask for an extent in pixels, such as a chart whose own cells hold charts, for
+// what they ask together.
+function cellsSize(count, {categories, continuous, room, step = 20, extent = 0}, band) {
+  // The cap and the floor are of rows of 20px, or a step: an extent, already in pixels, isn't cut,
+  // and the cells get it in bands with padding between and around them, such as of cm.spreadY.
+  const bands = Math.max(categories * step, continuous ? Math.max(7, 17 / count) * 20 : 0);
+  const capped = Math.max(20, Math.min(60 * step, bands * count));
+  const {paddingInner = 0, paddingOuter = 0} = band ?? {};
+  const padded = paddingInner < 1 ? (count - paddingInner + 2 * paddingOuter) / (1 - paddingInner) : count;
+  return Math.max(capped, extent * padded) + room;
 }
 
 // Rows at the middle of the frame, for a position that isn't encoded, such as y in a dot plot of
@@ -245,6 +292,25 @@ export function plane(
   const hasY = data.some((context) => has(context, keysY, "y"));
   const {value: first = {}, hints: firstHints = {}} = data.find((context) => has(context, keysY, "y")) ?? data[0] ?? {};
   const firstY = keysOf(first, firstHints, keysY, "y");
+  const hintY = axisHint(firstHints, keysY);
+  const sizeY = {...hintY, ...positionOptions([hintY], options[scaleName(firstHints, keysY, "y")])};
+  // Likewise, the size of x comes from the first context with x, for a width "auto".
+  const hasX = data.some((context) => has(context, keysX, "x"));
+  const {value: firstOfX = {}, hints: firstHintsX = {}} =
+    data.find((context) => has(context, keysX, "x")) ?? data[0] ?? {};
+  const firstX = keysOf(firstOfX, firstHintsX, keysX, "x");
+  const hintX = axisHint(firstHintsX, keysX);
+  const sizeX = {...hintX, ...positionOptions([hintX], options[scaleName(firstHintsX, keysX, "x")])};
+  // A chart with width "auto" is as wide as its cells, or its categories of x, ask.
+  const fitWidth = width === "auto";
+  if (fitWidth) width = undefined;
+
+  // The charts nested in the rows of this one ask of it, as it's laid out, that its positions follow
+  // the grid of cells they're in, its axes its edges, and its height their sizes; it's laid out again
+  // if that changes, before it's drawn. See gridFrames.
+  const registry = layoutOf(flow);
+  registry.settle(flow._context);
+  const asked = registry.read();
 
   // The colors, radii and opacities shared by the contexts, and positions unless they're
   // independent, resolved before the frame, as they don't depend on it, so that what the axes and
@@ -336,7 +402,8 @@ export function plane(
       top: topLegends(data, colors, options, rendererWidth - 3 - left),
       right: rightLegends(data, colors, options, height),
     });
-    const grid = gridFrames(nestedFrames(flow, data, {width, height}), {
+    const boxes = nestedFrames(flow, data, {width, height});
+    const grid = gridFrames(boxes, {
       need: auto ? need : null,
       legends,
       outer: outerReach,
@@ -344,6 +411,50 @@ export function plane(
     });
     frames = grid.frames.map((frame) => insetBy(frame, margins));
     legendAt = grid.legendAt;
+    // What the grid asks of the charts its cells are in is reported to them, rather than changed,
+    // with the size of its cells, along each position it has: its categories, or a continuous
+    // position, and the room of its axes at the edges of the grid.
+    const sizeOf = (value, keys, scale, room, step) => {
+      const categories = categoriesIn(value, keys, scale);
+      return {
+        categories: categories?.length ?? 0,
+        continuous: !categories,
+        room,
+        ...(step && categories && {step}),
+      };
+    };
+    // A category along x is as wide as the labels its axis draws, if the charts draw one.
+    const nameX = scaleName(firstHintsX, keysX, "x");
+    const nameY = scaleName(firstHints, keysY, "y");
+    const axisX = guidesOf(null, options, nameX, nameY, sidesOfPlane, {x: [], y: []}).x;
+    const contextX = data.find((context) => has(context, keysX, "x"));
+    const labelsX = axisX.anchors.length && contextX ? labelsOf(recordsOf(contextX, frames[0]).recordX, axisX) : null;
+    // A chart without positions, such as the dots of a unit chart that cm.pack places, fills its
+    // cell, as a continuous position does, like a disc of cm.polar.
+    const fill = (room) => ({categories: 0, continuous: true, room});
+    const size =
+      hasX || hasY
+        ? {
+            ...(hasX && {x: sizeOf(firstOfX, firstX, sizeX, grid.room.x, labelsX && stepOf(labelsX))}),
+            ...(hasY && {y: sizeOf(first, firstY, sizeY, grid.room.y)}),
+          }
+        : {x: fill(grid.room.x), y: fill(grid.room.y)};
+    // A chart whose own cells hold charts asks for what they ask, in its rows and columns of them,
+    // so that sizes add up from the innermost charts to the outermost.
+    const inner = sizesOf(asked);
+    const count = {
+      x: hasX ? categoriesOf(firstOfX, firstX, sizeX) : 1,
+      y: hasY ? categoriesOf(first, firstY, sizeY) : 1,
+    };
+    for (const axis of ["x", "y"]) {
+      if (!inner?.[axis] || !count[axis]) continue;
+      const own = size[axis] ?? {categories: 0, continuous: false, room: grid.room[axis]};
+      const band = (axis === "x" ? sizeX : sizeY).band;
+      size[axis] = {...own, extent: Math.max(own.extent ?? 0, cellsSize(count[axis], inner[axis], band))};
+    }
+    const sized =
+      size.x || size.y ? boxes.filter((box) => box.cell).map(({cell}) => ({layout: cell.layout, size})) : [];
+    report(flow, [...grid.asked, ...sized]);
   } else {
     // The margins that aren't given fit what's drawn on each side: the axes, their titles, the
     // ends of the tick labels past the plot, and the legends at the top and on the right, plus 3px,
@@ -354,15 +465,37 @@ export function plane(
     const given = {top: marginTop, right: marginRight, bottom: marginBottom, left: marginLeft};
     const floors = {top: hasY ? 10 : 0, right: 20, bottom: 20, left: 20};
     const {auto, height: rendererHeight} = renderer._props;
-    width ??= auto?.width ? 640 : renderer._props.width;
-    const hintY = axisHint(firstHints, keysY);
-    const sizeY = {...hintY, ...positionOptions([hintY], options[scaleName(firstHints, keysY, "y")])};
+    if (!fitWidth) width ??= auto?.width ? 640 : renderer._props.width;
+    // Without a height, the cells of charts nested in its rows, in bands of y or in one row, are as
+    // tall as they ask; with width "auto", the cells in its columns are as wide as they ask.
+    const cells = sizesOf(asked);
+    const rows = hasY ? categoriesOf(first, firstY, sizeY) : 1;
+    const columns = hasX ? categoriesOf(firstOfX, firstX, sizeX) : 1;
+    const heightOf = (margins) =>
+      cells?.y && rows
+        ? Math.ceil(cellsSize(rows, cells.y, sizeY.band) + margins)
+        : autoHeight(first, firstY, sizeY, margins);
+    // Its categories of x are as wide as the labels of its own axis, if it draws one, and its columns
+    // of cells at least as wide, up to 60 of them.
+    const axisX = guidesOf(null, options, scaleName(firstHintsX, keysX, "x"), "y", sidesOfPlane, {
+      x: ["bottom"],
+      y: [],
+    }).x;
+    const contextX = data.find((context) => has(context, keysX, "x"));
+    const unit = {left: 0, right: 1, top: 0, bottom: 1};
+    const labelsX = axisX.anchors.length && contextX ? labelsOf(recordsOf(contextX, unit).recordX, axisX) : null;
+    const ownWidth = () => categoriesWidth(hasX ? categoriesOf(firstOfX, firstX, sizeX) : null, stepOf(labelsX));
+    const widthOf = (margins) =>
+      cells?.x && columns
+        ? Math.ceil(Math.max(cellsSize(columns, cells.x, sizeX.band), labelsX ? ownWidth() : 0) + margins)
+        : ownWidth() + (hasX && categoriesOf(firstOfX, firstX, sizeX) !== null ? margins : 0);
+    const widthAt = (margins) => width ?? widthOf(margins.left + margins.right);
     let margins = Object.fromEntries(Object.keys(floors).map((side) => [side, given[side] ?? margin ?? floors[side]]));
     // The frame inside margins, with the height they give, and what's drawn past it.
     const frameAt = (margins) => {
-      const frameHeight =
-        height ?? (auto?.height ? autoHeight(first, firstY, sizeY, margins.top + margins.bottom) : rendererHeight);
-      return {top: margins.top, right: width - margins.right, bottom: frameHeight - margins.bottom, left: margins.left};
+      const frameHeight = height ?? (auto?.height ? heightOf(margins.top + margins.bottom) : rendererHeight);
+      const right = widthAt(margins) - margins.right;
+      return {top: margins.top, right, bottom: frameHeight - margins.bottom, left: margins.left};
     };
     const measure = (margins) => {
       const frame = frameAt(margins);
@@ -372,7 +505,7 @@ export function plane(
     let room = measure(margins);
     for (let pass = 0; pass < 3; pass++) {
       const frame = frameAt(margins);
-      const legendsTop = topLegends(data, colors, options, width - 3 - margins.left);
+      const legendsTop = topLegends(data, colors, options, widthAt(margins) - 3 - margins.left);
       const legendsRight = rightLegends(data, colors, options, frame.bottom - frame.top);
       const next = {
         top: (given.top ?? margin ?? fit("top", room.top)) + (given.top === undefined ? legendsTop : 0),
@@ -390,7 +523,8 @@ export function plane(
       room = measure(margins);
     }
     ({top: marginTop, right: marginRight, bottom: marginBottom, left: marginLeft} = margins);
-    height ??= auto?.height ? autoHeight(first, firstY, sizeY, marginTop + marginBottom) : rendererHeight;
+    height ??= auto?.height ? heightOf(marginTop + marginBottom) : rendererHeight;
+    width ??= widthOf(marginLeft + marginRight);
     renderer.resize?.(width, height);
     ({width, height} = renderer._props);
     const frame = {top: marginTop, right: width - marginRight, bottom: height - marginBottom, left: marginLeft};
@@ -407,6 +541,11 @@ export function plane(
     const {value, hints = {}} = context;
     const frame = frames[j];
     const {x, y, rangeX, rangeY, nameX, nameY, ownKeysX, ownKeysY, recordX, recordY} = recordsOf(context, frame);
+    const own = asked.get(j);
+    if (own?.x) warpRecord(recordX, own.x);
+    if (own?.y) warpRecord(recordY, own.y);
+    if (own?.edges?.top !== undefined) edgeRecord(recordX, {top: own.edges.top});
+    if (own?.edges?.right !== undefined) edgeRecord(recordY, {right: own.edges.right});
 
     // Colors are categorical by default, and positions are discrete points by default.
     const [scaledColors] = scale(flow, [context], scaleDescriptors(colors));
@@ -454,7 +593,18 @@ export function plane(
     );
     if (legendX !== undefined) guides.legendX = legendX;
     if (j === legendAt?.index) guides.legendAt = legendAt;
-    return {...withoutHints(scaled), value: newValue, scales, frame, clip: shape, clipped: clip, guides, derived};
+    const layout = {registry, j};
+    return {
+      ...withoutHints(scaled),
+      value: newValue,
+      scales,
+      frame,
+      clip: shape,
+      clipped: clip,
+      guides,
+      derived,
+      layout,
+    };
   });
 }
 

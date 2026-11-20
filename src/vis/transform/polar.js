@@ -42,6 +42,7 @@ import {
   withScaleOptions,
   withSeries,
 } from "./scales.js";
+import {report} from "./layout.js";
 
 // Rows from start to end, for a position that isn't encoded, such as the radius of a pie.
 function span(n, [start, end]) {
@@ -164,13 +165,20 @@ export function polar(
       top: topLegends(data, colors, options, rendererWidth - 3 - left),
       right: rightLegends(data, colors, options, height),
     });
-    const grid = gridFrames(nestedFrames(flow, data, {width, height}), {
+    const boxes = nestedFrames(flow, data, {width, height});
+    const grid = gridFrames(boxes, {
       legends,
       outer: outerReach,
       shared: typeof flow._data !== "function",
     });
     frames = grid.frames.map((box) => frameOf(box, margins));
     legendAt = grid.legendAt;
+    // What the grid asks of the charts its cells are in is reported to them, rather than changed,
+    // with the size of its cells: a disc fills its cell, as a continuous position does.
+    const fill = (room) => ({categories: 0, continuous: true, room});
+    const size = {x: fill(grid.room.x), y: fill(grid.room.y)};
+    const sized = boxes.filter((box) => box.cell).map(({cell}) => ({layout: cell.layout, size}));
+    report(flow, [...grid.asked, ...sized]);
   } else {
     // The margins that aren't given are 40, like the default margin, and grow to fit what's drawn
     // past the disc: the tick labels of an angle axis on the outer ring, and the legends on the

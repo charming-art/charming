@@ -1809,3 +1809,274 @@ test("cm.plane(options) in a mark draws an axis appended to the mark instead of 
     ),
   );
 });
+
+// Facets of the sales of each region, whose cells are charts with an axis of y on the left of the
+// grid, made by cm.g or by a mark, with the options of their plane.
+const regionsOf = () => d3.groups(sales, (d) => d.region).map(([name, sales]) => ({name, sales}));
+const regionFacets = (root) =>
+  root.data(regionsOf()).transform(cm.encode, {x: "name"}).transform(cm.spreadX).transform(cm.plane);
+const cellChart = (flow, options) =>
+  flow.transform(cm.encode, {x: "month", y: "revenue"}).transform(cm.spreadX).transform(cm.plane, options).add(cm.rect);
+
+test("cm.plane(options) lays out a chart with room for the axes of the charts a mark makes in its cells", () => {
+  const cells = cm.mark((flow, value, {group, options}) =>
+    cellChart(
+      flow.data((i) => group[i].sales),
+      options,
+    ),
+  );
+  assert.strictEqual(
+    markup((root) => regionFacets(root).append(cells, {y: {axis: "left"}})),
+    markup((root) =>
+      cellChart(
+        regionFacets(root)
+          .append(cm.g)
+          .data((d) => d.sales),
+        {y: {axis: "left"}},
+      ),
+    ),
+  );
+});
+
+test("cm.plane(options) lays out a chart again when the charts in its cells no longer need room", () => {
+  const axis = cm.signal("left");
+  const cells = cm.mark((flow, value, {group}) =>
+    cellChart(
+      flow.data((i) => group[i].sales),
+      {y: {axis: axis.value}},
+    ),
+  );
+  const renderer = cm.svg({width: 300, height: 200});
+  const root = cm.flow().renderer(renderer);
+  regionFacets(root).append(cells);
+  root.render();
+  axis.value = null;
+  root.render();
+  assert.strictEqual(
+    renderer.node().outerHTML,
+    markup((root) =>
+      cellChart(
+        regionFacets(root)
+          .append(cm.g)
+          .data((d) => d.sales),
+        {y: {axis: null}},
+      ),
+    ),
+  );
+});
+
+// The height of a chart without a height, of the weeks of rows, each a row of cells with a chart of
+// bars nested in it, of a y given by the channels.
+function heightOfFacets(weeks, y, options) {
+  const renderer = cm.svg({width: 400});
+  const root = cm.flow().renderer(renderer);
+  const rows = d3.range(weeks).map((week) => ({
+    week,
+    bars: [
+      {k: "a", v: 1},
+      {k: "b", v: 2},
+    ],
+  }));
+  root
+    .data(rows)
+    .transform(cm.encode, {y: "week"})
+    .transform(cm.spreadY)
+    .transform(cm.plane, options)
+    .append(cm.g)
+    .data((d) => d.bars)
+    .transform(cm.encode, {x: "v", y})
+    .transform(cm.plane, {y: {axis: null}, x: {axis: null}})
+    .add(cm.rect);
+  root.render();
+  return {height: renderer._props.height, stale: root._context.stale};
+}
+
+test("cm.plane() without a height is as tall as the charts nested in its rows ask, like Plot's facets", () => {
+  // A continuous y asks for 7 rows of 20px per row of cells, and 17 rows in all at least.
+  const {height: one} = heightOfFacets(1, "v");
+  const {height: two} = heightOfFacets(2, "v");
+  const {height: four} = heightOfFacets(4, "v");
+  assert.strictEqual(two, one);
+  assert.strictEqual(four - two, 4 * 140 - 340);
+  // A categorical y asks for 20px per category in each cell.
+  const {height: banded} = heightOfFacets(4, "k");
+  assert.strictEqual(four - banded, 4 * 140 - 4 * 2 * 20);
+});
+
+test("cm.plane() lays itself out as tall as its nested charts ask within the render, not on the next frame", () => {
+  assert.strictEqual(heightOfFacets(3, "v").stale, false);
+});
+
+test("cm.plane({height}) keeps its height with charts nested in its rows", () => {
+  assert.strictEqual(heightOfFacets(4, "v", {height: 300}).height, 300);
+});
+
+// The width of a chart of columns of cells, each with a chart of bars nested in it, of an x given
+// by the channels, with the options of the outer plane.
+function widthOfFacets(columns, x, options) {
+  const renderer = cm.svg({height: 200});
+  const root = cm.flow().renderer(renderer);
+  const cells = d3.range(columns).map((column) => ({
+    column,
+    bars: [
+      {k: "a", v: 1},
+      {k: "b", v: 2},
+    ],
+  }));
+  root
+    .data(cells)
+    .transform(cm.encode, {x: "column"})
+    .transform(cm.spreadX)
+    .transform(cm.plane, options)
+    .append(cm.g)
+    .data((d) => d.bars)
+    .transform(cm.encode, {x, y: "v"})
+    .transform(cm.plane, {x: {axis: null}, y: {axis: null}})
+    .add(cm.rect);
+  root.render();
+  return renderer._props.width;
+}
+
+test("cm.plane({width: 'auto'}) is as wide as the charts nested in its columns ask, like their height", () => {
+  // A continuous x asks for 7 columns of 20px per column of cells, and 17 in all at least.
+  assert.strictEqual(widthOfFacets(2, "v", {width: "auto"}), widthOfFacets(1, "v", {width: "auto"}));
+  assert.strictEqual(widthOfFacets(4, "v", {width: "auto"}) - widthOfFacets(2, "v", {width: "auto"}), 4 * 140 - 340);
+  // A categorical x asks for 20px per category in each cell.
+  assert.strictEqual(
+    widthOfFacets(4, "v", {width: "auto"}) - widthOfFacets(4, "k", {width: "auto"}),
+    4 * 140 - 4 * 2 * 20,
+  );
+});
+
+test("cm.plane() keeps the width of its renderer, or 640, with charts nested in its columns", () => {
+  assert.strictEqual(widthOfFacets(8, "v"), 640);
+});
+
+test("cm.plane({width: 'auto'}) without nested charts is 20px wide per category of x, or 640 for a continuous x", () => {
+  const widthOf = (data, x) => {
+    const renderer = cm.svg({height: 100});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(data)
+      .transform(cm.encode, {x})
+      .transform(cm.plane, {width: "auto", marginLeft: 0, marginRight: 0})
+      .add(cm.circle);
+    root.render();
+    return renderer._props.width;
+  };
+  assert.strictEqual(
+    widthOf(["a", "b", "c"], (d) => d),
+    3 * 20 + 10,
+  );
+  assert.strictEqual(
+    widthOf([1, 2, 3], (d) => d),
+    640,
+  );
+});
+
+test("cm.plane({width: 'auto'}) widens the categories of the cells for the labels of their axes only if they draw them", () => {
+  const widthOf = (labels, axis) => {
+    const renderer = cm.svg({height: 200});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data([0, 1])
+      .transform(cm.encode, {x: (d) => d})
+      .transform(cm.spreadX)
+      .transform(cm.plane, {width: "auto"})
+      .append(cm.g)
+      .data(() => labels)
+      .transform(cm.encode, {x: (d) => d, y: () => 1})
+      .transform(cm.spreadX)
+      .transform(cm.plane, {x: {axis}, y: {axis: null}})
+      .add(cm.rect);
+    root.render();
+    return renderer._props.width;
+  };
+  const long = ["a fairly long label", "another long label"];
+  // Without an axis, long labels take the 20px of the shortest ones; with one, they're wider.
+  assert.strictEqual(widthOf(long, null), widthOf(["a", "b"], null));
+  assert.ok(widthOf(long, "bottom") > widthOf(long, null) + 100);
+});
+
+test("cm.plane({width: 'auto'}) makes its columns of cells at least as wide as the labels of its own axis", () => {
+  const widthOf = (names) => {
+    const renderer = cm.svg({height: 200});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(names)
+      .transform(cm.encode, {x: (d) => d})
+      .transform(cm.spreadX)
+      .transform(cm.plane, {width: "auto"})
+      .append(cm.g)
+      .data(() => ["a", "b"])
+      .transform(cm.encode, {x: (d) => d, y: () => 1})
+      .transform(cm.spreadX)
+      .transform(cm.plane, {x: {axis: null}, y: {axis: null}})
+      .add(cm.rect);
+    root.render();
+    return renderer._props.width;
+  };
+  assert.ok(widthOf(["a much longer name of a column", "and another one, as long"]) > widthOf(["A", "B"]) + 200);
+});
+
+test("cm.plane({width: 'auto'}) widens categories for the labels as their axis formats them", () => {
+  const widthOf = (tickFormat) => {
+    const renderer = cm.svg({height: 200});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(["a fairly long label", "another long label"])
+      .transform(cm.encode, {x: (d) => d})
+      .transform(cm.spreadX)
+      .transform(cm.plane, {width: "auto", marginLeft: 0, marginRight: 0, x: {tickFormat}})
+      .add(cm.rect, {y: 0, y1: 10});
+    root.render();
+    return renderer._props.width;
+  };
+  // Formatted to their first letters, the labels take 20px each, plus 10.
+  assert.strictEqual(
+    widthOf((d) => d[0]),
+    2 * 20 + 10,
+  );
+  assert.ok(widthOf(undefined) > 2 * 20 + 10 + 100);
+});
+
+// The height of a chart without a height, of rows of cells in bands of y, each with a chart of
+// dots packed by cm.pack, without positions, or if nested, each with a chart of two such cells.
+function heightOfUnits(rows, nested = false) {
+  const renderer = cm.svg({width: 400});
+  const root = cm.flow().renderer(renderer);
+  let flow = root
+    .data(d3.range(rows))
+    .transform(cm.encode, {y: (d) => d})
+    .transform(cm.spreadY)
+    .transform(cm.plane);
+  if (nested) {
+    flow = flow
+      .append(cm.g)
+      .data(() => ["a", "b"])
+      .transform(cm.encode, {y: (d) => d})
+      .transform(cm.spreadY)
+      .transform(cm.plane, {y: {axis: null}});
+  }
+  flow
+    .append(cm.g)
+    .data(() => d3.range(100))
+    .transform(cm.encode, {})
+    .transform(cm.plane)
+    .transform(cm.pack)
+    .add(cm.rect);
+  root.render();
+  return renderer._props.height;
+}
+
+test("cm.plane() without a height lays out the cells of charts without positions as of a continuous y", () => {
+  // Like a chart of bars in its cells, as tall as Plot's facets: 340px for one or two rows of cells,
+  // and 140px for each row from three.
+  for (const rows of [1, 2, 4]) assert.strictEqual(heightOfUnits(rows), heightOfFacets(rows, "v").height);
+});
+
+test("cm.plane() without a height adds up the sizes of the charts nested in the charts in its cells", () => {
+  // Each of the two rows of cells holds a chart of two rows of cells, each filled with dots, as tall
+  // as two rows of cells of a continuous y, in the bands of the outer chart.
+  assert.ok(heightOfUnits(2, true) - heightOfUnits(2) > 340, `${heightOfUnits(2, true)}`);
+});

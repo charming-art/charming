@@ -34,6 +34,6 @@ export const visTitanicSurvivalGrid = withSVG(async () => {
         .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"})
         .add(cm.circle, cm.inset("7.5%"));
     },
-    {width: 640, height: 480},
+    {width: 640},
   );
 });

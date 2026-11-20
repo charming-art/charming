@@ -33,6 +33,6 @@ export const visUnit2d = withSVG(async () => {
         .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"})
         .add(cm.circle, cm.inset("7.5%"));
     },
-    {width: 640, height: 400},
+    {width: 640},
   );
 });

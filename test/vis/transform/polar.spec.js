@@ -574,3 +574,24 @@ test("cm.lineY and cm.areaY in cm.polar are left alone, as they're cm.lineRadial
     assert.match(renderer.node().querySelector("path").getAttribute("d"), /^M1\.57/);
   }
 });
+
+test("cm.polar() nested in the cells of a chart without a height asks them to be as tall as a continuous position", () => {
+  const heightOf = (weeks) => {
+    const renderer = cm.svg({width: 400});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(Array.from({length: weeks}, (_, week) => ({week, slices: [1, 2, 3]})))
+      .transform(cm.encode, {y: "week"})
+      .transform(cm.spreadY)
+      .transform(cm.plane)
+      .append(cm.g)
+      .data((d) => d.slices)
+      .transform(cm.encode, {x: (d) => d})
+      .transform(cm.stackX)
+      .transform(cm.polar)
+      .add(cm.arc);
+    root.render();
+    return renderer._props.height;
+  };
+  assert.strictEqual(heightOf(4) - heightOf(3), 140);
+});

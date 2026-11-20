@@ -12,7 +12,7 @@ export const visFacetLegendRight = withSVG(async () => {
         .transform(cm.encode, {x: "day", y: "week"})
         .transform(cm.spreadX, {domain: days})
         .transform(cm.spreadY)
-        .transform(cm.plane)
+        .transform(cm.plane, {width: "auto"})
         .append(cm.g)
         .data((cell) => cell.rows)
         .transform(cm.encode, {x: "value", fill: "activity"})

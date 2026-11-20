@@ -572,7 +572,7 @@ export function nestedFrames(flow, data, {width = 40, height = 40} = {}) {
     // The origin of the coordinates of the parent row, in the root's.
     const origin = originOf(flow._parent, i);
     const {x: X = [], x1: X1, y: Y = [], y1: Y1} = value;
-    const {frame: parent, scales = {}, guides} = context;
+    const {frame: parent, scales = {}, guides, layout} = context;
     const tx = X[k] ?? 0;
     const ty = Y[k] ?? 0;
     if (parent?.type === "polar") {
@@ -589,7 +589,7 @@ export function nestedFrames(flow, data, {width = 40, height = 40} = {}) {
     const [left, right] = extent(X, X1, "x", width, [parent?.left, parent?.right]);
     const [top, bottom] = extent(Y, Y1, "y", height, [parent?.top, parent?.bottom]);
     // A cell of a grid has an extent, such as a band; a glyph at a point labels its own axes.
-    return {box: [left, right, top, bottom], tx, ty, cell: !!(X1 || Y1), parent, origin, scales, guides};
+    return {box: [left, right, top, bottom], tx, ty, cell: !!(X1 || Y1), parent, origin, scales, guides, layout};
   });
   // Facets in a grid: the bottom (or top) cell of each column labels x, and the left (or right)
   // cell of each row labels y, by the anchor of the axis, compared in the coordinates of the root,
@@ -640,9 +640,9 @@ export function nestedFrames(flow, data, {width = 40, height = 40} = {}) {
       const [ox, oy] = frame.origin;
       const {parent} = frame;
       const within = parent ? [parent.left + ox, parent.right + ox, parent.top + oy, parent.bottom + oy] : null;
-      const {scales, origin, guides} = frame;
+      const {scales, origin, guides, layout} = frame;
       Object.defineProperty(nested, "cell", {
-        value: {box: absolute(frame), x: ox + tx, y: oy + ty, within, scales, origin, guides, parent},
+        value: {box: absolute(frame), x: ox + tx, y: oy + ty, within, scales, origin, guides, parent, layout},
       });
     }
     return nested;
@@ -672,7 +672,7 @@ export function nestedFrames(flow, data, {width = 40, height = 40} = {}) {
 // all of them, so it has no legends, and its parents keep their positions.
 export function gridFrames(boxes, {need, legends, outer, shared}) {
   const cells = boxes.filter((frame) => frame.cell);
-  if (!cells.length) return {frames: boxes};
+  if (!cells.length) return {frames: boxes, asked: [], room: {x: 0, y: 0}};
   const B = cells.map(({cell}) => cell.box);
   const W = cells.map(({cell}) => cell.within).filter((w) => w);
   const [gl, gr, gt, gb] = [
@@ -755,8 +755,12 @@ export function gridFrames(boxes, {need, legends, outer, shared}) {
     measured = measure(frames);
   }
   // The parents' positions follow the grid, so that their axes and annotations stay on the cells:
-  // their records map through it, from the coordinates of each parent.
-  if (shared) return {frames};
+  // their records map through it, from the coordinates of each parent. What each parent is asked,
+  // by the layout of its context, is reported to it, as it lays out its records.
+  // The room kept along the edges of the grid, across x and y, for the size of its cells.
+  const room = {x: reserve.left + reserve.right, y: reserve.top + reserve.bottom};
+  if (shared) return {frames, asked: [], room};
+  const asked = [];
   if (frames !== boxes) {
     const [nl, nr, nt, nb] = inner();
     const sx = gr > gl ? (nr - nl) / (gr - gl) : 1;
@@ -764,8 +768,11 @@ export function gridFrames(boxes, {need, legends, outer, shared}) {
     for (const {cell} of cells) {
       const {x: rx, y: ry} = cell.scales ?? {};
       const [ox, oy] = cell.origin;
-      if (rx) warp(rx, sx, nl + (ox - gl) * sx - ox);
-      if (ry) warp(ry, sy, nt + (oy - gt) * sy - oy);
+      asked.push({
+        layout: cell.layout,
+        ...(rx && {x: {k: sx, b: nl + (ox - gl) * sx - ox}}),
+        ...(ry && {y: {k: sy, b: nt + (oy - gt) * sy - oy}}),
+      });
     }
   }
   // The axes of the parents at the top and on the right move in to the grid, past the axes of the
@@ -776,16 +783,19 @@ export function gridFrames(boxes, {need, legends, outer, shared}) {
   for (const {cell} of cells) {
     const {x: rx, y: ry} = cell.scales ?? {};
     const [ox, oy] = cell.origin;
-    if (rx && left.top) edge(rx, "top", nt - n.top - oy);
-    if (ry && left.right) edge(ry, "right", nr + n.right - ox);
+    const edges = {
+      ...(rx && left.top && {top: nt - n.top - oy}),
+      ...(ry && left.right && {right: nr + n.right - ox}),
+    };
+    if (Object.keys(edges).length) asked.push({layout: cell.layout, edges});
   }
   // The legends are drawn by the first cell with rows, less the origin of its coordinates.
   const index = boxes.findIndex((frame) => frame.cell && !frame.empty);
-  if (index < 0) return {frames};
+  if (index < 0) return {frames, asked, room};
   const {x: ox, y: oy} = boxes[index].cell;
   const top = gt - free.top - left.top + 3;
   const x = nr + n.right + (left.right ? reach.right : 0) + 12;
-  return {frames, legendAt: {index, origin: [ox, oy], left: nl, top, x, y0: nt, y1: nb}};
+  return {frames, asked, room, legendAt: {index, origin: [ox, oy], left: nl, top, x, y0: nt, y1: nb}};
 }
 
 // The room the axes of the parents leave past their frames, at the top and on the right, as they
@@ -797,12 +807,6 @@ function moved(legend, reach) {
     top: legend.top && reach.top ? reach.top + 3 : 0,
     right: legend.right && reach.right ? reach.right + 3 : 0,
   };
-}
-
-// Moves the edge of a recorded position scale where its axis is drawn on a side, such as the top
-// of a grid of cells rather than the top of the frame.
-function edge(record, side, value) {
-  Object.defineProperty(record, "edges", {value: {...record.edges, [side]: value}, configurable: true});
 }
 
 // The timings of rows arranged by cm.stackEnter or cm.stackExit, once their encoded delays and
@@ -833,15 +837,6 @@ export function stackTimes(value, hints) {
     timed = {...timed, [delayKey]: delays, [durationKey]: D};
   }
   return timed;
-}
-
-// Maps the positions of a recorded position scale linearly, by k * p + b, after it's applied, such
-// as those of a parent of a grid of cells scaled to keep room at its edges.
-function warp(record, k, b) {
-  const f = (p) => k * p + b;
-  f.k = k;
-  f.b = b;
-  Object.defineProperty(record, "warp", {value: f, configurable: true});
 }
 
 // A band scale whose bands are proportional to weights, like G2's flex for shareSize: each
