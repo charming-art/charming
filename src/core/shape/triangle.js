@@ -1,6 +1,6 @@
 import {primitive} from "./define.js";
 
-export const triangle = primitive((renderer, I, value) => {
+function drawTriangle(renderer, I, value) {
   if (renderer.triangles) return renderer.triangles(I, value);
   const {
     x: X,
@@ -28,4 +28,6 @@ export const triangle = primitive((renderer, I, value) => {
       rotate: R[i],
     });
   }
-});
+}
+
+export const triangle = primitive(drawTriangle, {defined: ["x", "y", "x1", "y1", "x2", "y2"]});

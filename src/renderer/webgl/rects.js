@@ -1,4 +1,5 @@
 import {colorBytes} from "../../core/color.js";
+import {gather} from "./gather.js";
 import {
   getProgram,
   hasGLSLAttribute,
@@ -64,6 +65,7 @@ const attributes = {
 };
 
 export function webgl$rects(I, value, data) {
+  [I, value, data] = gather(I, value, data);
   const {_gl: gl, _circle: map} = this;
   const {x, y, width, height, fill} = value;
   const vertexVariables = {x, y, width, height, fill};

@@ -1,6 +1,6 @@
 import {primitive} from "./define.js";
 
-export const point = primitive((renderer, I, value) => {
+function drawPoint(renderer, I, value) {
   const {
     x: X = [],
     y: Y = [],
@@ -21,4 +21,6 @@ export const point = primitive((renderer, I, value) => {
       strokeWidth: SW[i],
     });
   }
-});
+}
+
+export const point = primitive(drawPoint, {defined: ["x", "y"]});

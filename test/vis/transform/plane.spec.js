@@ -110,6 +110,32 @@ test("cm.plane maps linear colors through the colors of a range", () => {
   assert.deepStrictEqual(fill, ["rgb(255, 0, 0)", "rgb(255, 255, 255)", "rgb(255, 247, 247)"]);
 });
 
+test("cm.plane reverses colors, like Plot", () => {
+  const {fill: sequential} = encoded(genres, {x: "genre", fill: "sold"}, {fill: {reverse: true}});
+  assert.deepStrictEqual(sequential, [
+    d3.interpolateTurbo(0),
+    d3.interpolateTurbo(1),
+    d3.interpolateTurbo(1 - 5 / 160),
+  ]);
+  const {fill: range} = encoded(genres, {x: "genre", fill: "sold"}, {fill: {range: ["white", "red"], reverse: true}});
+  assert.deepStrictEqual(range, ["rgb(255, 255, 255)", "rgb(255, 0, 0)", "rgb(255, 8, 8)"]);
+  const {fill: ordinal} = encoded(genres, {x: "genre", fill: "genre"}, {fill: {reverse: true}});
+  assert.deepStrictEqual(ordinal, ["#91cc75", "#5470c6", "#fac858"]);
+});
+
+test("cm.plane reverses the range of d3 threshold and quantile colors, which keep their domains in order", () => {
+  const data = [{v: 5}, {v: 15}, {v: 25}];
+  const range = ["a", "b", "c"];
+  const fill = (options) => encoded(data, {x: "v", fill: "v"}, {fill: options}).fill;
+  assert.deepStrictEqual(fill({type: d3.scaleThreshold(), domain: [10, 20], range, reverse: true}), ["c", "b", "a"]);
+  assert.deepStrictEqual(fill({type: d3.scaleQuantile(), domain: [5, 15, 25], range, reverse: true}), ["c", "b", "a"]);
+});
+
+test("cm.plane reverses radii and opacities", () => {
+  const {fillOpacity} = encoded(genres, {x: "genre", fillOpacity: "sold"}, {fillOpacity: {reverse: true}});
+  assertAllInDelta(fillOpacity, [0, 160 / 275, 155 / 275]);
+});
+
 test("cm.plane gives missing numeric colors no color", () => {
   const data = [
     {k: "a", v: 1},

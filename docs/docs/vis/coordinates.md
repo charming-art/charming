@@ -79,7 +79,7 @@ The options of a scale are given to [_cm_.plane](#cm-plane) or [_cm_.polar](#cm-
 - _domain_: the input extent or categories, inferred by default. A domain of bands, from [_cm_.spreadX](/docs/vis/data-transforms#cm-spreadx), comes from the spread: order its categories there.
 - _range_: the output of a color, radius, opacity or timing.
 - _label_: the title of its axis or legend, by default the field name of the channel; null for none.
-- _reverse_: reverses a position.
+- _reverse_: reverses a position, or, like Plot, a color, radius or opacity: a sequential color flips its scheme, and a categorical one its domain, and so its legend.
 - _transform_: a function of the values, such as `(d) => d / 1000`, applied before the scale.
 - _percent_: maps proportions to percentages, adding "(%)" to the inferred label.
 - _zero_: extends a continuous domain to include 0, except for log.

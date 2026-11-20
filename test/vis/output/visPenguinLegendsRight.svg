@@ -77,7 +77,6 @@
   <circle cx="154.3672727272727" cy="136.66666666666669" r="7.715167498104596" fill="rgb(61, 125, 247)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="161.78254545454544" cy="188.9761904761905" r="7.766431633476234" fill="rgb(39, 181, 231)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="176.61309090909083" cy="164.83333333333331" r="7.182430061427788" fill="rgb(71, 246, 138)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
-  <circle cx="NaN" cy="NaN" r="0" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="109.87563636363637" cy="112.52380952380952" r="7.400128699009549" fill="rgb(55, 237, 159)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="158.07490909090902" cy="60.21428571428566" r="7.611603506259897" fill="rgb(40, 217, 193)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="150.6596363636363" cy="172.88095238095235" r="7.585491581939996" fill="rgb(61, 125, 247)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
@@ -413,7 +412,6 @@
   <circle cx="254.4734545454545" cy="257.38095238095235" r="8.79664438186246" fill="rgb(255, 121, 28)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="334.1876363636362" cy="237.26190476190476" r="9.759000729485333" fill="rgb(221, 63, 17)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="304.5265454545455" cy="337.8571428571429" r="8.841640298870068" fill="rgb(255, 156, 34)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
-  <circle cx="NaN" cy="NaN" r="0" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="297.11127272727265" cy="313.71428571428567" r="8.774059891756323" fill="rgb(255, 145, 32)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="363.84872727272716" cy="257.38095238095235" r="9.553525070351848" fill="rgb(221, 63, 17)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>
   <circle cx="267.4501818181818" cy="293.595238095238" r="9.085135251589959" fill="rgb(255, 179, 38)" fill-opacity="0.7" stroke="white" stroke-width="0.5"></circle>

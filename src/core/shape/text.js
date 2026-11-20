@@ -23,7 +23,7 @@ export function formatsOf(F) {
   });
 }
 
-export const text = primitive((renderer, I, value, options) => {
+function drawText(renderer, I, value, options) {
   value = maybeBox(value, options);
   const {
     text: T = [],
@@ -66,4 +66,6 @@ export const text = primitive((renderer, I, value, options) => {
       ...(SJ[i] && {strokeJoin: SJ[i]}),
     });
   }
-});
+}
+
+export const text = primitive(drawText, {defined: ["x", "y"], prepare: maybeBox});

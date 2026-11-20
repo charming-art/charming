@@ -16,7 +16,7 @@ function maybeBox(value, options) {
   return centered;
 }
 
-export const circle = primitive((renderer, I, value, options, group) => {
+function drawCircle(renderer, I, value, options, group) {
   value = maybeBox(value, options);
   if (renderer.circles) return renderer.circles(I, value, group);
   const {
@@ -41,4 +41,6 @@ export const circle = primitive((renderer, I, value, options, group) => {
       strokeOpacity: SO[i],
     });
   }
-});
+}
+
+export const circle = primitive(drawCircle, {defined: ["x", "y", "r"], prepare: maybeBox});

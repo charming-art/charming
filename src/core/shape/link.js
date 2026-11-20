@@ -5,7 +5,7 @@ const defaults = {
   strokeWidth: 1,
 };
 
-export const link = primitive((renderer, I, value) => {
+function drawLink(renderer, I, value) {
   const {
     x: X,
     y: Y,
@@ -33,4 +33,6 @@ export const link = primitive((renderer, I, value) => {
       ...(SC[i] && {strokeCap: SC[i]}),
     });
   }
-});
+}
+
+export const link = primitive(drawLink, {defined: ["x", "y", "x1", "y1"]});

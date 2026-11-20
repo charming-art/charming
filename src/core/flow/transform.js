@@ -1,6 +1,7 @@
 import {Flow} from "./index.js";
 import {flow$add} from "./add.js";
 import {force, step} from "./step.js";
+import {nestRow} from "./indices.js";
 
 // A transform may return contexts with new rows, such as one row per unit of a count: the new flow
 // takes its groups from the contexts, so that later transforms and shapes use the new rows. The
@@ -8,7 +9,7 @@ import {force, step} from "./step.js";
 // when the flow is needed, after the steps built before it.
 export function flow$transform(transform, ...params) {
   if (typeof transform !== "function") throw new Error(`invalid transform: ${transform}`);
-  const flow = this._data ? this : this.data((d) => [d]);
+  const flow = this._data ? this : this.data(nestRow);
   const context = flow._context;
   // Its marks are known before it's queued, so that if they throw, nothing of it is left to run.
   const marks = transform.marks ? transform.marks(...params) : null;

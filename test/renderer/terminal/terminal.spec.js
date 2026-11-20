@@ -53,3 +53,8 @@ test("terminal({fontWeight}) measures cells in that font weight", () => {
     HTMLElement.prototype.getBoundingClientRect = getBoundingClientRect;
   }
 });
+
+test('terminal({mode: "double"}).toString() draws an empty cell two characters wide', () => {
+  const renderer = cm.terminal({cols: 2, rows: 1, mode: "double"});
+  assert.strictEqual(renderer.toString(), "····");
+});

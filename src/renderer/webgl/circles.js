@@ -1,4 +1,5 @@
 import {range} from "./range.js";
+import {gather} from "./gather.js";
 import {colorBytes} from "../../core/color.js";
 import {
   getProgram,
@@ -123,6 +124,7 @@ function drawCircles(renderer, I, value, data, {color, mode, vertices, count}) {
 }
 
 export function webgl$circles(I, value, data) {
+  [I, value, data] = gather(I, value, data);
   const gl = this._gl;
   const {count = 100, ...rest} = value;
   const ring = range(count, 0, Math.PI * 2).flatMap((i) => [Math.cos(i), Math.sin(i)]);

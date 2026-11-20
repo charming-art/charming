@@ -16,7 +16,7 @@ function maybeSpan(value) {
   return value;
 }
 
-export const rect = primitive((renderer, I, value, options, group) => {
+function drawRect(renderer, I, value, options, group) {
   value = maybeSpan(value);
   if (renderer.rects) return renderer.rects(I, value, group);
   const {
@@ -47,4 +47,6 @@ export const rect = primitive((renderer, I, value, options, group) => {
       ...(R[i] && {rotate: R[i]}),
     });
   }
-});
+}
+
+export const rect = primitive(drawRect, {defined: ["x", "y", "width", "height"], prepare: maybeSpan});

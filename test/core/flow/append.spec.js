@@ -28,6 +28,58 @@ test("flow.append(shape, options) looks up array options by index", () => {
   assert.deepStrictEqual(calls[0].y, [5, 6]);
 });
 
+test("flow.append(shape, options) looks up array options by position, even for numeric data", () => {
+  const [shape, calls] = probe();
+  render((root) => root.data([5, 0, 6]).append(shape, {y: ["a", "b", "c"]}));
+  assert.deepStrictEqual(calls[0].y, ["a", "b", "c"]);
+});
+
+test("flow.append(shape, options) looks up array options by the indices of the rows of a composite shape", () => {
+  const [child, calls] = probe();
+  const shape = cm.shape((flow, value) => {
+    flow.append(child, {r: value.r});
+    flow.append(cm.g).append(child, {r: value.r});
+  });
+  render((root) => root.data([1, 2, 3]).append(shape, {r: (d) => d * 10, filter: (d) => d !== 2}));
+  assert.deepStrictEqual(calls[0].r, [10, 30]);
+  assert.deepStrictEqual(
+    calls.slice(1).map((d) => d.r),
+    [[10], [30]],
+  );
+});
+
+// A composite of the rows [1, 2, 3] with r = d * 10 and the row 2 filtered out, whose shapes read
+// value.r in the flow that build makes of the composite's flow.
+function composite(build) {
+  const [child, calls] = probe();
+  const shape = cm.shape((flow, value) => build(flow, value).append(child, {r: value.r}));
+  render((root) => root.data([1, 2, 3]).append(shape, {r: (d) => d * 10, filter: (d) => d !== 2}));
+  return calls.map((d) => d.r);
+}
+
+test("flow.append(shape, options) looks up array options by index in a composite, after channels are bound", () => {
+  assert.deepStrictEqual(
+    composite((flow) => flow.transform(cm.bind, {x: (i) => i})),
+    [[10, 30]],
+  );
+});
+
+test("flow.append(shape, options) looks up array options by position in a composite, after new rows", () => {
+  const regroup = (flow, data) => data.map((context) => ({...context, group: ["a", "b"], I: [0, 1]}));
+  assert.deepStrictEqual(
+    composite((flow) => flow.transform(cm.bind, {x: 0}).transform(regroup)),
+    [[10, 20]],
+  );
+});
+
+test("flow.append(shape, options) looks up array options by index under a mark without an outlet in a composite", () => {
+  const empty = cm.mark(() => {});
+  assert.deepStrictEqual(
+    composite((flow) => flow.append(empty)),
+    [[10], [30]],
+  );
+});
+
 test("flow.append(shape, options) returns a new flow whose appended shapes are drawn once per datum", () => {
   const [child, calls] = probe();
   render((root) =>

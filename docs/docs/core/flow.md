@@ -88,7 +88,7 @@ Appends a [_shape_](/docs/core/shapes) for each row of this flow and returns a n
 
 - A **constant** is the same for every row: `fill: "red"`.
 - A **function** is called for each row with the datum (_d_), the index (_i_) and the rows: `x: (d) => d * 10`. After channels are bound, such as with [_cm_.bind](/docs/core/transforms#cm-bind), _d_ is the row's channels, such as _d_.x, with _d_.datum.
-- An **array** gives one value per row, by index.
+- An **array** gives one value per row, by its position. In a [composite shape](/docs/core/custom-shapes), the rows of the flow it draws into are the indices of the rows of its group, and an array is read at those indices, such as `r: value.r`.
 - A **string** that names a bound channel takes its values, such as `y: "y1"`; other strings, and colors for **fill** and **stroke**, are constants.
 
 The bound channels are drawn too, and options override them. Other options of every shape:

@@ -3,6 +3,7 @@ import {Node} from "../node.js";
 import {isColor} from "../color.js";
 import {expandNode} from "./render.js";
 import {depend, lazy, step} from "./step.js";
+import {isIndexGroup, nestRow} from "./indices.js";
 
 // Whether a string option names a bound channel. Like cm.encode, a color for fill or stroke is a
 // constant, even if a channel has its name.
@@ -35,14 +36,16 @@ function flatten(options) {
 const functions = new Set(["format", "ease", "appearEase", "enterEase", "exitEase"]);
 
 // Channels are plain arrays, even for typed array data, so they can hold any value. A string that
-// names a bound channel takes its values, such as {y: "v2"}; other strings are constants.
-export function valueOf(data, options, channels) {
+// names a bound channel takes its values, such as {y: "v2"}; other strings are constants. An array
+// gives a value per row, by its position, or for a group of indices, such as of the flow a composite
+// shape draws into, at the index of the row, such as r: value.r.
+export function valueOf(data, options, channels, indices) {
   const values = flatten(options).map(([key, value]) => {
     if (value !== null && typeof value === "object" && value.preserve) return [key, value];
     if (!functions.has(key) && isChannel(key, value, channels)) {
       return [key, Array.from(data, (d) => d[value])];
     }
-    if (Array.isArray(value)) return [key, Array.from(data, (d, i) => value[+d || i])];
+    if (Array.isArray(value)) return [key, Array.from(data, (d, i) => value[indices ? indices[i] : i])];
     const v = typeof value === "function" && !functions.has(key) ? value : () => value;
     const V = Array.from(data, (d, i) => v(d, i, data));
     return [key, V];
@@ -65,7 +68,7 @@ export function flow$append(render, options = {}) {
   if (typeof render !== "function") throw new Error(`invalid shape: ${render}`);
   // Each branch nests under its own shape, so a joined flow is split first.
   if (this._join) throw new Error("Split a joined flow before appending into it: const [a, b] = flow.");
-  const flow = this._data ? this : this.data((d) => [d]);
+  const flow = this._data ? this : this.data(nestRow);
   const node = appendNode(flow, render, options);
   // A shape marked overlay, such as a tip, is drawn over everything the flow draws, after it.
   if (render.overlay) Object.defineProperty(node, "_overlay", {value: true});
@@ -83,9 +86,7 @@ export function flow$append(render, options = {}) {
 
 // The data of the flow of what's appended to a mark: groups of their own, those of its outlet, or
 // one for each row of the mark.
-function rows(d) {
-  return [d];
-}
+const rows = nestRow;
 
 // The rows of what's appended to a mark, which is expanded for them, before the tree is drawn: the
 // groups of its outlets, numbered across its groups, with their contexts, such as the scales of the
@@ -130,7 +131,12 @@ function appendNode(flow, render, options) {
         // A context may resolve the options of the shapes added to it, such as a context whose
         // strings name the fields of its data.
         const resolved = context?.resolve ? context.resolve(options, context) : options;
-        const value = valueOf(bound ? rowsOf(bound, group) : group, resolved, bound);
+        const value = valueOf(
+          bound ? rowsOf(bound, group) : group,
+          resolved,
+          bound,
+          isIndexGroup(group) ? group : undefined,
+        );
         // The rows drawn are those that pass the filter option, if any, keeping their indices.
         const F = value.filter;
         const drawn = F ? I.filter((i) => F[i]) : I;

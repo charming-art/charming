@@ -137,7 +137,9 @@ function radiusRange(V, domain) {
 // by default) or the range's colors; missing numbers have no color. Radii and opacities are
 // numbers from 0: a radius by a square root, so that the area of a dot tracks its value, and an
 // opacity linearly to [0, 1]. Values that aren't numbers aren't scaled, and like Plot's, the type
-// "identity" leaves values as they are, such as radii already in pixels. Timings, such as
+// "identity" leaves values as they are, such as radii already in pixels. With reverse, a color,
+// radius or opacity maps the other way, like Plot's: a sequential color flips its scheme, a
+// categorical one its domain, and the others their ranges. Timings, such as
 // enterDelay and enterDuration, are milliseconds, unless their scale has a range: then they share
 // one scale, time, unless a channel names another, such as {value: "start", scale: "delay"}, so
 // that a delay and a duration in the same units map alike, such as the start and the length of a
@@ -163,7 +165,7 @@ export function channelScales(value, hints) {
   }
   for (const key of ["r", ...opacityKeys]) {
     if (!(key in hints) || !(key in value)) continue;
-    const {type, domain, range, clamp, ...options} = hints[key];
+    const {type, domain, range, clamp, reverse, ...options} = hints[key];
     if (type === "identity") continue;
     const V = value[key];
     if (type === undefined && !isNumeric(V)) continue;
@@ -172,11 +174,11 @@ export function channelScales(value, hints) {
     // From 0, unless the scale is logarithmic, which has no logarithm of 0.
     const d = adjustDomain(domain ?? (isLog(t) ? logDomain(V) : [0, max(V) ?? 1]), options, t);
     const r = range ?? (radius ? radiusRange(V, d) : [0, 1]);
-    scales[key] = {type: t, domain: d, range: r, ...(clamp && {clamp})};
+    scales[key] = {type: t, domain: d, range: reverse ? reversed(r) : r, ...(clamp && {clamp})};
   }
   for (const key of colorKeys) {
     if (!(key in hints) || !(key in value)) continue;
-    const {type, domain, range, scheme = "turbo", clamp, ...options} = hints[key];
+    const {type, domain, range, scheme = "turbo", clamp, reverse, ...options} = hints[key];
     if (type === "identity") continue;
     const V = value[key];
     if (type === undefined && domain === undefined && range === undefined && isIdentity(V)) continue;
@@ -194,14 +196,19 @@ export function channelScales(value, hints) {
     const named = type === undefined && isNumeric(V) ? "linear" : Object.hasOwn(sequentialOf, type) ? type : undefined;
     if (named) {
       const log = named === "log";
-      const sequential =
-        range === undefined
-          ? sequentialOf[named]().interpolator(interpolatorOf(scheme))
-          : named === "linear"
-            ? scaleLinear()
-            : typeOf(named, options);
+      const interpolate = range === undefined ? interpolatorOf(scheme) : null;
+      const sequential = interpolate
+        ? sequentialOf[named]().interpolator(reverse ? (t) => interpolate(1 - t) : interpolate)
+        : named === "linear"
+          ? scaleLinear()
+          : typeOf(named, options);
       const d = adjustDomain(domain ?? (log ? logDomain(V) : [min(V), max(V)]), options, sequential);
-      scales[key] = {type: sequential, domain: d, range, ...(clamp && {clamp})};
+      scales[key] = {
+        type: sequential,
+        domain: d,
+        range: reverse && range ? reversed(range) : range,
+        ...(clamp && {clamp}),
+      };
       continue;
     }
     const ordinal = type === undefined || type === "ordinal";
@@ -214,8 +221,20 @@ export function channelScales(value, hints) {
     };
     // A continuous color of another type, such as log, takes zero and nice too.
     if (continuous) scales[key].domain = adjustDomain(scales[key].domain, options, type);
+    // Like Plot's, a reversed categorical color reverses its domain, and so its legend; another its
+    // range, as a threshold or a quantile needs its domain in order.
+    if (reverse) {
+      const scale = scales[key];
+      if (ordinal) scale.domain = reversed(scale.domain);
+      else if (scale.range !== undefined) scale.range = reversed(scale.range);
+    }
   }
   return scales;
+}
+
+// A reversed copy, so that the options given aren't changed.
+function reversed(values) {
+  return Array.from(values).reverse();
 }
 
 // The scales as descriptors of core cm.scale, which names the type of a scale "scale".

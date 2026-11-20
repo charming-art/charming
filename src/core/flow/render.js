@@ -1,4 +1,5 @@
 import {Flow} from "./index.js";
+import {indexGroup} from "./indices.js";
 import {concrete, discard, flush, release, replay, reset, tracking} from "./step.js";
 import {animate, play, stopSequence, transitionOptions} from "../transition/index.js";
 import {recorder} from "../transition/record.js";
@@ -67,6 +68,9 @@ function renderNode(renderer, node, index, context, path, scope, time, pick) {
   // clip, with what's appended to it, such as the marks in a cm.g. Composites, such as axes, aren't
   // clipped: the shapes they make are drawn without their context.
   const clipped = builtin && renderer.clip && (options?.clip ?? bound?.clipped);
+  // The rows with a missing channel, such as a null position in the data, aren't drawn, nor what's
+  // appended under them.
+  const J = builtin && render.defined ? render.defined(I, value, options) : I;
   const clip = clipped && bound?.clip ? bound.clip : null;
   if (clip) {
     renderer.save();
@@ -76,13 +80,13 @@ function renderNode(renderer, node, index, context, path, scope, time, pick) {
   // such as a clip or a translation, for the next draw.
   try {
     if (builtin) {
-      renderer.begin?.({path: `${scope}${path}`, scope, index, I, value, group});
+      renderer.begin?.({path: `${scope}${path}`, scope, index, I: J, value, group});
       // Its rows may clip what they draw to their boxes, by fractions from each side.
-      render(withInsets(renderer, I, value), I, value, options, group);
+      render(withInsets(renderer, J, value), J, value, options, group);
       renderer.end?.();
     }
     // A mark that returned an outlet draws what's appended to it there, with what it made.
-    const rows = children.length && !node._outlets ? (pick === undefined ? I : [pick]) : [];
+    const rows = children.length && !node._outlets ? (pick === undefined ? J : [pick]) : [];
     for (let i = 0; i < rows.length; i++) {
       const k = rows[i];
       // A keyframe isn't a group in space: its rows are moments, which share one scope.
@@ -259,7 +263,10 @@ export function expandNode(node, context) {
           node._expanding = index;
           // A composite also receives the data of its group and which group it is, among its
           // node's.
-          const outlet = render(new Flow(concrete([I]), I, node, context), value, {...bound, options, group, index});
+          // Its rows are the indices of the rows of the group.
+          const rows = indexGroup(Array.from(I));
+          const flow = new Flow(concrete([rows]), rows, node, context);
+          const outlet = render(flow, value, {...bound, options, group, index});
           // An outlet is a flow built from the mark's, such as flow.data(data); a mark that returns
           // another, such as the flow of a shape it appended, has none.
           if (render.raw && outlet instanceof Flow && outlet._parent === node) outlets[index] = outlet;

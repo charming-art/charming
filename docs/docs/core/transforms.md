@@ -40,7 +40,7 @@ Used as _flow_.transform(_cm_.scale, _scales_). Maps the bound channels named by
 - **range** — the output values (default `[0, 1]` for linear, the d3 scale's own for a d3 scale).
 - **clamp** — whether values past the domain of a continuous scale map to the ends of the range (default `false`).
 
-Missing values, `null` and `undefined`, map to `NaN` with a linear scale.
+Missing values, `null` and `undefined`, map to `NaN` with a linear scale, and shapes don't draw rows with a missing position or size, nor what's appended under them.
 
 ```js
 root

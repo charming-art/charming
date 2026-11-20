@@ -29,7 +29,6 @@
   <circle cx="188.08363636363637" cy="186.34533430598046" r="7.715167498104596" fill="#5470c6" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="196.5112727272727" cy="245.6937388420922" r="7.766431633476234" fill="#5470c6" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="213.36654545454536" cy="218.30216751773287" r="7.182430061427788" fill="#5470c6" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
-  <circle cx="NaN" cy="NaN" r="0" fill="#5470c6" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="137.5178181818182" cy="158.9537629816212" r="7.400128699009549" fill="#5470c6" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="192.29745454545446" cy="99.60535844550947" r="7.611603506259897" fill="#5470c6" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="183.86981818181812" cy="227.43269129251928" r="7.585491581939996" fill="#5470c6" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
@@ -365,7 +364,6 @@
   <circle cx="301.85672727272726" cy="323.30319092777665" r="8.79664438186246" fill="#fac858" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="392.45381818181806" cy="300.47688149081057" r="9.759000729485333" fill="#fac858" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="358.74327272727277" cy="414.60842867564077" r="8.841640298870068" fill="#fac858" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
-  <circle cx="NaN" cy="NaN" r="0" fill="#fac858" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="350.31563636363626" cy="387.2168573512815" r="8.774059891756323" fill="#fac858" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="426.1643636363636" cy="323.30319092777665" r="9.553525070351848" fill="#fac858" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>
   <circle cx="316.6050909090909" cy="364.39054791431545" r="9.085135251589959" fill="#fac858" fill-opacity="0.5" stroke="white" stroke-width="0.5"></circle>

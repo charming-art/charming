@@ -28,6 +28,35 @@ test("cm.primitive(draw) draws the rows of a group with the renderer, from their
   ]);
 });
 
+test("cm.primitive(draw, {defined}) doesn't draw the rows whose channels named by defined are missing", () => {
+  const [root] = chart();
+  const calls = [];
+  const dot = cm.primitive((renderer, I) => calls.push(I), {defined: ["x", "r"]});
+  root.data([1, null, 3, NaN]).append(dot, {x: (d) => d, y: null});
+  root.render();
+  assert.deepStrictEqual(calls, [[0, 2]]);
+});
+
+test("cm.primitive(draw, {defined, prepare}) checks the channels prepare makes", () => {
+  const [root] = chart();
+  const calls = [];
+  const prepare = (value) => ({...value, width: value.x.map((x, i) => value.x1[i] - x)});
+  const bar = cm.primitive((renderer, I) => calls.push(I), {defined: ["width"], prepare});
+  root.data([[0, 10], [0]]).append(bar, {x: (d) => d[0], x1: (d) => d[1], width: null});
+  root.render();
+  assert.deepStrictEqual(calls, [[0]]);
+});
+
+test("cm.primitive(draw, {defined}) doesn't draw what's appended under a row it doesn't draw", () => {
+  const [root, renderer] = chart();
+  root
+    .data([10, null])
+    .append(cm.g, {x: (d) => d, y: 0})
+    .append(cm.circle, {x: 0, y: 0, r: 2});
+  root.render();
+  assert.strictEqual(markup(renderer), '<g transform="translate(10,0)"><circle cx="0" cy="0" r="2"></circle></g>');
+});
+
 test("cm.shape(render) receives the values of the rows, computed from its options, and appends shapes", () => {
   const [root, renderer] = chart();
   const ring = cm.shape((flow, value) => {
