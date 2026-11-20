@@ -2,6 +2,7 @@ import {scaleRadial} from "d3-scale";
 import {arc} from "d3-shape";
 import {axisX, axisY, outerReach} from "../shape/axis.js";
 import {polarLabelBoxes, polarSpokeBoxes} from "../shape/axisPolar.js";
+import {titleRoom} from "../shape/axisUtils.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
 import {reservedOfPlane} from "./plane.js";
 import {circle} from "../../core/shape/circle.js";
@@ -282,8 +283,8 @@ export function polar(
         if (given[side] === undefined && over > 1e-3) [margins[side], grown] = [margins[side] + over, true];
       };
       if (margin === undefined) {
-        const top = legendRoom + 3 + (titled.y ? 10 + 6 : 0);
-        const bottom = height - 3 - (titled.x ? 10 + 6 : 0);
+        const top = legendRoom + 3 + (titled.y ? titleRoom : 0);
+        const bottom = height - 3 - (titled.x ? titleRoom : 0);
         grow("left", Math.max(0, ...boxes.map(([x0]) => 3 - x0)));
         grow("top", Math.max(0, ...boxes.map(([, y0]) => top - y0)));
         grow("bottom", Math.max(0, ...boxes.map(([, , , y1]) => y1 - bottom)));

@@ -1,7 +1,7 @@
 import {InternSet} from "d3-array";
 import {discrete} from "../../core/transform/scale.js";
 import {axisX, axisY, extentX, extentY, outerReach, turnedY} from "../shape/axis.js";
-import {formatOf, labelOf, ticksOf, widthOf} from "../shape/axisUtils.js";
+import {formatOf, halfLabel, labelOf, ticksOf, titleRoom, widthOf} from "../shape/axisUtils.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
 import {
   allKeysOf,
@@ -119,8 +119,8 @@ function middle(value, keys, [start, end]) {
 
 // What a chart draws past its plot on each side, for its margins, given the records of the
 // positions of each context: its axes, as cm.axisX and cm.axisY draw them, on the sides of their
-// guides, and their titles, on the first side of each axis. Past an axis of x is its title, 6 + 10;
-// beside an axis of y, its title turned, 6 + 10, or level, in a row over or under the plot, of half
+// guides, and their titles, on the first side of each axis. Past an axis of x is its title, titleRoom;
+// beside an axis of y, its title turned, titleRoom, or level, in a row over or under the plot, of half
 // a label, else the tick labels of an axis of x on that side, 6 and 10, shared with its title. The
 // tick labels at the ends of an axis may also reach past the plot along it, such as half the last
 // label of x past its right. Under a legend at the top, the title of y at the top is turned.
@@ -167,7 +167,7 @@ function measureSides(data, options, keysX, keysY, has, recordsOf, colors, stack
       y.anchors.forEach((side, i) => {
         const {reach: r, start, end} = extentY(recordY, y, side);
         const titled = i === 0 && recordY.label != null;
-        const own = r + (titled && turned ? 6 + 10 : 0);
+        const own = r + (titled && turned ? titleRoom : 0);
         reachY[side].set(nameY, Math.max(reachY[side].get(nameY) ?? 0, own));
         over.top = Math.max(over.top, start);
         over.bottom = Math.max(over.bottom, end);
@@ -201,8 +201,8 @@ function measureSides(data, options, keysX, keysY, has, recordsOf, colors, stack
   // On the right, the legends start past the farther of the axes and the ends of the labels of x.
   const extent = {left: Math.max(reach.left, over.left), right: Math.max(reach.right, over.right), offsets};
   for (const side of ["top", "bottom"]) {
-    const row = rows[side] || level[side] ? 6 + 10 : 0;
-    const past = reach[side] || (level[side] ? 5 : 0);
+    const row = rows[side] || level[side] ? titleRoom : 0;
+    const past = reach[side] || (level[side] ? halfLabel : 0);
     extent[side] = Math.max(over[side], past + row);
   }
   return extent;
