@@ -4,6 +4,8 @@ import {signal} from "../../core/signal.js";
 import {register} from "../interaction/registry.js";
 import {originOf} from "../transform/scales.js";
 import {pointsOf} from "./nearest.js";
+import {keyword, maybeKeyword} from "../../core/keyword.js";
+import {selectionOf} from "../selection.js";
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -128,11 +130,15 @@ function brusher(dims) {
   // the positions it brushes, by default in one, with select "rows" or "range". The extent is drawn
   // over the chart, and drawn again as it changes, as it's kept in a signal.
   function brush(flow, value, {frame, group, index, accessors, scales, folded, options = {}} = {}) {
-    const {as: selection, source: name, select = dims.length === 2 ? "rows" : "range"} = options;
+    const {source: name} = options;
+    const selection = selectionOf(options.as);
+    const select = maybeKeyword(options.select, "select", ["rows", "range"]) ?? (dims.length === 2 ? "rows" : "range");
     if (!selection) return;
     // By the other position, it brushes each axis of the categories of that position.
-    if (dims.length === 1 && options.by === (dims[0] === "y" ? "x" : "y"))
+    if (options.by != null) {
+      keyword(options.by, "by", dims.length === 1 ? [dims[0] === "y" ? "x" : "y"] : []);
       return brushBy(flow, value, {frame, group, index, scales, folded, options});
+    }
     const node = flow._parent;
     const source = name ?? node;
     const renderer = flow.renderer();
@@ -217,7 +223,8 @@ function brusher(dims) {
   // under the extents in their columns, those under all of them. In facets, it brushes one cell at a
   // time, as cm.brush.
   function brushBy(flow, value, {frame, group, index, scales = {}, folded, options}) {
-    const {as: selection, source: name, width: size = 16} = options;
+    const {source: name, width: size = 16} = options;
+    const selection = selectionOf(options.as);
     // How far from its axis a drag brushes it: anywhere by default, as the nearest axis, so that the
     // frame is split between the axes, halfway between each two, whatever its width and their count.
     const reach = options.width === undefined ? Infinity : size / 2;

@@ -732,3 +732,7 @@ test("cm.legend that no longer selects, as its scale isn't of categories anymore
   assert.strictEqual(selection.test({datum: {k: 1}}), false);
   vi.useRealTimers();
 });
+
+test("cm.legend throws for an anchor other than top or right", () => {
+  assert.throws(() => legend({fill: "k"}, {anchor: "bottom"}), /invalid anchor: bottom/);
+});

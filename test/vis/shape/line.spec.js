@@ -95,3 +95,12 @@ test("cm.lineY leaves a gap for missing values, such as the null of an empty cel
   const data = [0, 1, 2, 3, 4].map((x) => ({x, y: x === 2 ? null : x}));
   assert.strictEqual(render(data, {x: "x", y: "y"})[0].getAttribute("d").match(/M/g).length, 2);
 });
+
+test("cm.lineY throws for an unknown curve, compared ignoring case, like Plot", () => {
+  const data = [0, 1, 2];
+  assert.throws(
+    () => render(data, {x: (d) => d, y: (d) => d}, {options: {curve: "monotone"}}),
+    /unknown curve: monotone/,
+  );
+  render(data, {x: (d) => d, y: (d) => d}, {options: {curve: "Monotone-X"}});
+});

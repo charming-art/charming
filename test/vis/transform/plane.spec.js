@@ -2310,3 +2310,45 @@ test("cm.plane and cm.polar throw for a scale named like one of their own option
   chart(cm.plane, "startAngle");
   chart(cm.plane, "rain");
 });
+
+// A chart of two points with the options of cm.plane, rendered.
+function chartOf(options, channels = {x: (d) => d, y: (d) => d}) {
+  const root = cm.flow().renderer(cm.svg({width: 200, height: 200}));
+  root.data([1, 2]).transform(cm.encode, channels).transform(cm.plane, options).add(cm.circle);
+  root.render();
+  return root;
+}
+
+test("cm.plane throws for an unknown type of scale, and compares types ignoring case, like Plot", () => {
+  assert.throws(() => chartOf({x: {type: "lg"}}), /unknown scale type: lg/);
+  assert.throws(() => chartOf({fill: {type: "categorical"}}, {x: (d) => d, fill: (d) => d}), /unknown scale type/);
+  assert.throws(() => chartOf({x: {type: "time"}}), /unknown scale type: time/);
+  chartOf({x: {type: "Log"}});
+  // Points are for positions, and identity for the other scales, such as colors.
+  assert.throws(
+    () => chartOf({fill: {type: "point"}}, {x: (d) => d, fill: (d) => `${d}`}),
+    /unknown scale type: point/,
+  );
+  assert.throws(() => chartOf({x: {type: "identity"}}), /unknown scale type: identity/);
+  chartOf({x: {type: "point"}, fill: {type: "identity"}}, {x: (d) => d, fill: () => "red"});
+});
+
+test("cm.plane throws for a scale by anything but the other position", () => {
+  assert.throws(() => chartOf({y: {by: "species"}}), /invalid by: species/);
+});
+
+test("cm.plane throws for an axis or a legend on a side it doesn't have", () => {
+  assert.throws(() => chartOf({x: {axis: "left"}}), /invalid axis: left/);
+  assert.throws(() => chartOf({y: {axis: "top"}}), /invalid axis: top/);
+  assert.throws(
+    () => chartOf({fill: {legend: "bottom"}}, {x: (d) => d, fill: (d) => `${d}`}),
+    /invalid legend: bottom/,
+  );
+  chartOf({x: {axis: "Top"}, y: {axis: "both"}});
+});
+
+test("cm.plane throws for a resolution that's neither shared nor independent", () => {
+  assert.throws(() => chartOf({resolve: {y: "indep"}}), /invalid resolve: indep/);
+  assert.throws(() => chartOf({resolve: "independent"}), /invalid resolve: independent/);
+  chartOf({resolve: {y: "Independent", x: "shared"}});
+});

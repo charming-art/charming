@@ -1,5 +1,6 @@
 import {InternSet} from "d3-array";
 import {signal} from "../core/signal.js";
+import {keyword} from "../core/keyword.js";
 
 // A selection: the rows chosen by the sources that select them, such as the point under the pointer
 // of cm.nearestX, as a clause per source, kept in a signal, so that what reads it, such as a filter
@@ -9,7 +10,14 @@ import {signal} from "../core/signal.js";
 // of an accessor of the datum mapped to pixels by a scale, such as the rows under a brush. The clauses
 // combine by resolve: single, the latest only, union or intersect.
 export function selection({resolve = "single"} = {}) {
-  return new Selection(resolve);
+  return new Selection(keyword(resolve, "resolve", ["single", "union", "intersect"]));
+}
+
+// The selection given to an interactor or a legend as as, which must be one, such as cm.selection(),
+// else it would fail only on the first event, inside its handler; none is none.
+export function selectionOf(as) {
+  if (as != null && !(as instanceof Selection)) throw new Error(`invalid as: ${as}`);
+  return as;
 }
 
 export function Selection(resolve) {

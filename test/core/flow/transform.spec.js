@@ -112,3 +112,8 @@ test("flow.transform(transform) draws the marks of transform.marks marked front 
     ["under", "later", "front"],
   );
 });
+
+test("flow.transform throws for what isn't a function", () => {
+  assert.throws(() => cm.flow().data([0]).transform(undefined), /invalid transform: undefined/);
+  assert.throws(() => cm.flow().data([0]).transform("bind"), /invalid transform: bind/);
+});

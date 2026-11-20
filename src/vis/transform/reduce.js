@@ -17,7 +17,7 @@ const reducers = {
 function reducerOf(reduce) {
   if (typeof reduce === "function") return (I, V, rows) => reduce(I.map((i) => (V ? V[i] : rows[i])));
   const reducer = reducers[`${reduce}`.toLowerCase()];
-  if (!reducer) throw new Error(`Unknown reducer: ${reduce}.`);
+  if (!reducer) throw new Error(`invalid reduce: ${reduce}`);
   return reducer;
 }
 
@@ -61,6 +61,10 @@ export function reduceGroups(context, groups, keys, outputs, fields = {}) {
   for (const key in fields) newValue[key] = fields[key];
   for (const key in outputs) {
     const reduce = reducerOf(outputs[key]);
+    // A named reducer other than count reduces the values of its channel, so it's bound; count, and
+    // a function, which is given the rows without it, need none.
+    const counted = typeof outputs[key] === "function" || `${outputs[key]}`.toLowerCase() === "count";
+    if (!counted && !(key in value)) throw new Error(`missing channel: ${key}`);
     newValue[key] = groups.map((I) => reduce(I, value[key], rows));
     const count = `${outputs[key]}`.toLowerCase() === "count";
     newHints[key] = count ? {label: "Frequency"} : {...hints[key]};
@@ -80,6 +84,11 @@ function sharedOf(V, I) {
   const v = valueAt(V, I[0]);
   for (let k = 1; k < I.length; k++) if (valueAt(V, I[k]) !== v) return undefined;
   return v;
+}
+
+// Throws if no context binds a channel that a transform needs, such as x for cm.binX, like Plot's.
+export function requireChannel(data, key) {
+  if (data.length && !data.some(({value}) => key in value)) throw new Error(`missing channel: ${key}`);
 }
 
 // The index of the rows of a context: all of them, unless an earlier transform selected some.

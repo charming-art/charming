@@ -8,6 +8,7 @@ import {font} from "../font.js";
 import {isPolar} from "../interaction/polar.js";
 import {originOf, polarPoint} from "../transform/scales.js";
 import {widthOf} from "./axisUtils.js";
+import {keyword} from "../../core/keyword.js";
 
 // Like Plot's tips: the padding inside the box, the size of the pointer to the row, the height of a
 // line of text, the side of a swatch and the gap after it, and how much wider a bold text is.
@@ -175,10 +176,12 @@ function beside(p, w, h, [x0, x1, y0, y1], {top, right, bottom, left}, axis, anc
 function drawTip(flow, value, {frame, scales = {}, group, index, accessors = {}, options = {}} = {}) {
   const I = flow._data;
   if (!I.length) return;
-  const {shared, channels, format, rule} = options;
+  const {channels, format, rule} = options;
+  const shared = typeof options.shared === "string" ? keyword(options.shared, "shared", ["x", "y"]) : options.shared;
   const axis = shared === "y" ? "y" : "x";
   const other = axis === "x" ? "y" : "x";
-  const anchor = options.anchor ?? (axis === "x" ? "top" : "left");
+  const anchors = axis === "x" ? ["top", "middle", "bottom"] : ["left", "middle", "right"];
+  const anchor = options.anchor === undefined ? anchors[0] : keyword(options.anchor, "anchor", anchors);
   const renderer = flow.renderer();
   const [ox, oy] = originOf(flow._parent, index);
   const {width, height} = renderer._props;

@@ -201,3 +201,14 @@ test("cm.toggle keeps its selection on a click that a legend's item took", () =>
   assert.strictEqual(chosen.test({datum: points[2]}), true);
   assert.strictEqual(picked.test({datum: points[1]}), true);
 });
+
+test("cm.toggle with shared true shares x, as cm.tip's does", () => {
+  const data = [
+    {x: 1, y: 1, s: "a"},
+    {x: 1, y: 9, s: "b"},
+    {x: 9, y: 5, s: "a"},
+  ];
+  const {node, drawn} = chart(data, {shared: true});
+  click(node, 10, 90);
+  assert.deepStrictEqual(drawn.at(-1), [data[0], data[1]]);
+});

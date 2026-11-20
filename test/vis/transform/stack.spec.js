@@ -336,7 +336,7 @@ test("cm.stackY with offset wiggle stacks in order along x, whatever the order o
 });
 
 test("cm.stackY throws an error for an unknown offset, like Plot", () => {
-  assert.throws(() => values(flows, {x: "x", y: "v", z: "s"}, stackYOf({offset: "wigle"})), /Unknown offset: wigle/);
+  assert.throws(() => values(flows, {x: "x", y: "v", z: "s"}, stackYOf({offset: "wigle"})), /unknown offset: wigle/);
 });
 
 // The enter delays and durations of rows after cm.stackEnter, or cm.stackExit, as cm.plane times
@@ -437,4 +437,17 @@ test("cm.stackEnter steps the encoded delays and durations once the time scale h
   // From 0 to 10 over 1000ms: the starts at 100 and 300, the second 100ms later by its rank.
   assert.deepStrictEqual(delays, [100, 400]);
   assert.deepStrictEqual(durations, [300, 1000]);
+});
+
+test("cm.stackY throws for an order that's neither a known order nor a channel bound, and without y", () => {
+  assert.throws(
+    () => values(data, {x: "state", y: "n", fill: "age"}, stackYOf({order: "biggest"})),
+    /invalid order: biggest/,
+  );
+  assert.throws(() => values(data, {x: "state", fill: "age"}, stackYOf({})), /missing channel: y/);
+  // A function, which Plot takes as an accessor or a comparator of rows, isn't supported.
+  assert.throws(
+    () => values(data, {x: "state", y: "n", fill: "age"}, stackYOf({order: (a, b) => a - b})),
+    /invalid order: function$/,
+  );
 });

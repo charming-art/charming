@@ -62,6 +62,7 @@ function rowsOf(value, group) {
 }
 
 export function flow$append(render, options = {}) {
+  if (typeof render !== "function") throw new Error(`invalid shape: ${render}`);
   // Each branch nests under its own shape, so a joined flow is split first.
   if (this._join) throw new Error("Split a joined flow before appending into it: const [a, b] = flow.");
   const flow = this._data ? this : this.data((d) => [d]);

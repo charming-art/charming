@@ -750,3 +750,18 @@ test("cm.polar draws the rings of its radius axis along the arc of a frame of le
     assert.deepStrictEqual([large, sweep], [0, 1], d);
   }
 });
+
+test("cm.polar throws for an axis on a side it doesn't have, and takes radial scales", () => {
+  const chart = (options) => {
+    const root = cm.flow().renderer(cm.svg({width: 200, height: 200}));
+    root
+      .data([1, 2])
+      .transform(cm.encode, {x: (d) => d, y: (d) => d})
+      .transform(cm.polar, options)
+      .add(cm.circle);
+    root.render();
+  };
+  assert.throws(() => chart({x: {axis: "left"}}), /invalid axis: left/);
+  assert.throws(() => chart({y: {axis: "left"}}), /invalid axis: left/);
+  chart({x: {axis: "outer"}, y: {axis: "both", type: "radial"}});
+});

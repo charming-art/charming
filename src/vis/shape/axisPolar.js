@@ -1,6 +1,7 @@
 import {link} from "../../core/shape/link.js";
 import {path} from "../../core/shape/path.js";
 import {text} from "../../core/shape/text.js";
+import {maybeKeyword} from "../../core/keyword.js";
 import {polarPoint} from "../transform/scales.js";
 import {alignOf, colorOf, countOf, font, labelBox, formatOf, key, positionOf, scaleOf, ticksOf} from "./axisUtils.js";
 
@@ -30,7 +31,7 @@ function titleOf(frame, titles = {}, axis, {label}) {
 // count of ticks, and the angle of each.
 function angleTicks(frame, x, options) {
   const {innerRadius, outerRadius, startAngle, endAngle} = frame;
-  const {anchor = innerRadius > 0 ? "inner" : "outer"} = options;
+  const anchor = maybeKeyword(options.anchor, "anchor", ["inner", "outer"]) ?? (innerRadius > 0 ? "inner" : "outer");
   const scale = scaleOf(x);
   const [r, k] = anchor === "inner" ? [innerRadius, -1] : [outerRadius, 1];
   // One tick per 80px along the circle where the ticks are, such as the edge of the hole.
@@ -119,6 +120,8 @@ export function polarAxisX(flow, frame, x, options, titles) {
 // Like D3's, the rings are drawn by default, with grid; there are no tick marks, so tickSize and
 // tickPadding don't apply. Its title is at the top left, like a plane's y axis.
 export function polarAxisY(flow, frame, y, options, titles, x, spokes) {
+  // The radius axis has no sides to choose from: it's along the line at 12 o'clock, or the spokes.
+  if (options.anchor != null) throw new Error(`invalid anchor: ${options.anchor}`);
   if (y.byX && x) return polarAxesBy(flow, frame, y.byX, x, options, spokes);
   const {cx, cy, innerRadius, outerRadius} = frame;
   const {grid = true, layer} = options;

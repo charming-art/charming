@@ -11,7 +11,8 @@ export function flow$data(data) {
   }
 
   if (typeof data !== "function") {
-    return new Flow(concrete([data]), data, this._parent, this._context);
+    const rows = arrayOf(data);
+    return new Flow(concrete([rows]), rows, this._parent, this._context);
   }
 
   // The data of each row, numbered across the groups, computed when the flow is needed.
@@ -23,11 +24,20 @@ export function flow$data(data) {
       const newGroups = [];
       for (const group of groups) {
         const n = group.length;
-        for (let i = 0; i < n; i++) newGroups.push(data.call(flow, group[i], i, group, flow));
+        for (let i = 0; i < n; i++) newGroups.push(arrayOf(data.call(flow, group[i], i, group, flow)));
       }
       return {groups: newGroups, values: null, branches: null};
     },
     this._parent,
   );
   return new Flow(state, data, this._parent, this._context);
+}
+
+// The rows of data, like Plot's arrayify: an array as it is, such as a typed array, and any other
+// iterable, such as a set or a string, as an array of its values; anything else, such as a number,
+// or undefined from a function given to nest data, is invalid.
+function arrayOf(data) {
+  if (Array.isArray(data) || ArrayBuffer.isView(data)) return data;
+  if (data != null && typeof data[Symbol.iterator] === "function") return Array.from(data);
+  throw new Error(`invalid data: ${data}`);
 }

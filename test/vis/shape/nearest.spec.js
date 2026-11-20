@@ -497,3 +497,21 @@ test("cm.nearestX appended to a mark picks the rows of the chart the mark return
   move(renderer.node(), 20, 50);
   assert.deepStrictEqual(drawn.slice(-2), [[points[0]], []]);
 });
+
+test("cm.nearestX throws for as that isn't a selection, rather than on the first move", () => {
+  assert.throws(() => chart(points, {as: {}}), /invalid as/);
+});
+
+test("cm.nearestX with shared true shares x, and cm.nearestY y, as cm.tip's does", () => {
+  const data = [
+    {x: 1, y: 1},
+    {x: 1, y: 5},
+    {x: 9, y: 5},
+  ];
+  const a = chart(data, {shared: true});
+  move(a.node, 10, 90);
+  assert.deepStrictEqual(a.drawn.at(-1), [data[0], data[1]]);
+  const b = chart(data, {interactor: cm.nearestY, shared: true});
+  move(b.node, 90, 50);
+  assert.deepStrictEqual(b.drawn.at(-1), [data[1], data[2]]);
+});

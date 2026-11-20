@@ -1,5 +1,6 @@
 import {ascending, descending, InternMap, InternSet, range, sort} from "d3-array";
 import {scaleBand} from "d3-scale";
+import {requireChannel} from "./reduce.js";
 import {isNumeric, scaleFlex} from "./scales.js";
 import {seriesOf, seriesOrder} from "./series.js";
 
@@ -122,6 +123,8 @@ function spread(
   name,
 ) {
   if (!data) throw new Error(`No channels: call flow.transform(cm.encode, channels) before cm.${name}.`);
+  // Categories are spread from a channel; slots, with chunk or in a spread again, need none.
+  if (chunk === undefined && !data.some((context) => isSpread(context.hints?.[keys[0]]))) requireChannel(data, keys[0]);
   const options = {paddingInner, paddingOuter, align};
   return data.map((context) => {
     if (chunk === undefined && !isSpread(context.hints?.[keys[0]]))

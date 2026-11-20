@@ -1,7 +1,7 @@
 import {ascending, cumsum, group, InternMap, InternSet, max, min, range, sum} from "d3-array";
 import {scaleBand} from "d3-scale";
 import {transitionOptions} from "../../core/transition/index.js";
-import {indexOf} from "./reduce.js";
+import {indexOf, requireChannel} from "./reduce.js";
 import {orderOf, seriesOf, seriesOrder, withSeriesOrder} from "./series.js";
 
 // Adapted from the stack transform of Observable Plot (ISC license): the rows of each group are
@@ -174,7 +174,7 @@ function offsetOf(offset) {
     case "wiggle":
       return wiggle;
   }
-  throw new Error(`Unknown offset: ${offset}.`);
+  throw new Error(`unknown offset: ${offset}`);
 }
 
 // Splits the band of each row, such as [x, x1], among the series, so that they sit side by side.
@@ -193,6 +193,7 @@ function splitBands(B, B1, Z, domain) {
 // after cm.spreadX, are split among the series (grouped bars).
 function stack(data, {chunk, padding = 0.1, order, reverse = false, offset} = {}, [key, key1, other, other1], name) {
   if (!data) throw new Error(`No channels: call flow.transform(cm.encode, channels) before cm.${name}.`);
+  requireChannel(data, key);
   const offsetBy = offsetOf(offset);
   const stacked = [];
   const newData = data.map((context) => {

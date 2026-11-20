@@ -61,7 +61,7 @@ export function easeOf(ease) {
   if (typeof ease === "function") return ease;
   const name = `ease${`${ease}`.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())}`;
   const fn = eases[name];
-  if (!fn) throw new Error(`Unknown ease: ${ease}.`);
+  if (!fn) throw new Error(`unknown ease: ${ease}`);
   return fn;
 }
 

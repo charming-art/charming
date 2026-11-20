@@ -41,6 +41,8 @@ function descendingDefined(a, b) {
 export function orderOf(order, V, O, Z, value) {
   if (order == null) return null;
   if (Array.isArray(order)) return orderSeries(ascendingDefined, Z, () => order);
+  // Plot's orders by a function, an accessor or a comparator of rows, aren't supported.
+  if (typeof order === "function") throw new Error("invalid order: function");
   const raw = `${order}`;
   order = raw.toLowerCase();
   const descend = order.startsWith("-");
@@ -92,7 +94,7 @@ export function orderOf(order, V, O, Z, value) {
     const C = value[name];
     return (i, j) => compare(C[i], C[j]);
   }
-  return null;
+  throw new Error(`invalid order: ${raw}`);
 }
 
 // A series order shared by all groups, from a domain of the series.

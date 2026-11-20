@@ -407,3 +407,9 @@ test("flow.append(mark) gives what's appended to it the groups of an outlet with
     .append(perRow);
   assert.strictEqual(appended._groups.length, n);
 });
+
+test("flow.append and flow.add throw for what isn't a shape, such as a typo that's undefined", () => {
+  const root = cm.flow().renderer(cm.svg({width: 10, height: 10}));
+  assert.throws(() => root.data([0]).append(undefined), /invalid shape: undefined/);
+  assert.throws(() => root.data([0]).add("circle"), /invalid shape: circle/);
+});

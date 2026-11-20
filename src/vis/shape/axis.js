@@ -20,6 +20,7 @@ import {
   titleRoom,
   widthOf,
 } from "./axisUtils.js";
+import {maybeKeyword} from "../../core/keyword.js";
 
 // The size across an x axis of a label of width w and height h, rotated: its height when level.
 const acrossX = (w, h, r) => Math.abs(w * Math.sin(r)) + h * Math.abs(Math.cos(r));
@@ -203,7 +204,8 @@ export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, opt
   if (!x || frame?.empty) return; // like Plot, a facet without rows has no axes
   if (frame?.type === "polar") return polarAxisX(flow, frame, x, options, titles);
   if (x.byY && y) return axesBy(flow, x.byY, y, options, "x");
-  const {tickSize = 6, tickPadding = 3, grid = false, anchor = "bottom", layer} = options;
+  const {tickSize = 6, tickPadding = 3, grid = false, layer} = options;
+  const anchor = maybeKeyword(options.anchor, "anchor", ["bottom", "top"]) ?? "bottom";
   const {height} = flow.renderer()._props;
   // Its range, its ticks and its title follow a grid nested in the chart, if it was scaled.
   const [left, right] = extentOf(rangeOf(x));
@@ -240,7 +242,8 @@ export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, opt
   // axis; with labelAnchor, it's at its left or right end, or its middle. The margins of cm.plane
   // fit what its axes draw, measured with extentX; an axis added explicitly with other options, or
   // one drawn by a nested chart, needs a margin given to cm.plane.
-  const {labelAnchor = scale.ticks ? "right" : "center"} = options;
+  const labelAnchor =
+    maybeKeyword(options.labelAnchor, "labelAnchor", ["left", "center", "right"]) ?? (scale.ticks ? "right" : "center");
   const center = labelAnchor === "center";
   flow.datum(label).append(text, {
     ...font,
@@ -264,7 +267,8 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   // The spokes of the angle axis's grid, if drawn, are the spines of the radius axes by its categories.
   if (frame?.type === "polar") return polarAxisY(flow, frame, y, options, titles, x, Boolean(guides?.x?.grid));
   if (y.byX && x) return axesBy(flow, y.byX, x, options, "y");
-  const {tickSize = 6, tickPadding = 3, grid = false, anchor = "left", layer} = options;
+  const {tickSize = 6, tickPadding = 3, grid = false, layer} = options;
+  const anchor = maybeKeyword(options.anchor, "anchor", ["left", "right"]) ?? "left";
   // Past the axes before it on its side, if it's stacked with others, and by an offset given.
   const offset = (options.offsets?.[anchor] ?? 0) + (options.offset ?? 0);
   // A color given colors the tick marks, their labels and the title, such as the line of the scale.
@@ -300,7 +304,8 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   // else its tick marks, else the plot. The margins of cm.plane fit it, as for x. Under a legend at
   // the top of the chart, a title at the top is turned too, ending at the top of the axis, so that it
   // leaves the top to the legend.
-  const {labelAnchor = scale.ticks ? "top" : "center"} = options;
+  const labelAnchor =
+    maybeKeyword(options.labelAnchor, "labelAnchor", ["top", "center", "bottom"]) ?? (scale.ticks ? "top" : "center");
   const turn = turnedY(labelAnchor, hasTopLegend(guides, scales));
   const label = labelOf(y, scale, "y", options, turn);
   if (label == null || frame?.nested) return;

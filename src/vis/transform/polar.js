@@ -18,6 +18,9 @@ import {
   axisHint,
   byScaleName,
   checkScaleNames,
+  resolutionOf,
+  positionNames,
+  withScaleTypes,
   callable,
   channelHints,
   channelScales,
@@ -115,6 +118,7 @@ export function polar(
   const renderer = flow.renderer();
   if (!renderer) throw new Error("No renderer: call flow.renderer(renderer) before cm.polar.");
   checkScaleNames(data, reservedOfPolar, "cm.polar");
+  options = withScaleTypes(options, positionNames(data, keysX, keysY), ["radial"]);
   const nested = isNested(flow);
   data = data.map((context) =>
     withScaleOptions(withSeries(context), options, [
@@ -128,7 +132,8 @@ export function polar(
   // can be measured for the margins. Like cm.plane, a position is shared by the name of its scale,
   // the axis by default.
   const colors = channelScales(merge(data, scaledKeys), channelHints(data));
-  const independent = (name) => resolution[name] === "independent";
+  const resolved = resolutionOf(resolution);
+  const independent = (name) => resolved[name] === "independent";
   // The type and domain of a position: the options of its scale, unless it has bands, else its
   // hint; the radius is radial by default, so that areas grow with values.
   const positionOf = (hints, keys, name, fallback) => {

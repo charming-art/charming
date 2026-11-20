@@ -2,6 +2,7 @@ import {mark} from "../../core/shape/define.js";
 import {register} from "../interaction/registry.js";
 import {originOf} from "../transform/scales.js";
 import {clauseOf, nearestOf, regionOf, same} from "./nearest.js";
+import {selectionOf} from "../selection.js";
 
 // The clause of the rows picked: those of their keys, else of their datums, or with shared, those
 // of the values of the channel, such as the series clicked.
@@ -22,8 +23,11 @@ function clauseOfPicks(picks) {
 // cm.nearest, it picks the rows by their boxes, or in cm.polar, their wedges, and in facets, those
 // of the cell clicked.
 export const toggle = mark((flow, value, {frame, group, index, accessors, options = {}} = {}) => {
-  const {as: selection, shared, maxDistance = 4, source = flow._parent} = options;
+  const {maxDistance = 4, source = flow._parent} = options;
+  const selection = selectionOf(options.as);
   if (!selection) return;
+  // Shared true shares x, as cm.tip's does.
+  const shared = options.shared === true ? "x" : options.shared;
   const node = flow._parent;
   const renderer = flow.renderer();
   const [ox, oy] = originOf(node, index);

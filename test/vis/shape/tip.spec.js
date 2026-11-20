@@ -402,3 +402,11 @@ test("cm.tip in cm.polar with shared y draws a ring at the radius shared, outsid
   const half = ring({startAngle: -Math.PI / 2, endAngle: Math.PI / 2});
   assert.strictEqual(half.querySelector("path").getAttribute("d"), "M50,100A50,50 0 0 1 150,100");
 });
+
+test("cm.tip throws for shared other than x or y, and for an anchor along a side it doesn't have", () => {
+  const data = [{x: 5, y: 5}];
+  assert.throws(() => tips(data, {shared: "series"}), /invalid shared: series/);
+  assert.throws(() => tips(data, {shared: "x", anchor: "bottm"}), /invalid anchor: bottm/);
+  assert.throws(() => tips(data, {shared: "y", anchor: "top"}), /invalid anchor: top/);
+  tips(data, {shared: "Y", anchor: "Middle"});
+});

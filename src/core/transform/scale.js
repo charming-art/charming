@@ -35,8 +35,14 @@ export function domainOf(scale, V) {
   return discrete(scale, V) ? Array.from(new InternSet(V)) : [min(V), max(V)];
 }
 
-// With clamp, values past the domain of a continuous scale map to the ends of its range.
+// With clamp, values past the domain of a continuous scale map to the ends of its range. A scale is
+// named "linear" or "ordinal", compared ignoring case, else it's unknown, or is a d3 scale.
 function scaleOf({scale, domain, range, clamp}, V, ordinalOf) {
+  if (typeof scale === "string") {
+    const type = scale.toLowerCase();
+    if (type !== "linear" && type !== "ordinal") throw new Error(`unknown scale type: ${scale}`);
+    scale = type;
+  }
   const o = discrete(scale, V);
   if (domain === undefined) domain = domainOf(scale, V);
   if (typeof scale === "function") {

@@ -6,6 +6,9 @@ import {groupsOf, indexOf, reduceGroups, seriesKey} from "./reduce.js";
 // places them afterwards.
 function groupOn(data, outputs, keys, name) {
   if (!data) throw new Error(`No channels: call flow.transform(cm.encode, channels) before cm.${name}.`);
+  // The positions grouped by keep their values, so they can't be outputs, as in cm.binX.
+  for (const key of keys)
+    if (key in outputs) throw new Error(`cm.${name} groups ${key}, so ${key} can't be an output.`);
   return data.map((context) => {
     const {value} = context;
     const z = seriesKey(value, outputs);

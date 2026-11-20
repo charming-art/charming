@@ -42,7 +42,10 @@ const curves = new Map([
 ]);
 
 export function curveOf(curve = "linear") {
-  return typeof curve === "function" ? curve : curves.get(`${curve}`.toLowerCase());
+  if (typeof curve === "function") return curve;
+  const c = curves.get(`${curve}`.toLowerCase());
+  if (!c) throw new Error(`unknown curve: ${curve}`);
+  return c;
 }
 
 // The rows of each series, by z, else fill, else stroke, in order of first appearance.

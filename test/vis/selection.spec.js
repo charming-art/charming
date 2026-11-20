@@ -123,3 +123,8 @@ test("selection.match(selected, other, empty) calls them with the row if they're
   assert.strictEqual(fill({fill: "red", datum: a}), "red");
   assert.strictEqual(fill({fill: "red", datum: b}), "gray");
 });
+
+test("cm.selection throws for a resolution other than single, union or intersect", () => {
+  assert.throws(() => cm.selection({resolve: "intersct"}), /invalid resolve: intersct/);
+  cm.selection({resolve: "Intersect"});
+});

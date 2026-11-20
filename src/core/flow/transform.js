@@ -7,6 +7,7 @@ import {force, step} from "./step.js";
 // branches of a joined flow are kept, as transforms keep one context per context. The transform runs
 // when the flow is needed, after the steps built before it.
 export function flow$transform(transform, ...params) {
+  if (typeof transform !== "function") throw new Error(`invalid transform: ${transform}`);
   const flow = this._data ? this : this.data((d) => [d]);
   const context = flow._context;
   // Its marks are known before it's queued, so that if they throw, nothing of it is left to run.

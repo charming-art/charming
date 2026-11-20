@@ -8,6 +8,9 @@ import {
   axisHint,
   byScaleName,
   checkScaleNames,
+  resolutionOf,
+  positionNames,
+  withScaleTypes,
   callable,
   channelHints,
   channelScales,
@@ -335,6 +338,7 @@ export function plane(
   const renderer = flow.renderer();
   if (!renderer) throw new Error("No renderer: call flow.renderer(renderer) before cm.plane.");
   checkScaleNames(data, reservedOfPlane, "cm.plane");
+  options = withScaleTypes(options, positionNames(data, keysX, keysY));
   const nested = isNested(flow);
   data = data.map((context) =>
     withScaleOptions(withSeries(context), options, [
@@ -376,7 +380,8 @@ export function plane(
   // "culmen_length_mm", scale: "length"}. The options of scales and resolve take any name, such as
   // {x: "independent"}.
   const colors = channelScales(merge(data, scaledKeys), channelHints(data));
-  const independent = (name) => resolution[name] === "independent";
+  const resolved = resolutionOf(resolution);
+  const independent = (name) => resolved[name] === "independent";
   const sharedOf = (keys, axis) =>
     new Map(
       Array.from(byScaleName(data, keys, axis), ([name, contexts]) => {

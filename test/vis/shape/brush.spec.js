@@ -381,11 +381,8 @@ test("cm.brushY({by: 'x'}) sets one clause, of source, which test may except", (
   assert.strictEqual(selection.test({datum: wide[1]}), true);
 });
 
-test("cm.brushY({by}) brushes the axes only by the other position, else along y as cm.brushY", () => {
-  // By another channel, it brushes along y across the frame, as one rect, not per axis.
-  const {node, rects} = parallel({by: "series"});
-  drag(node, [50, 60], [50, 0]);
-  assert.deepStrictEqual(rects(), [100]);
+test("cm.brushY({by}) brushes the axes only by the other position, and throws for any other", () => {
+  assert.throws(() => parallel({by: "series"}), /invalid by: series/);
   // By the other position, it brushes an axis, in its column.
   const axes = parallel();
   drag(axes.node, [2, 60], [2, 0]);
@@ -544,4 +541,9 @@ test("cm.brush fills its extent lightly, so that the marks show through it, and 
   const axes = parallel();
   drag(axes.node, [2, 60], [2, 0]);
   assert.strictEqual(axes.node.querySelector("rect").getAttribute("fill-opacity"), "0.15");
+});
+
+test("cm.brush throws for an unknown select, and for as that isn't a selection", () => {
+  assert.throws(() => chart(points, {select: "ranges"}), /invalid select: ranges/);
+  assert.throws(() => chart(points, {as: "hover"}), /invalid as: hover/);
 });

@@ -13,10 +13,16 @@ import {indexOf} from "./reduce.js";
 // Without channels encoded before, it folds the rows of the flow as they are, whose shapes then read
 // their options as those of an encoded flow, such as a filter by selection.
 export function fold(flow, data, options = {}) {
+  if (options.x !== undefined && options.y !== undefined) throw new Error("invalid fold: x and y");
+  if (options.x === undefined && options.y === undefined) throw new Error("missing fields: x or y");
   const key = options.y !== undefined && options.x === undefined ? "y" : "x";
   const other = key === "x" ? "y" : "x";
-  // A field given alone, as a string, is folded as one, not as its characters.
-  const fields = typeof options[key] === "string" ? [options[key]] : Array.from(options[key] ?? []);
+  // A field given alone, as a string, is folded as one, not as its characters; the fields are a
+  // list of them, such as an array.
+  const given = options[key];
+  if (typeof given !== "string" && (given == null || typeof given[Symbol.iterator] !== "function"))
+    throw new Error(`invalid fold: ${given}`);
+  const fields = typeof given === "string" ? [given] : Array.from(given);
   return (data ?? bind(flow, null, {})).map((context) => {
     const {group, value = {}, hints = {}, accessors = {}} = context;
     const I = indexOf(context);

@@ -50,7 +50,7 @@ test("cm.group groups on x and y, with counts in fill by default, and an output 
 });
 
 test("cm.group throws an error for an unknown reducer", () => {
-  assert.throws(() => grouped({x: "island"}, cm.groupX, {y: "nope"}), /Unknown reducer: nope/);
+  assert.throws(() => grouped({x: "island"}, cm.groupX, {y: "nope"}), /invalid reduce: nope/);
 });
 
 test("cm.groupX keeps the key and group key a group shares, for transitions, and unsets them otherwise", () => {
@@ -58,4 +58,9 @@ test("cm.groupX keeps the key and group key a group shares, for transitions, and
   assert.deepStrictEqual(value.key, ["Biscoe", "Dream"]);
   // Biscoe has Adelie and Gentoo penguins, so its group key is unset rather than one of them.
   assert.deepStrictEqual(value.groupKey, [undefined, "Adelie"]);
+});
+
+test("cm.groupX throws for an output on x, which it groups by, and for a reducer of a channel not bound", () => {
+  assert.throws(() => grouped({x: "island"}, cm.groupX, {x: "count"}), /cm\.groupX groups x, so x can't be an output/);
+  assert.throws(() => grouped({x: "island"}, cm.groupX, {y: "sum"}), /missing channel: y/);
 });

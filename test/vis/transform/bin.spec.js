@@ -98,3 +98,7 @@ test("cm.binX keeps the key of each bin's first row, for transitions", () => {
   const {value} = binned([1, 6], {x: (d) => d, key: (d) => `k${d}`}, cm.binX, {interval: 5});
   assert.deepStrictEqual(value.key, ["k1", "k6"]);
 });
+
+test("cm.binX throws without x", () => {
+  assert.throws(() => binned([1, 2], {y: (d) => d}, cm.binX), /missing channel: x/);
+});

@@ -8,6 +8,8 @@ import {register, unregister} from "../interaction/registry.js";
 import {font} from "../font.js";
 import {channelHints, labeled, legendsOf, originOf, resolve, scaleOf} from "../transform/scales.js";
 import {formatOf, replaced, ticksOf, widthOf} from "./axisUtils.js";
+import {keyword} from "../../core/keyword.js";
+import {selectionOf} from "../selection.js";
 
 // The scales that have legends, in order: colors, then radii, then opacities.
 const keys = ["fill", "stroke", "r", "fillOpacity", "strokeOpacity"];
@@ -486,7 +488,8 @@ function drawLegend(flow, value, {scales = {}, frame, guides, index = 0, accesso
       .filter((key) => options[key] !== false)
       .map((key) => {
         const own = {...legends[key], ...shared, ...options[key]};
-        return [key, {...own, anchor: options[key]?.anchor ?? options.anchor ?? legends[key]?.anchor ?? "top"}];
+        const anchor = options[key]?.anchor ?? options.anchor ?? legends[key]?.anchor ?? "top";
+        return [key, {...own, anchor: keyword(anchor, "anchor", ["top", "right"])}];
       });
   }
   entries = entries.filter(([key]) => scales[key]);
@@ -542,7 +545,7 @@ const intern = (value) => (value !== null && typeof value === "object" ? value.v
 // fading the others, or with fade "chosen", the categories chosen, such as series hidden.
 function interactive(flow, entries, scales, index, accessors) {
   const selecting = entries.filter(
-    ([key, {as}]) => as && accessors[key] && scales[key]?.type === "ordinal" && key !== "r",
+    ([key, {as}]) => selectionOf(as) && accessors[key] && scales[key]?.type === "ordinal" && key !== "r",
   );
   const node = flow._parent;
   // A legend that no longer selects, such as one whose scale isn't of categories anymore, drops its

@@ -855,3 +855,25 @@ test("cm.axisY({offset}) draws an axis past the edge of the frame by offset pixe
   const ticks = Array.from(renderer.node().querySelectorAll('line[stroke="purple"]'), (l) => +l.getAttribute("x1"));
   assert.ok(ticks.length > 0 && ticks.every((x) => x === 200 - 40 + 10), ticks.join());
 });
+
+test("cm.axisX and cm.axisY throw for an anchor or a labelAnchor they don't have", () => {
+  assert.throws(() => texts({x: {anchor: "left"}}), /invalid anchor: left/);
+  assert.throws(() => texts({y: {anchor: "top"}}), /invalid anchor: top/);
+  assert.throws(() => texts({x: {labelAnchor: "middle"}}), /invalid labelAnchor: middle/);
+  texts({x: {anchor: "Top", labelAnchor: "Center"}});
+});
+
+test("the axes of cm.polar throw for an anchor they don't have: inner or outer for the angle, none for the radius", () => {
+  const chart = (options) => {
+    const root = cm.flow().renderer(cm.svg({width: 200, height: 200}));
+    root
+      .data([1, 2])
+      .transform(cm.encode, {x: (d) => d, y: (d) => d})
+      .transform(cm.polar)
+      .add(cm.axis, options);
+    root.render();
+  };
+  assert.throws(() => chart({x: {anchor: "oute"}}), /invalid anchor: oute/);
+  assert.throws(() => chart({y: {anchor: "left"}}), /invalid anchor: left/);
+  chart({x: {anchor: "Inner"}});
+});

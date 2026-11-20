@@ -6,7 +6,7 @@ import {
   thresholdScott,
   thresholdSturges,
 } from "d3-array";
-import {groupsOf, indexOf, reduceGroups, seriesKey} from "./reduce.js";
+import {groupsOf, indexOf, reduceGroups, requireChannel, seriesKey} from "./reduce.js";
 
 // Like Plot, auto is Scott's rule, with at most 200 bins.
 const thresholdFunctions = {
@@ -35,7 +35,7 @@ function binsOf(V, {thresholds = "auto", interval}) {
     return {edges, binOf: (v) => (v == null || isNaN(v) ? -1 : step(v) - start)};
   }
   const threshold = typeof thresholds === "string" ? thresholdFunctions[thresholds.toLowerCase()] : thresholds;
-  if (threshold === undefined) throw new Error(`Unknown thresholds: ${thresholds}.`);
+  if (threshold === undefined) throw new Error(`unknown thresholds: ${thresholds}`);
   // d3 adds a collapsed bin for a maximum at a threshold, such as [10, 10]; it's in the last bin.
   // Values that are all the same are in one collapsed bin, like Plot.
   const bins = binner().thresholds(threshold)(V);
@@ -66,6 +66,7 @@ function binOn(data, options, defaults, keys, name) {
     if (key in outputs || `${key}1` in outputs)
       throw new Error(`cm.${name} bins ${key}, so ${key} can't be an output.`);
   }
+  for (const key of keys) requireChannel(data, key);
   const bins = keys.map((key) =>
     binsOf(
       data.flatMap((context) => indexOf(context).map((i) => context.value[key][i])),

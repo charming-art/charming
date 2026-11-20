@@ -83,3 +83,10 @@ test("cm.fold without channels encoded before reads the options of shapes as an 
   // The rows folded from the second row, and only those.
   assert.deepStrictEqual(drawn, [[rows[1], rows[1]]]);
 });
+
+test("cm.fold throws for fields along both x and y, or none", () => {
+  assert.throws(() => folded((flow) => flow.transform(cm.fold, {x: ["a"], y: ["b"]})), /invalid fold: x and y/);
+  assert.throws(() => folded((flow) => flow.transform(cm.fold, {})), /missing fields: x or y/);
+  // The fields are a field, or a list of them.
+  for (const x of [null, 1, {}]) assert.throws(() => folded((flow) => flow.transform(cm.fold, {x})), /invalid fold/);
+});

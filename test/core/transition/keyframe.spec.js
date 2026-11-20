@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {afterEach, beforeEach, test, vi} from "vitest";
+import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 
 beforeEach(() => vi.useFakeTimers());
@@ -207,7 +208,7 @@ test("a render with transitions off stops a sequence of keyframes", async () => 
 
 test("a sequence whose playback fails to start doesn't leave the flow stuck", async () => {
   const renderer = cm.svg({width: 200, height: 200});
-  const root = cm.flow({transition: {duration: 160, ease: "linear"}}).renderer({});
+  const root = cm.flow({transition: {duration: 160, ease: "linear"}}).renderer(cm.terminal({cols: 10, rows: 10}));
   root
     .data([0, 100])
     .append(cm.keyframe)

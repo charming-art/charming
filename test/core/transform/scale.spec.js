@@ -94,3 +94,9 @@ test("cm.scale maps missing values to NaN with a linear scale, like Plot", () =>
   const {r} = values([1, null, 3, undefined], {r: (d) => d}, {r: {range: [0, 10]}});
   assert.deepStrictEqual(r, [0, NaN, 10, NaN]);
 });
+
+test("cm.scale throws for a scale named neither linear nor ordinal, ignoring case", () => {
+  assert.throws(() => values([1, 2], {r: (d) => d}, {r: {scale: "lineer"}}), /unknown scale type: lineer/);
+  const {r} = values([1, 2, 3], {r: (d) => d}, {r: {scale: "Linear", range: [0, 10]}});
+  assert.deepStrictEqual(r, [0, 5, 10]);
+});

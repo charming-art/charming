@@ -15,6 +15,7 @@ import {
   scaleUtc,
 } from "d3-scale";
 import * as chromatic from "d3-scale-chromatic";
+import {keyword} from "../../core/keyword.js";
 import {discrete, domainOf, point, scale} from "../../core/transform/scale.js";
 import {isColor} from "../color.js";
 import {seriesOf} from "./series.js";
@@ -118,7 +119,7 @@ const interpolators = new Map(
 
 function interpolatorOf(scheme) {
   const interpolate = interpolators.get(`${scheme}`.toLowerCase());
-  if (!interpolate) throw new Error(`Unknown scheme: ${scheme}.`);
+  if (!interpolate) throw new Error(`unknown scheme: ${scheme}`);
   return interpolate;
 }
 
@@ -281,7 +282,8 @@ export function scalesBy(data, keys, otherKey, hint, options = {}) {
 // the first, or, resolved as independent, of each context's own rows. base is the default hint of
 // the position, such as a radius from zero. Null without by.
 export function scalesByOf(data, keys, otherKey, {other, hints, base = {}, independent}, options) {
-  if (options?.by !== other) return null;
+  if (options?.by == null) return null;
+  keyword(options.by, "by", [other]);
   const of = (data, hints) => scalesBy(data, keys, otherKey, {...base, ...axisHint(hints, keys)}, options);
   if (!independent) {
     let shared;
@@ -387,6 +389,58 @@ const positions = new Set(["x", "x1", "y", "y1"]);
 // such as x: {value: "culmen_length_mm", scale: "length"}, else the axis itself, such as x.
 export function scaleName(hints, keys, axis) {
   return axisHint(hints, keys).scale ?? axis;
+}
+
+// How a chart resolves each scale: shared by its contexts, or independent in each, such as {y:
+// "independent"} for dual axes, compared ignoring case, like Plot's keywords.
+export function resolutionOf(resolve) {
+  if (resolve === null || typeof resolve !== "object") throw new Error(`invalid resolve: ${resolve}`);
+  return mapValues(resolve, (value) => keyword(value, "resolve", ["shared", "independent"]));
+}
+
+// The types of scales given by name, such as "log", or a d3 scale: those of positions, which may
+// be points, and those of colors, radii, opacities and timings, which may be identity.
+const continuousTypes = ["linear", "log", "sqrt", "pow", "symlog"];
+const positionTypes = [...continuousTypes, "ordinal", "point"];
+const channelTypes = [...continuousTypes, "ordinal", "identity"];
+
+// The options of scales, with their types, such as {x: {type: "log"}} or {y: {by: "x", scales:
+// {year: {type: "point"}}}}, compared ignoring case, like Plot's, else unknown for the kind of the
+// scale: a position, by the names of the position scales of the contexts, positions, or another;
+// a d3 scale is as it is. cm.polar adds its own types of positions, such as radial.
+export function withScaleTypes(options, positions, extra = []) {
+  const typed = (o, allowed) => {
+    if (o === null || typeof o !== "object") return o;
+    let typedOptions = o;
+    if (typeof o.type === "string") {
+      const type = o.type.toLowerCase();
+      if (!allowed.includes(type)) throw new Error(`unknown scale type: ${o.type}`);
+      typedOptions = {...o, type};
+    }
+    if (o.scales) typedOptions = {...typedOptions, scales: mapValues(o.scales, (o) => typed(o, allowed))};
+    return typedOptions;
+  };
+  return Object.fromEntries(
+    Object.entries(options).map(([name, o]) => [
+      name,
+      typed(o, positions.has(name) ? [...positionTypes, ...extra] : channelTypes),
+    ]),
+  );
+}
+
+// The names of the scales of the positions of contexts, x and y by default, or those they name,
+// such as {value: "rain", scale: "rain"}.
+export function positionNames(data, keysX, keysY) {
+  const names = new Set(["x", "y"]);
+  for (const {hints = {}} of data) {
+    names.add(scaleName(hints, keysX, "x"));
+    names.add(scaleName(hints, keysY, "y"));
+  }
+  return names;
+}
+
+function mapValues(object, f) {
+  return Object.fromEntries(Object.entries(object).map(([key, value]) => [key, f(value)]));
 }
 
 // Throws if a channel names its scale like an option of the chart, one of reserved, as such a scale
@@ -908,13 +962,15 @@ export function scaleContext(flow, context, colors, {x, y, rangeX, rangeY, ownKe
   const {value, hints = {}} = context;
   const [scaledColors] = scale(flow, [context], scaleDescriptors(colors));
   const colored = {...scaledColors, value: stackTimes(scaledColors.value, hints)};
+  // A point scale is ordinal to core's cm.scale, which places categories at points, given point.
+  const coreType = ({type}) => (type === "point" ? "ordinal" : type);
   const descriptors = {};
   for (const key of ownKeysX)
     if (key in value && !recordX.byY)
-      descriptors[key] = {scale: x.type, domain: x.domain, range: rangeX, clamp: x.clamp};
+      descriptors[key] = {scale: coreType(x), domain: x.domain, range: rangeX, clamp: x.clamp};
   for (const key of ownKeysY)
     if (key in value && !recordY.byX)
-      descriptors[key] = {scale: y.type, domain: y.domain, range: rangeY, clamp: y.clamp};
+      descriptors[key] = {scale: coreType(y), domain: y.domain, range: rangeY, clamp: y.clamp};
   const [scaled] = scale(flow, [colored], descriptors, point);
   const newValue = {...scaled.value};
   if (recordY.byX) mapBy(newValue, value, ownKeysY, recordY.byX, value.x);
@@ -1011,7 +1067,9 @@ export function legendsOf(options) {
   const legends = {};
   for (const key of scaledKeys) {
     const legend = options[key]?.legend;
-    if (legend) legends[key] = {...pick(options[key], legendKeys), anchor: legend === "right" ? "right" : "top"};
+    if (!legend) continue;
+    const anchor = legend === true ? "top" : keyword(legend, "legend", ["top", "right"]);
+    legends[key] = {...pick(options[key], legendKeys), anchor};
   }
   return legends;
 }
@@ -1026,7 +1084,8 @@ export function guidesOf(id, options, nameX, nameY, sides, defaults) {
     if (option === undefined) return side;
     if (option === null || option === false) return [];
     if (option === true) return [first];
-    return option === "both" ? both : [option];
+    const anchor = keyword(option, "axis", [...both.filter((side) => side !== undefined), "both"]);
+    return anchor === "both" ? both : [anchor];
   };
   const {axis: axisX} = options[nameX] ?? {};
   const {axis: axisY} = options[nameY] ?? {};

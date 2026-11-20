@@ -348,3 +348,8 @@ test("cm.spreadX ignores missing and invalid values of the channel it sorts by, 
   assert.deepStrictEqual(sorted(missing), ["b", "a", "c", "d"]);
   assert.deepStrictEqual(bands(contexts(missing, {x: "k", y: "v"}, {sort: "-y"})), ["a", "b", "c", "d"]);
 });
+
+test("cm.spreadX throws without x, unless it spreads slots, with chunk", () => {
+  assert.throws(() => contexts(data, {y: "frequency"}), /missing channel: x/);
+  contexts(data, {y: "frequency"}, {chunk: 2});
+});

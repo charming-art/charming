@@ -2,6 +2,7 @@ import {mark} from "../../core/shape/define.js";
 import {isPolar, wedgeDistance, wedgesOf} from "../interaction/polar.js";
 import {register} from "../interaction/registry.js";
 import {originOf} from "../transform/scales.js";
+import {selectionOf} from "../selection.js";
 
 // The box of a row on the screen, from its position to its extents, such as a bar or a stacked
 // segment, else its point, and its middle.
@@ -126,8 +127,12 @@ function interactor(weights) {
   // that of source, the interactor by default, or a name given, such as for test's except. It
   // searches the rows of its flow in cm.plane, and in facets, those of the cell under the pointer.
   function nearest(flow, value, {frame, group, index, accessors, options = {}} = {}) {
-    const {as: selection, shared, maxDistance = 40, source = flow._parent} = options;
+    const {maxDistance = 40, source = flow._parent} = options;
+    const selection = selectionOf(options.as);
     if (!selection) return;
+    // Shared true shares the position the interactor is nearest along, x for cm.nearestX and
+    // cm.nearest, and y for cm.nearestY, as cm.tip's does.
+    const shared = options.shared === true ? (weights[0] >= weights[1] ? "x" : "y") : options.shared;
     const node = flow._parent;
     const renderer = flow.renderer();
     const [ox, oy] = originOf(node, index);
