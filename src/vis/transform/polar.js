@@ -3,6 +3,7 @@ import {arc} from "d3-shape";
 import {axisX, axisY, outerReach} from "../shape/axis.js";
 import {polarLabelBoxes, polarSpokeBoxes} from "../shape/axisPolar.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
+import {reservedOfPlane} from "./plane.js";
 import {circle} from "../../core/shape/circle.js";
 import {g} from "../../core/shape/g.js";
 import {keyframe} from "../../core/shape/keyframe.js";
@@ -15,6 +16,7 @@ import {
   allKeysOf,
   axisHint,
   byScaleName,
+  checkScaleNames,
   callable,
   channelHints,
   channelScales,
@@ -47,6 +49,10 @@ import {report} from "./layout.js";
 const keysX = ["x", "x1"];
 const keysY = ["y", "y1"];
 
+// The options of cm.polar itself, which can't name a scale: those of cm.plane, and its angles and
+// hole.
+const reservedOfPolar = [...reservedOfPlane, "innerRadius", "startAngle", "endAngle"];
+
 // The angles of categories at points around a circle, a single turn: as the first and the last
 // would meet, n categories are a step apart, a circle over n, such as the spokes of a radar chart.
 // Over any other span, such as more than a turn, their ends don't meet, so they span it.
@@ -72,16 +78,18 @@ const sidesOfPolar = {x: {first: undefined, both: ["outer", "inner"]}, y: {first
 
 // Resolves the scales of the channels, and maps positions to polar coordinates: x to the angle,
 // clockwise from 12 o'clock like d3.arc, and y to the radius, with a radial scale so that areas
-// grow with values. A pie is then a stack along x, and a rose a spread along x. The center is
-// kept in cx and cy for cm.arc. A renderer without a given size is resized to 640 × 640. As in
-// cm.plane, the scales are resolved once for all the contexts, unless resolve makes a position
-// independent, and a nested context is drawn in the frame of its parent row, such as a pie glyph
-// in a width × height box. The resolved scales are kept in context.scales, and the polar frame in
-// context.frame. With clip, the marks are clipped to the frame: its disc, ring or sector, unless a
-// mark gives its own clip option, as in cm.plane. As in cm.plane, the options of scales are given by
-// name, such as {y: {type: "linear"}} for the radius, and colors, radii and opacities, with their
-// guides, and the timings of transitions, which share one scale, time, such as {time: {range: [0,
-// 3000]}}; unlike it, a polar chart draws no axes unless asked, such as {x: {axis: true}}.
+// grow with values. A pie is then a stack along x, and a rose a spread along x. The center is kept
+// in cx and cy for cm.arc. A renderer without a given size is resized to 640 × 640. As in cm.plane,
+// the scales are resolved once for all the contexts, unless resolve makes a position independent,
+// and a nested context is drawn in the frame of its parent row, such as a pie glyph in a width ×
+// height box. The resolved scales are kept in context.scales, and the polar frame in context.frame.
+// With clip, the marks are clipped to the frame: its disc, ring or sector, unless a mark gives its
+// own clip option, as in cm.plane. As in cm.plane, the options of scales are given by name, such as
+// {y: {type: "linear"}} for the radius, and colors, radii and opacities, with their guides, and the
+// timings of transitions, which share one scale, time, such as {time: {range: [0, 3000]}}; unlike
+// it, a polar chart draws no axes unless asked, such as {x: {axis: true}}. Its own options,
+// innerRadius, startAngle and endAngle, and those of cm.plane, width, height, the margins, resolve
+// and clip, are reserved: they can't name a scale, and a scale named so throws, as in cm.plane.
 export function polar(
   flow,
   data,
@@ -105,6 +113,7 @@ export function polar(
   if (!data) throw new Error("No channels: call flow.transform(cm.encode, channels) before cm.polar.");
   const renderer = flow.renderer();
   if (!renderer) throw new Error("No renderer: call flow.renderer(renderer) before cm.polar.");
+  checkScaleNames(data, reservedOfPolar, "cm.polar");
   const nested = isNested(flow);
   data = data.map((context) =>
     withScaleOptions(withSeries(context), options, [

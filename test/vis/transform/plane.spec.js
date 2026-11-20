@@ -2293,3 +2293,20 @@ test("cm.plane({y: {by: 'x', offset, color}}) colors the axes by category, stand
   assert.ok(node.querySelectorAll('line[stroke="red"]').length > 0);
   assert.ok(node.querySelectorAll('text[fill="red"]').length > 0);
 });
+
+test("cm.plane and cm.polar throw for a scale named like one of their own options, which it couldn't take", () => {
+  const chart = (coordinate, scale) => {
+    const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+    root
+      .data([1, 2])
+      .transform(cm.encode, {x: (d) => d, y: {value: (d) => d, scale}})
+      .transform(coordinate)
+      .add(cm.circle);
+    root.render();
+  };
+  assert.throws(() => chart(cm.plane, "width"), /"width" is reserved by cm\.plane: name the scale of y otherwise/);
+  assert.throws(() => chart(cm.polar, "startAngle"), /"startAngle" is reserved by cm\.polar/);
+  // A name of another chart's option, such as polar's startAngle in a plane, is a scale.
+  chart(cm.plane, "startAngle");
+  chart(cm.plane, "rain");
+});

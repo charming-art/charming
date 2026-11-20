@@ -7,6 +7,7 @@ import {
   allKeysOf,
   axisHint,
   byScaleName,
+  checkScaleNames,
   callable,
   channelHints,
   channelScales,
@@ -38,6 +39,20 @@ import {edgeRecord, layoutOf, report, sizesOf, warpRecord} from "./layout.js";
 // The channels of the two positions: x and x1, and y and y1.
 const keysX = ["x", "x1"];
 const keysY = ["y", "y1"];
+
+// The options of cm.plane itself, which can't name a scale, as its other options are those of
+// scales, by name.
+export const reservedOfPlane = [
+  "width",
+  "height",
+  "margin",
+  "marginTop",
+  "marginRight",
+  "marginBottom",
+  "marginLeft",
+  "resolve",
+  "clip",
+];
 
 // Like Plot, the height is 400 for a continuous y; for a categorical y, a frame of 20px per
 // category (up to 60) plus 10, and without y, a frame of 30px, each with the top and bottom margins
@@ -284,19 +299,21 @@ const sidesOfPlane = {
 // transform, a function of its values, such as (d) => d / 1000, or percent, mapping proportions to
 // percentages; and a continuous one zero, to include 0 in its domain, but for log, nice, to round
 // it, true or a count of ticks, a log scale rounding to powers of its base, and clamp, to pin
-// values past it to its ends. The other options of the plane can't name a scale. Like Plot's, a
-// chart draws the axes of its positions, at the bottom and the left: the options of a position also
-// take axis, "top", "both" or null for x, "right", "both" or null for y, and the options of
-// cm.axis, such as {x: {axis: "top", grid: true}}; a scale such as fill takes legend: true to draw
-// its legend, and the options of cm.legend. An axis or legend added to the chart explicitly
-// replaces the one of its kind drawn for the same scale, such as cm.axisY with anchor "right" for a
-// second scale of y. In a nested flow, such as one chart per row of a parent mark, each context is
-// drawn in the frame of its parent row: the cell of a band, or a width × height box around a point.
-// The resolved scales are kept in context.scales, and the chart area in context.frame. With clip,
-// the marks are clipped to the frame, like Plot's clip, such as bars sliding in from outside it,
-// unless a mark gives its own clip option, false to draw outside it or true to be clipped without
-// the plane's clip; axes aren't. A chart nested in a chart draws no axes unless asked, such as x:
-// {axis: "bottom"}.
+// values past it to its ends. The options of the plane itself, width, height, margin, marginTop,
+// marginRight, marginBottom, marginLeft, resolve and clip, are reserved: they can't name a scale,
+// and a scale named so, such as {value: "v", scale: "width"}, throws, as it couldn't take options.
+// Like Plot's, a chart draws the axes of its positions, at the bottom and the left: the options of
+// a position also take axis, "top", "both" or null for x, "right", "both" or null for y, and the
+// options of cm.axis, such as {x: {axis: "top", grid: true}}; a scale such as fill takes legend:
+// true to draw its legend, and the options of cm.legend. An axis or legend added to the chart
+// explicitly replaces the one of its kind drawn for the same scale, such as cm.axisY with anchor
+// "right" for a second scale of y. In a nested flow, such as one chart per row of a parent mark,
+// each context is drawn in the frame of its parent row: the cell of a band, or a width × height box
+// around a point. The resolved scales are kept in context.scales, and the chart area in
+// context.frame. With clip, the marks are clipped to the frame, like Plot's clip, such as bars
+// sliding in from outside it, unless a mark gives its own clip option, false to draw outside it or
+// true to be clipped without the plane's clip; axes aren't. A chart nested in a chart draws no axes
+// unless asked, such as x: {axis: "bottom"}.
 export function plane(
   flow,
   data,
@@ -317,6 +334,7 @@ export function plane(
   if (!data) throw new Error("No channels: call flow.transform(cm.encode, channels) before cm.plane.");
   const renderer = flow.renderer();
   if (!renderer) throw new Error("No renderer: call flow.renderer(renderer) before cm.plane.");
+  checkScaleNames(data, reservedOfPlane, "cm.plane");
   const nested = isNested(flow);
   data = data.map((context) =>
     withScaleOptions(withSeries(context), options, [

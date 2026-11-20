@@ -389,6 +389,19 @@ export function scaleName(hints, keys, axis) {
   return axisHint(hints, keys).scale ?? axis;
 }
 
+// Throws if a channel names its scale like an option of the chart, one of reserved, as such a scale
+// can't take options, which would be read as the chart's: that would go unnoticed otherwise.
+export function checkScaleNames(data, reserved, chart) {
+  for (const {hints = {}} of data) {
+    for (const key in hints) {
+      const name = hints[key]?.scale;
+      if (reserved.includes(name)) {
+        throw new Error(`The scale name "${name}" is reserved by ${chart}: name the scale of ${key} otherwise.`);
+      }
+    }
+  }
+}
+
 // The contexts by the name of their scale along an axis, in order: contexts whose positions use
 // the same scale, such as length in a scatterplot and the histogram above it, resolve it together.
 export function byScaleName(data, keys, axis) {
