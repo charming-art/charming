@@ -248,6 +248,34 @@ export function positionRecord({resolved, domain, clamp}, range, {band}) {
   return {...resolve({type: resolved, domain, range}), ...(clamp && {clamp})};
 }
 
+// The scales of a position by the categories of another, such as y by x for parallel coordinates,
+// where each dimension has its own: one per category, in order of appearance, over the values of
+// the rows of that category across the contexts, with the options of the position's scale, and
+// those given for the category in its scales option, such as {y: {by: "x", scales: {year: {type:
+// "point"}}}}.
+export function scalesBy(data, keys, otherKey, hint, options = {}) {
+  const values = new Map();
+  for (const {value} of data) {
+    const C = value[otherKey];
+    if (!C) continue;
+    for (const key of keys) {
+      const V = value[key];
+      if (!V) continue;
+      for (let i = 0; i < V.length; i++) {
+        if (!values.has(C[i])) values.set(C[i], []);
+        values.get(C[i]).push(V[i]);
+      }
+    }
+  }
+  const {scales = {}, ...shared} = options;
+  return new Map(
+    Array.from(values, ([category, V]) => {
+      const own = {...shared, ...scales[category]};
+      return [category, positionScale({v: V}, ["v"], {...hint, ...positionOptions([hint], own)})];
+    }),
+  );
+}
+
 // Rebuilds a d3 scale from a recorded scale, for the ticks of axes and for apply.
 export function scaleOf({type, domain, range, paddingInner, paddingOuter, align, flex, clamp}) {
   if (clamp) return scaleOf({type, domain, range}).copy().clamp(true);
@@ -262,6 +290,15 @@ export function scaleOf({type, domain, range, paddingInner, paddingOuter, align,
 
 // Whether a value has arithmetic, so that the transform of its scale applies: a number or a date.
 const quantity = (v) => typeof v === "number" || v instanceof Date;
+
+// The position of a value in a recorded scale, at the middle of its band, if any, without the
+// transform of the scale's options or the map of a grid nested in the chart: as the values of its
+// channels are mapped, once transformed.
+export function positionAt(record) {
+  const scale = scaleOf(record);
+  const offset = scale.bandwidth ? scale.bandwidth() / 2 : 0;
+  return scale.middle ?? ((v) => scale(v) + offset);
+}
 
 // Gives a recorded position scale apply and invert, like the scales of Plot: apply maps a value to
 // pixels, or to an angle or radius in polar, at the middle of its band if any; bandwidth is the
@@ -864,7 +901,7 @@ export function scaleFlex(domain, weights, {paddingInner = 0, paddingOuter = 0, 
 
 // The options of an axis given with the options of its scale, such as {x: {axis: "top", grid:
 // true}}: the label stays the scale's, so that its arrow is the scale's.
-const axisKeys = ["ticks", "tickFormat", "tickSize", "tickPadding", "tickRotate", "grid", "labelAnchor"];
+const axisKeys = ["ticks", "tickFormat", "tickSize", "tickPadding", "tickRotate", "grid", "labelAnchor", "rings"];
 
 // The options of a legend given with the options of its scale, such as {fill: {legend: true}}.
 // The options of a legend from those of its scale: its ticks and size, and as and source, the

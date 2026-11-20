@@ -87,8 +87,8 @@ function channelsOf({value = {}, derived = []}) {
 }
 
 // The options of the shapes added to an encoded flow, with the strings of their channels as
-// fields of the datum.
-function resolveFields(options, context) {
+// fields of the datum, and selections as tests of the rows, such as a filter.
+export function resolveFields(options, context) {
   return fieldOptions(options, channelsOf(context));
 }
 

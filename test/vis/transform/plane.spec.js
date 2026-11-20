@@ -2080,3 +2080,106 @@ test("cm.plane() without a height adds up the sizes of the charts nested in the 
   // as two rows of cells of a continuous y, in the bands of the outer chart.
   assert.ok(heightOfUnits(2, true) - heightOfUnits(2) > 340, `${heightOfUnits(2, true)}`);
 });
+
+// Parallel coordinates of two rows on dimensions a and b, of different units, in a 200 × 200 chart
+// without margins: the drawn values, and the renderer.
+function parallel(options, transform = {x: ["a", "b"]}) {
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  const values = [];
+  const shape = Object.assign((renderer, I, value) => values.push(value), {builtin: true});
+  root
+    .data([
+      {a: 1, b: 100},
+      {a: 3, b: 300},
+    ])
+    .transform(cm.fold, transform)
+    .transform(cm.plane, {margin: 0, ...options})
+    .add(shape);
+  root.render();
+  return {value: values[0], node: renderer.node()};
+}
+
+test("cm.plane({y: {by: 'x'}}) maps each row by the scale of its category, such as a dimension", () => {
+  // Each dimension spans the frame, from its smallest value at the bottom to its largest at the top.
+  const {value} = parallel({y: {by: "x"}});
+  assertAllInDelta(value.y, [200, 0, 200, 0]);
+  assertAllInDelta(value.x, [0, 0, 200, 200]);
+  // Without by, the dimensions share a scale, from 1 to 300.
+  const shared = (v) => 200 - ((v - 1) / 299) * 200;
+  assertAllInDelta(parallel({}).value.y, [1, 3, 100, 300].map(shared));
+});
+
+test("cm.plane({y: {by: 'x', scales}}) takes the options of the scale of each category", () => {
+  const {value} = parallel({y: {by: "x", scales: {a: {domain: [0, 4]}}}});
+  assertAllInDelta(value.y, [150, 50, 200, 0]);
+});
+
+test("cm.plane({x: {by: 'y'}}) maps each row by the scale of its category of y", () => {
+  const {value} = parallel({x: {by: "y"}}, {y: ["a", "b"]});
+  assertAllInDelta(value.x, [0, 200, 0, 200]);
+});
+
+test("cm.plane({y: {by: 'x'}}) draws an axis of each category, at it, with its own ticks", () => {
+  const {node} = parallel({y: {by: "x"}, margin: undefined});
+  const labels = Array.from(node.querySelectorAll("text"), (t) => t.textContent);
+  // The ticks of a, from 1 to 3, and of b, from 100 to 300, and the names of the dimensions along x.
+  assert.ok(labels.includes("1.0") && labels.includes("3.0"), labels.join());
+  assert.ok(labels.includes("100") && labels.includes("300"), labels.join());
+  assert.ok(labels.includes("a") && labels.includes("b"));
+});
+
+test("cm.plane({y: {by: 'x', transform}}) maps the transformed values of each category once", () => {
+  // The values are doubled once, to 2 and 6, and 200 and 600, each spanning its dimension.
+  const {value} = parallel({y: {by: "x", transform: (v) => v * 2}});
+  assertAllInDelta(value.y, [200, 0, 200, 0]);
+});
+
+test("cm.plane({y: {by: 'x'}}) gives each branch its own scales by category with resolve independent", () => {
+  const root = cm.flow().renderer(cm.svg({width: 200, height: 200}));
+  const values = [];
+  const shape = Object.assign((renderer, I, value) => values.push(value), {builtin: true});
+  root
+    .branch(
+      (flow) =>
+        flow
+          .data([
+            {a: 1, b: 100},
+            {a: 3, b: 300},
+          ])
+          .transform(cm.fold, {x: ["a", "b"]}),
+      (flow) =>
+        flow
+          .data([
+            {a: 2, b: 200},
+            {a: 4, b: 400},
+          ])
+          .transform(cm.fold, {x: ["a", "b"]}),
+    )
+    .transform(cm.plane, {margin: 0, y: {by: "x"}, resolve: {y: "independent"}})
+    .add(shape);
+  root.render();
+  // Each branch spans the frame with its own rows, rather than sharing the domains of both.
+  for (const {y} of values) assertAllInDelta(y, [200, 0, 200, 0]);
+});
+
+test("cm.plane({y: {by: 'x'}}) leaves room on the left for the axis of the category at the left", () => {
+  // With x reversed, b is on the left, so the margin fits its labels, such as 300, not those of a.
+  const left = (reverse) => {
+    const {node} = parallel({y: {by: "x"}, x: {reverse}, margin: undefined});
+    return Math.min(...Array.from(node.querySelectorAll("line"), (l) => +l.getAttribute("x1")));
+  };
+  assert.ok(left(true) > left(false), `${left(true)} ${left(false)}`);
+});
+
+test("cm.plane({y: {by: 'x'}}) and cm.polar({y: {by: 'x'}}) draw a chart without rows", () => {
+  for (const coordinate of [cm.plane, cm.polar]) {
+    const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
+    root
+      .data([])
+      .transform(cm.fold, {x: ["a", "b"]})
+      .transform(coordinate, {y: {by: "x"}})
+      .add(cm.circle);
+    root.render();
+  }
+});

@@ -5,7 +5,7 @@ import {renderFlow, withSVG} from "../../helpers.js";
 // data of what people value in a phone: the attributes are categories of the angle, at points, so
 // they're spread around the circle and the shapes between them are straight, here curved on the
 // screen with "cardinal-closed". The radius is linear, from 0 to 0.5, with rings at its ticks.
-const attributes = [
+export const attributes = [
   "Battery Life",
   "Brand",
   "Contract Cost",
@@ -16,7 +16,7 @@ const attributes = [
   "To Be A Smartphone",
 ];
 
-const phones = [
+export const phones = [
   {name: "iPhone", values: [0.22, 0.28, 0.29, 0.17, 0.22, 0.02, 0.21, 0.5]},
   {name: "Samsung", values: [0.27, 0.16, 0.35, 0.13, 0.2, 0.13, 0.35, 0.38]},
   {name: "Nokia Smartphone", values: [0.26, 0.1, 0.3, 0.14, 0.22, 0.04, 0.41, 0.3]},

@@ -25,8 +25,10 @@ import {
   resolve,
   scaleDescriptors,
   scaleName,
+  positionAt,
   scaleOf,
   scaledKeys,
+  scalesBy,
   sharedScale,
   stackTimes,
   withoutHints,
@@ -333,6 +335,25 @@ export function plane(
     );
   const sharedX = sharedOf(keysX, "x");
   const sharedY = sharedOf(keysY, "y");
+  // A position by the categories of the other, such as {y: {by: "x"}} for parallel coordinates, has
+  // a scale per category, such as per dimension, and its axes one per category, at each: shared by
+  // the contexts, or, resolved as independent, of each context's own rows.
+  const byOf = (keys, axis, otherKeys, other) => {
+    const name = scaleName(axis === "y" ? firstHints : firstHintsX, keys, axis);
+    if (options[name]?.by !== other) return null;
+    const scalesOf = (data, hints) => scalesBy(data, keys, otherKeys[0], axisHint(hints, keys), options[name]);
+    if (!independent(name)) {
+      const shared = scalesOf(data, axis === "y" ? firstHints : firstHintsX);
+      return () => shared;
+    }
+    const own = new WeakMap();
+    return (context) => {
+      if (!own.has(context)) own.set(context, scalesOf([context], context.hints ?? {}));
+      return own.get(context);
+    };
+  };
+  const byYOf = byOf(keysY, "y", keysX, "x");
+  const byXOf = byOf(keysX, "x", keysY, "y");
   // The direction of a shared y comes from the first of its contexts with y. Values grow upward,
   // but categories in bands go down from the top, like Plot's ordinal y, unless the scale is
   // reversed. An independent y points its own way in each context.
@@ -348,7 +369,10 @@ export function plane(
   };
 
   // The scales of the positions of a context in a frame, and their records, for the axes.
-  const recordsOf = ({value, hints = {}}, frame) => {
+  const recordsOf = (context, frame) => {
+    const {value, hints = {}} = context;
+    const byY = byYOf?.(context);
+    const byX = byXOf?.(context);
     const ownKeysX = keysOf(value, hints, keysX, "x");
     const ownKeysY = keysOf(value, hints, keysY, "y");
     const rangeX = [frame.left, frame.right];
@@ -366,7 +390,30 @@ export function plane(
       sharedY.get(nameY) || positionScale(value, ownKeysY, {...hintY, ...positionOptions([hintY], options[nameY])});
     const recordX = callable(labeled(positionRecord(x, rangeX, hintX), hintX), options[nameX]);
     const recordY = callable(labeled(positionRecord(y, rangeY, hintY), hintY), options[nameY]);
-    return {x, y, rangeX, rangeY, nameX, nameY, ownKeysX, ownKeysY, recordX, recordY};
+    return {
+      x,
+      y,
+      rangeX,
+      rangeY,
+      nameX,
+      nameY,
+      ownKeysX,
+      ownKeysY,
+      // The axes of y by x stand along x: the one at its start, on the left, is measured for the
+      // margins; those of x by y stand along y, the one at its end at the bottom.
+      recordX: byX?.size ? recordBy(byX, rangeX, hintX, nameX, "byY", (c) => -recordY.apply(c)) : recordX,
+      recordY: byY?.size ? recordBy(byY, rangeY, hintY, nameY, "byX", (c) => recordX.apply(c)) : recordY,
+    };
+  };
+  // By the categories of the other position, the record of a position is that of the category at
+  // the edge of the chart, the least by at, with the records of all of them, by category, as byX or
+  // byY, for the axes; without rows, and so categories, it's the position's own.
+  const recordBy = (scales, range, hint, name, property, at) => {
+    const records = new Map(
+      Array.from(scales, ([c, s]) => [c, callable(positionRecord(s, range, hint), options[name])]),
+    );
+    const [edge] = Array.from(records.keys()).sort((a, b) => at(a) - at(b));
+    return Object.defineProperty(records.get(edge), property, {value: records});
   };
 
   let frames, legendX, legendAt;
@@ -541,6 +588,8 @@ export function plane(
     const {value, hints = {}} = context;
     const frame = frames[j];
     const {x, y, rangeX, rangeY, nameX, nameY, ownKeysX, ownKeysY, recordX, recordY} = recordsOf(context, frame);
+    const byY = byYOf?.(context);
+    const byX = byXOf?.(context);
     const own = asked.get(j);
     if (own?.x) warpRecord(recordX, own.x);
     if (own?.y) warpRecord(recordY, own.y);
@@ -553,9 +602,11 @@ export function plane(
     const colored = {...scaledColors, value: stackTimes(scaledColors.value, hints)};
     const descriptors = {};
     for (const key of ownKeysX)
-      if (key in value) descriptors[key] = {scale: x.type, domain: x.domain, range: rangeX, clamp: x.clamp};
+      if (key in value && !byX?.size)
+        descriptors[key] = {scale: x.type, domain: x.domain, range: rangeX, clamp: x.clamp};
     for (const key of ownKeysY)
-      if (key in value) descriptors[key] = {scale: y.type, domain: y.domain, range: rangeY, clamp: y.clamp};
+      if (key in value && !byY?.size)
+        descriptors[key] = {scale: y.type, domain: y.domain, range: rangeY, clamp: y.clamp};
     const [scaled] = scale(flow, [colored], descriptors, point);
 
     const scales = {...context.scales};
@@ -567,6 +618,22 @@ export function plane(
     for (const key of ownKeysY) if (key in value) scales[key] = recordY;
 
     const newValue = {...scaled.value};
+    // A position by the categories of the other maps each row by the scale of its category, as the
+    // other positions are mapped: by position, as their values were transformed by the options of
+    // the scale already, and without the map of a grid nested in the chart, which is for its
+    // records. A row of a category without a scale has no position.
+    const mapBy = (keys, scales, range, C) => {
+      if (!C) return;
+      const maps = new Map(
+        Array.from(scales, ([c, s]) => [c, positionAt(positionRecord(s, range, axisHint(hints, keys)))]),
+      );
+      for (const key of keys) {
+        if (!(key in value)) continue;
+        newValue[key] = Array.from(value[key], (v, i) => maps.get(C[i])?.(v) ?? NaN);
+      }
+    };
+    if (byY?.size) mapBy(ownKeysY, byY, rangeY, value[keysX[0]]);
+    if (byX?.size) mapBy(ownKeysX, byX, rangeX, value[keysY[0]]);
     // A position that isn't encoded is added to draw, so a string of a shape names a field, not it.
     const derived = [...(context.derived ?? [])];
     if (hasAny(value, ownKeysX) && !hasAny(value, ownKeysY)) {

@@ -120,7 +120,8 @@ export function polarAxisX(flow, frame, x, options, titles) {
 // labels with a halo along the line at 12 o'clock. A tick at the baseline is skipped, as in D3.
 // Like D3's, the rings are drawn by default, with grid; there are no tick marks, so tickSize and
 // tickPadding don't apply. Its title is at the top left, like a plane's y axis.
-export function polarAxisY(flow, frame, y, options, titles) {
+export function polarAxisY(flow, frame, y, options, titles, x, spokes) {
+  if (y.byX && x) return polarAxesBy(flow, frame, y.byX, x, options, spokes);
   const {cx, cy, innerRadius, outerRadius} = frame;
   const {grid = true, layer} = options;
   const scale = scaleOf(y);
@@ -139,4 +140,87 @@ export function polarAxisY(flow, frame, y, options, titles) {
   const title = titleOf(frame, titles, "y", options);
   if (title == null) return;
   flow.datum(title).append(text, {...font, text: title, x: 3, y: 3, textAlign: "start", textBaseline: "top"});
+}
+
+// The ticks of the radius axis along the spoke of a category at the angle a, by its own record,
+// with how they're placed: the direction across the spoke, a quarter turn clockwise from it, where
+// the ticks point and the labels sit, the point of a tick at an offset that way, and the format.
+function spokeTicks(frame, a, record, options) {
+  const scale = scaleOf(record);
+  const R = positionOf(scale);
+  // A tick per 35px along a vertical spoke, as along y, and per 80px along a horizontal one, as
+  // along x, where the labels are side by side.
+  const spacing = 35 + 45 * Math.abs(Math.sin(a));
+  const count = countOf(options, frame.outerRadius - frame.innerRadius, spacing);
+  const ticks = ticksOf(scale, options, count).filter((d) => R(d) > frame.innerRadius + 1e-6);
+  const format = formatOf(scale, options, count);
+  const [ux, uy] = [Math.cos(a), Math.sin(a)];
+  const at = (d, offset) => {
+    const [px, py] = pointOf(frame, R(d), a);
+    return [px + ux * offset, py + uy * offset];
+  };
+  return {ticks, format, at, align: alignOf(ux, uy)};
+}
+
+// The boxes of the tick labels of the radius axes by the categories of the angle, as polarAxesBy
+// draws them, as [x0, y0, x1, y1], measured like Plot's text: for the margins, as the labels of a
+// spoke at 3 or 9 o'clock reach past the disc.
+export function polarSpokeBoxes(frame, records, x, options = {}) {
+  const {tickSize = 4, tickPadding = 3} = options;
+  return Array.from(records, ([category, record]) => {
+    const {ticks, format, at, align} = spokeTicks(frame, x.apply(category), record, options);
+    return ticks.flatMap((d) => {
+      const label = `${format(d) ?? ""}`;
+      if (label === "") return [];
+      const [px, py] = at(d, tickSize + tickPadding);
+      const [w, h] = [widthOf(label), font.fontSize];
+      const x0 = align.textAlign === "start" ? px : align.textAlign === "end" ? px - w : px - w / 2;
+      const y0 = align.textBaseline === "top" ? py : align.textBaseline === "bottom" ? py - h : py - h / 2;
+      return [[x0, y0, x0 + w, y0 + h]];
+    });
+  }).flat();
+}
+
+// The radius axes of cm.polar by the categories of the angle, such as the spokes of a radar chart
+// in their own units: one along each spoke, with its own ticks, as records gives them by category,
+// marked across the spoke, with their labels beside it, over a white halo, as the labels of the
+// radius axis. As the spokes have their own scales, the rings of the grid are evenly spaced, as many
+// as the rings option, 4 by default, from the hole to the edge of the disc, for the eye to follow
+// around them rather than to read a value. Each spoke is drawn as a line, unless the angle axis draws
+// its grid, whose spokes are already there.
+function polarAxesBy(flow, frame, records, x, options, spokes) {
+  const {tickSize = 4, tickPadding = 3, grid = true, rings = 4, layer} = options;
+  if (grid && layer !== "axis") {
+    const {cx, cy, innerRadius: r0, outerRadius: r1} = frame;
+    const radii = Array.from({length: rings}, (_, i) => r0 + ((r1 - r0) * (i + 1)) / rings);
+    flow.data(radii).append(path, {key, x: cx, y: cy, d: ringOf, stroke, strokeOpacity: 0.1});
+  }
+  if (layer === "grid") return;
+  for (const [category, record] of records) {
+    const a = x.apply(category);
+    const {ticks, format, at, align} = spokeTicks(frame, a, record, options);
+    if (!spokes) {
+      const [x0, y0] = pointOf(frame, frame.innerRadius, a);
+      const [x1, y1] = pointOf(frame, frame.outerRadius, a);
+      flow.datum(category).append(link, {x: x0, y: y0, x1, y1, stroke, strokeOpacity: 0.3});
+    }
+    flow.data(ticks).append(link, {
+      key,
+      x: (d) => at(d, 0)[0],
+      y: (d) => at(d, 0)[1],
+      x1: (d) => at(d, tickSize)[0],
+      y1: (d) => at(d, tickSize)[1],
+      stroke,
+    });
+    const label = {
+      key,
+      ...font,
+      ...align,
+      text: format,
+      x: (d) => at(d, tickSize + tickPadding)[0],
+      y: (d) => at(d, tickSize + tickPadding)[1],
+    };
+    flow.data(ticks).append(text, {...label, fill: null, stroke: "white", strokeWidth: 3});
+    flow.data(ticks).append(text, label);
+  }
 }

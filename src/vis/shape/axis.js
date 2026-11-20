@@ -167,6 +167,42 @@ function extentOf(range) {
   return [Math.min(...range), Math.max(...range)];
 }
 
+// The axes of a position by the categories of the other, such as the dimensions of parallel
+// coordinates: one per category, at its position along the other, with its own ticks, as records
+// gives them by category, on the left of a vertical axis or under a horizontal one, along a line
+// across the frame; without grid lines, which would cross the other axes, nor titles, as the
+// categories are.
+function axesBy(flow, records, other, options, axis) {
+  const {tickSize = 6, tickPadding = 3, tickRotate = 0, layer} = options;
+  if (layer === "grid") return;
+  const stroke = "currentColor";
+  // Each axis stands at its category, as its rows are placed: by the scales as they are, not
+  // following a grid nested in the chart, as its ticks and range don't.
+  const atOf = positionOf(scaleOf(other));
+  for (const [category, record] of records) {
+    const at = atOf(category);
+    const scale = scaleOf(record);
+    const [lo, hi] = extentOf(record.range);
+    const count = countOf(options, hi - lo, axis === "y" ? 35 : 80);
+    const ticks = ticksOf(scale, options, count);
+    const P = positionOf(scale);
+    const format = formatOf(scale, options, count);
+    if (axis === "y") {
+      const [rotate, pad] = rotatedY(tickRotate, false);
+      flow.datum(category).append(link, {x: at, x1: at, y: lo, y1: hi, stroke, strokeOpacity: 0.3});
+      flow.data(ticks).append(link, {key, x: at, x1: at - tickSize, y: P, y1: P, stroke});
+      const x = at - tickSize - tickPadding - pad;
+      flow.data(ticks).append(text, {key, ...font, text: format, x, y: P, ...rotate});
+    } else {
+      const [rotate, pad] = rotatedX(tickRotate, false);
+      flow.datum(category).append(link, {x: lo, x1: hi, y: at, y1: at, stroke, strokeOpacity: 0.3});
+      flow.data(ticks).append(link, {key, x: P, x1: P, y: at, y1: at + tickSize, stroke});
+      const y = at + tickSize + tickPadding + pad;
+      flow.data(ticks).append(text, {key, ...font, text: format, x: P, y, ...rotate});
+    }
+  }
+}
+
 // Draws the x axis of the scales recorded by cm.plane, at the bottom of the chart, like Plot, or at
 // the top with anchor "top"; or the angle axis of cm.polar. Its options default to the guides of the
 // plane, such as {x: {axis: "top", grid: true}}; cm.plane draws it implicitly, and an axis added
@@ -177,6 +213,7 @@ export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, opt
   const {x, y} = scales;
   if (!x || frame?.empty) return; // like Plot, a facet without rows has no axes
   if (frame?.type === "polar") return polarAxisX(flow, frame, x, options, titles);
+  if (x.byY && y) return axesBy(flow, x.byY, y, options, "x");
   const {tickSize = 6, tickPadding = 3, tickRotate = 0, grid = false, anchor = "bottom", layer} = options;
   const {height} = flow.renderer()._props;
   const scale = scaleOf(x);
@@ -241,7 +278,9 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   if (!options) return;
   const {x, y} = scales;
   if (!y || frame?.empty) return;
-  if (frame?.type === "polar") return polarAxisY(flow, frame, y, options, titles);
+  // The spokes of the angle axis's grid, if drawn, are the spines of the radius axes by its categories.
+  if (frame?.type === "polar") return polarAxisY(flow, frame, y, options, titles, x, Boolean(guides?.x?.grid));
+  if (y.byX && x) return axesBy(flow, y.byX, x, options, "y");
   const {tickSize = 6, tickPadding = 3, tickRotate = 0, grid = false, anchor = "left", layer} = options;
   const {width} = flow.renderer()._props;
   const scale = scaleOf(y);

@@ -654,3 +654,88 @@ test("cm.polar draws the angle axis of reversed categories at points with all of
   const labels = Array.from(renderer.node().querySelectorAll("text"), (t) => t.textContent);
   assert.deepStrictEqual(labels.filter((t) => /^[A-D]$/.test(t)).sort(), ["A", "B", "C", "D"]);
 });
+
+test("cm.polar({y: {by: 'x'}}) gives each spoke its own radius, from zero, and an axis along it", () => {
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  const values = [];
+  const shape = Object.assign((renderer, I, value) => values.push(value), {builtin: true});
+  root
+    .data([
+      {a: 2, b: 200},
+      {a: 4, b: 400},
+    ])
+    .transform(cm.fold, {x: ["a", "b"]})
+    .transform(cm.polar, {margin: 0, y: {by: "x", axis: true}})
+    .add(shape);
+  root.render();
+  // a at 12 o'clock and b at 6, each over its own radius from 0: 2 of [0, 4] and 200 of [0, 400]
+  // halfway out, 4 and 400 at the edge of the disc, projected to the screen.
+  const [{x, y}] = values;
+  assertAllInDelta(x, [100, 100, 100, 100]);
+  assertAllInDelta(y, [50, 0, 150, 200]);
+  // An axis along each spoke, and rings evenly spaced, 4 by default, for the eye rather than values.
+  const labels = Array.from(renderer.node().querySelectorAll("text"), (t) => t.textContent);
+  assert.ok(labels.includes("1") && labels.includes("100"), labels.join());
+  const radii = Array.from(
+    renderer.node().querySelectorAll('path[d*="A"]'),
+    (p) => +/^M([\d.]+)/.exec(p.getAttribute("d"))[1],
+  );
+  assertAllInDelta(radii, [25, 50, 75, 100]);
+});
+
+function radarAxes(options, size = 200) {
+  const renderer = cm.svg({width: size, height: size});
+  const root = cm.flow().renderer(renderer);
+  const values = [];
+  const shape = Object.assign((renderer, I, value) => values.push(value), {builtin: true});
+  root
+    .data([
+      {a: 2, b: 200, c: 20000, d: 2e12},
+      {a: 4, b: 400, c: 40000, d: 4e12},
+    ])
+    .transform(cm.fold, {x: ["a", "b", "c", "d"]})
+    .transform(cm.polar, options)
+    .add(shape);
+  root.render();
+  return {value: values[0], node: renderer.node()};
+}
+
+test("cm.polar({y: {by: 'x', rings}}) draws as many rings as given, apart from the ticks", () => {
+  const {node} = radarAxes({margin: 0, y: {by: "x", axis: true, ticks: 2, rings: 3}});
+  const radii = Array.from(node.querySelectorAll('path[d*="A"]'), (p) => +/^M([\d.]+)/.exec(p.getAttribute("d"))[1]);
+  assertAllInDelta(radii, [100 / 3, 200 / 3, 100]);
+});
+
+test("cm.polar({y: {by: 'x'}}) maps the transformed radii of each spoke once", () => {
+  // Doubled once, a's values are 4 and 8, of [0, 8], halfway out and at the edge, at 12 o'clock.
+  const {value} = radarAxes({margin: 0, y: {by: "x", transform: (v) => v * 2}});
+  assertAllInDelta(value.y.slice(0, 2), [50, 0]);
+});
+
+test("cm.polar({y: {by: 'x'}}) draws a line along each spoke, unless the grid of the angle draws them", () => {
+  const spines = (x) => {
+    const {node} = radarAxes({margin: 0, x, y: {by: "x", axis: true}});
+    return Array.from(node.querySelectorAll("line")).filter((l) => l.getAttribute("stroke-opacity") === "0.3").length;
+  };
+  assert.strictEqual(spines({}), 4);
+  assert.strictEqual(spines({axis: "outer", grid: true}), 0);
+});
+
+test("cm.polar({y: {by: 'x'}}) draws the labels of the spokes over a halo", () => {
+  const {node} = radarAxes({margin: 0, y: {by: "x", axis: true}});
+  const halos = Array.from(node.querySelectorAll('text[stroke="white"]'), (t) => t.textContent);
+  assert.ok(halos.includes("40,000"), halos.join());
+});
+
+test("cm.polar({y: {by: 'x'}}) leaves room for the labels of the spokes past the disc", () => {
+  // The labels of b, at 3 o'clock, and of d, at 9, are centered below and above their spokes, the
+  // last ones at the edge of the disc, half past it, such as 4,000,000,000,000: within the chart.
+  const {node} = radarAxes({y: {by: "x", axis: true}}, 400);
+  const centered = Array.from(node.querySelectorAll('text[text-anchor="middle"]'));
+  assert.ok(centered.length > 0);
+  for (const t of centered) {
+    const [x, w] = [+t.getAttribute("x"), t.textContent.length * 5.5];
+    assert.ok(x - w / 2 >= 0 && x + w / 2 <= 400, `${t.textContent} at ${x}`);
+  }
+});
