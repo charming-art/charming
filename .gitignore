@@ -2,9 +2,9 @@
 node_modules
 yarn.lock
 package-lock.json
-demo/pretext/pnpm-lock.yaml
 dist
 cache
 docs/.vitepress/lib
 **-actual.svg
 rust/target
+.vercel

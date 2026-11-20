@@ -1,13 +1,15 @@
 import {defineConfig} from "vitepress";
 import config from "genji-theme-vitepress/config";
-import {categories} from "../examples/examples.js";
+import {sections} from "../examples/examples.js";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "Charming",
-  description: "The JavaScript library for creative coding and data-driven drawing on Canvas, WebGL and the terminal",
+  description: "A nested, data-driven flow for composing, animating and interacting with visualizations",
   cleanUrls: true,
   extends: config,
+  // Hidden for now: the toolkit and the old essay.
+  srcExclude: ["docs/toolkit/**", "docs/why-charming.md"],
   vite: {
     ssr: {
       noExternal: ["points-on-path"],
@@ -18,112 +20,61 @@ export default defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      {
-        text: "Examples",
-        link: "/examples/",
-        activeMatch: "^/examples/",
-      },
-      {
-        text: "Gallery",
-        link: "/gallery/",
-        activeMatch: "^/gallery/",
-      },
+      {text: "Intro", link: "/"},
+      {text: "Examples", link: "/examples/", activeMatch: "^/examples/"},
+      {text: "Docs", link: "/docs/introduction", activeMatch: "^/docs/"},
     ],
     sidebar: {
-      "/gallery/": [
-        {text: "Gallery", link: "/gallery/"},
-        {
-          text: "Generative Art",
-          items: [
-            {text: "APack", link: "/gallery/#apack"},
-            {text: "Name to Tree", link: "/gallery/#name-to-tree"},
-          ],
-        },
-        {
-          text: "Pretext",
-          items: [
-            {text: "U.S. Map Paper", link: "/gallery/#u-s-map-paper"},
-            {text: "Yin Yang", link: "/gallery/#yin-yang"},
-            {text: "Air Text", link: "/gallery/#air-text"},
-          ],
-        },
-        {
-          text: "Music",
-          items: [
-            {text: "Interactive Composition: Eye", link: "/gallery/#interactive-composition-eye"},
-            {text: "AV Instrument: Streamgraph", link: "/gallery/#av-instrument-streamgraph"},
-          ],
-        },
-        {
-          text: "Image",
-          items: [
-            {text: "Pixel Poetry", link: "/gallery/#pixel-poetry"},
-            {text: "Islamic Avatar", link: "/gallery/#islamic-avatar"},
-            {text: "Art Gallery Painter", link: "/gallery/#art-gallery-painter"},
-          ],
-        },
-      ],
       "/examples/": [
         {text: "Examples", link: "/examples/"},
-        ...categories.map((category) => ({
-          text: category.name,
+        ...sections.map((section) => ({
+          text: section.name,
           collapsed: false,
-          items: category.examples.map(({slug, title}) => ({text: title, link: `/examples/${slug}`})),
+          items: section.examples.map(({slug, title}) => ({text: title, link: `/examples/${slug}`})),
         })),
       ],
-      "/": [
+      "/docs/": [
         {
           text: "Introduction",
           items: [
-            {
-              text: "What is Charming?",
-              link: "/",
-            },
-            {
-              text: "Why Charming?",
-              link: "/why-charming",
-            },
-            {
-              text: "Get Started",
-              link: "/get-started",
-            },
-            {
-              text: "API Index",
-              link: "/api-index",
-            },
+            {text: "What is Charming?", link: "/docs/introduction"},
+            {text: "Get Started", link: "/docs/get-started"},
           ],
         },
         {
           text: "Core",
           items: [
-            {text: "Charming Flow", link: "/flow"},
-            {text: "Charming Shape", link: "/shape"},
-            {text: "Charming Process", link: "/process"},
-            {text: "Charming Transform", link: "/transform"},
+            {text: "Flow", link: "/docs/core/flow"},
+            {text: "Shapes", link: "/docs/core/shapes"},
+            {text: "Custom Shapes", link: "/docs/core/custom-shapes"},
+            {text: "Signals", link: "/docs/core/signals"},
+            {text: "Transitions", link: "/docs/core/transitions"},
+            {text: "Transforms", link: "/docs/core/transforms"},
+          ],
+        },
+        {
+          text: "Vis",
+          items: [
+            {text: "Encode", link: "/docs/vis/encode"},
+            {text: "Data Transforms", link: "/docs/vis/data-transforms"},
+            {text: "Coordinates", link: "/docs/vis/coordinates"},
+            {text: "Marks", link: "/docs/vis/marks"},
+            {text: "Guides", link: "/docs/vis/guides"},
+            {text: "Interaction", link: "/docs/vis/interaction"},
+            {text: "Modifiers", link: "/docs/vis/modifiers"},
           ],
         },
         {
           text: "Renderers",
           items: [
-            {text: "Charming Canvas", link: "/canvas"},
-            {text: "Charming WebGL", link: "/webgl"},
-            {text: "Charming Terminal", link: "/terminal"},
-          ],
-        },
-        {
-          text: "Utilities",
-          items: [
-            {text: "Charming DOM", link: "/dom"},
-            {text: "Charming Context2D", link: "/context2d"},
-            {text: "Charming Path", link: "/path"},
-            {text: "Charming Text", link: "/text"},
-            {text: "Charming Vector", link: "/vector"},
-            {text: "Charming Noise", link: "/noise"},
+            {text: "SVG", link: "/docs/renderers/svg"},
+            {text: "Canvas", link: "/docs/renderers/canvas"},
+            {text: "WebGL", link: "/docs/renderers/webgl"},
+            {text: "Terminal", link: "/docs/renderers/terminal"},
           ],
         },
       ],
     },
-    socialLinks: [{icon: "github", link: "https://github.com/charming-art/api"}],
     logo: "/logo.svg",
     outline: "deep",
   },

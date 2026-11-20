@@ -1,0 +1,9 @@
+node_modules
+bench
+test
+rust
+img
+dist
+docs/.vitepress/dist
+docs/.vitepress/cache
+package-lock.json
