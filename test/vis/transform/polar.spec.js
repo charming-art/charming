@@ -595,3 +595,62 @@ test("cm.polar() nested in the cells of a chart without a height asks them to be
   };
   assert.strictEqual(heightOf(4) - heightOf(3), 140);
 });
+
+test("cm.polar spreads categories of angles at points around the circle, the last a step before the first", () => {
+  const {value} = polared(["a", "b", "c", "d"], {x: (d) => d, y: () => 1});
+  assertAllInDelta(value.x, [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]);
+});
+
+test("cm.lineRadial and cm.areaRadial in cm.polar are straight between categories of angles at points", () => {
+  const draw = (shape, options) => {
+    const renderer = cm.svg({width: 200, height: 200});
+    const root = cm.flow().renderer(renderer);
+    root
+      .data(["a", "b", "c", "d"])
+      .transform(cm.encode, {x: (d) => d, y: () => 1})
+      .transform(cm.polar, {margin: 0, y: {domain: [0, 1], type: "linear"}})
+      .add(shape, {curve: "linear-closed", ...options});
+    root.render();
+    return renderer.node().querySelector("path").getAttribute("d");
+  };
+  // A square through 12, 3, 6 and 9 o'clock, at a radius of 100, around the center.
+  assert.strictEqual(draw(cm.lineRadial), "M0,-100L100,0L0,100L-100,0Z");
+  assert.strictEqual(draw(cm.areaRadial, {y1: () => 0}), "M0,-100L100,0L0,100L-100,0ZM0,0L0,0L0,0L0,0Z");
+});
+
+test("cm.lineRadial in cm.polar follows the circle between continuous angles", () => {
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([0, 1])
+    .transform(cm.encode, {x: (d) => d, y: () => 1})
+    .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 1], type: "linear"}})
+    .add(cm.lineRadial);
+  root.render();
+  // A quarter of the circle, in steps of at most 0.02 radians.
+  const d = renderer.node().querySelector("path").getAttribute("d");
+  assert.ok(d.split("L").length > 70, d);
+});
+
+test("cm.polar spreads categories at points only around a single turn, over any other span as it is", () => {
+  const over = (endAngle) => polared(["a", "b", "c", "d"], {x: (d) => d, y: () => 1}, [], {endAngle}).value.x;
+  for (const endAngle of [2 * Math.PI + 0.2, 4 * Math.PI]) {
+    assertAllInDelta(
+      over(endAngle),
+      [0, 1, 2, 3].map((i) => (endAngle * i) / 3),
+    );
+  }
+});
+
+test("cm.polar draws the angle axis of reversed categories at points with all of them, the first at the end of the turn", () => {
+  const renderer = cm.svg({width: 200, height: 200});
+  cm.flow()
+    .renderer(renderer)
+    .data(["A", "B", "C", "D"])
+    .transform(cm.encode, {x: (d) => d, y: () => 1})
+    .transform(cm.polar, {x: {reverse: true, axis: "outer", grid: true}})
+    .add(cm.lineRadial, {curve: "linear-closed"})
+    .render();
+  const labels = Array.from(renderer.node().querySelectorAll("text"), (t) => t.textContent);
+  assert.deepStrictEqual(labels.filter((t) => /^[A-D]$/.test(t)).sort(), ["A", "B", "C", "D"]);
+});

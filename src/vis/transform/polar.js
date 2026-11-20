@@ -44,6 +44,15 @@ import {
 } from "./scales.js";
 import {report} from "./layout.js";
 
+// The angles of categories at points around a circle, a single turn: as the first and the last
+// would meet, n categories are a step apart, a circle over n, such as the spokes of a radar chart.
+// Over any other span, such as more than a turn, their ends don't meet, so they span it.
+function aroundOf(x, [a0, a1]) {
+  const n = x.domain?.length;
+  if (x.resolved !== "point" || !(n > 1) || Math.abs(Math.abs(a1 - a0) - 2 * Math.PI) > 1e-9) return [a0, a1];
+  return [a0, a0 + ((a1 - a0) * (n - 1)) / n];
+}
+
 // Rows from start to end, for a position that isn't encoded, such as the radius of a pie.
 function span(n, [start, end]) {
   return [Array.from({length: n}, () => start), Array.from({length: n}, () => end)];
@@ -131,10 +140,10 @@ export function polar(
   const angleRecordOf = ({value, hints = {}}) => {
     const hintX = axisHint(hints, keysX);
     const nameX = scaleName(hints, keysX, "x");
-    const rangeX = hintX.reverse ? [endAngle, startAngle] : [startAngle, endAngle];
     const ownX = positionOf([hintX], keysX, nameX);
     const ownKeysX = keysOf(value, hints, keysX, "x");
     const x = sharedX.get(nameX) || positionScale(value, ownKeysX, {...ownX, domain: ownX.domain ?? hintX.domain});
+    const rangeX = aroundOf(x, hintX.reverse ? [endAngle, startAngle] : [startAngle, endAngle]);
     return {nameX, recordX: callable(labeled(positionRecord(x, rangeX, hintX), hintX), options[nameX])};
   };
 
@@ -274,12 +283,12 @@ export function polar(
     const nameX = scaleName(hints, keysX, "x");
     const nameY = scaleName(hints, keysY, "y");
     // Reversed, the angles go counterclockwise, and large values sit near the center.
-    const rangeX = hintX.reverse ? [endAngle, startAngle] : [startAngle, endAngle];
     const rangeY = hintY.reverse ? [outerRadius, r0] : [r0, outerRadius];
     const ownX = positionOf([hintX], keysX, nameX);
     const ownY = positionOf([hintY], keysY, nameY, "radial");
     const x = sharedX.get(nameX) || positionScale(value, ownKeysX, {...ownX, domain: ownX.domain ?? hintX.domain});
     const y = sharedY.get(nameY) || positionScale(value, ownKeysY, {...ownY, domain: ownY.domain ?? hintY.domain});
+    const rangeX = aroundOf(x, hintX.reverse ? [endAngle, startAngle] : [startAngle, endAngle]);
 
     const [scaledColors] = scale(flow, [context], scaleDescriptors(colors));
     // The rows arranged by cm.stackEnter are timed once their delays and durations are scaled.
@@ -362,7 +371,14 @@ const centered = new Set([circle, text]);
 // of another shape are projected each, such
 // as the other end of cm.link, from x1 and y1, or the third vertex of cm.triangle, from x2 and y2.
 // The shapes that place the rows themselves keep their angles and radii.
-function project(value, render, {frame}, options = {}) {
+function project(value, render, {frame, scales}, options = {}) {
+  // Radial lines and areas between categories of angles at points, such as the spokes of a radar
+  // chart, are straight, as nothing lies between them; between continuous angles, or bands, such as
+  // a ribbon between bars, they follow the circle.
+  if (render === lineRadial || render === areaRadial) {
+    const type = scales?.x?.type;
+    return type === "point" ? {...value, straight: true} : value;
+  }
   if (!render.builtin || placed.has(render)) return value;
   const {x: X, y: Y, x1: X1, y1: Y1, x2: X2, y2: Y2} = value;
   if (!X && !Y) return value;

@@ -1,5 +1,5 @@
 import {ascending} from "d3-array";
-import {line as d3line} from "d3-shape";
+import {line as d3line, lineRadial as d3lineRadial} from "d3-shape";
 import {primitive} from "../../core/shape/define.js";
 import {curveOf, polarContext, seriesGroups} from "./curve.js";
 
@@ -77,8 +77,16 @@ export const lineX = primitive((renderer, I, value, options = {}) =>
 );
 
 // Draws the lines of cm.polar around the center cx and cy: x is the angle and y the radius. As for
-// cm.areaRadial, the curve applies in angle and radius, and straight segments follow the circle.
+// cm.areaRadial, the curve applies in angle and radius, and straight segments follow the circle;
+// between categories of angles, such as the spokes of a radar chart, segments are straight, and the
+// curve applies on the screen.
 export const lineRadial = primitive((renderer, I, value, options = {}) => {
+  if (value.straight) {
+    const shape = d3lineRadial()
+      .angle((d) => d[0])
+      .radius((d) => d[1]);
+    return drawLine(renderer, I, value, options, shape, ["x", "x1", "y"], true);
+  }
   const shape = d3line()
     .x((d) => d[0])
     .y((d) => d[1]);

@@ -1,5 +1,5 @@
 import {ascending} from "d3-array";
-import {area as d3area} from "d3-shape";
+import {area as d3area, areaRadial as d3areaRadial} from "d3-shape";
 import {primitive} from "../../core/shape/define.js";
 import {curveOf, polarContext, seriesGroups} from "./curve.js";
 
@@ -85,8 +85,17 @@ export const areaX = primitive((renderer, I, value, options = {}) =>
 
 // Draws the areas of cm.polar around the center cx and cy: x is the angle and y the outer radius,
 // y1 the inner radius, as for cm.arc. The curve applies in angle and radius, and edges follow the
-// circle, so that a "bump-x" ribbon spirals between the arcs of its bars.
+// circle, so that a "bump-x" ribbon spirals between the arcs of its bars; between categories of
+// angles, such as the spokes of a radar chart, edges are straight, and the curve applies on the
+// screen.
 export const areaRadial = primitive((renderer, I, value, options = {}) => {
+  if (value.straight) {
+    const shape = d3areaRadial()
+      .angle((d) => d[0])
+      .innerRadius((d) => d[2])
+      .outerRadius((d) => d[1]);
+    return drawArea(renderer, I, value, options, shape, ["x", "x1", "y", "y1"], true);
+  }
   const shape = d3area()
     .x((d) => d[0])
     .y0((d) => d[2])

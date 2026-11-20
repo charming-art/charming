@@ -34,9 +34,16 @@ function angleTicks(frame, x, options) {
   // One tick per 80px along the circle where the ticks are, such as the edge of the hole.
   const count = countOf(options, Math.abs(endAngle - startAngle) * r, 80);
   const A = positionOf(scale);
-  // A full turn ends where it starts, so its last tick is dropped.
-  const full = Math.abs(endAngle - startAngle) >= 2 * Math.PI - 1e-6;
-  const ticks = ticksOf(scale, options, count).filter((d) => !full || Math.abs(A(d) - endAngle) > 1e-6);
+  // A tick on the same ray as one before, such as the end of a full turn where it starts, is dropped,
+  // and the first is kept, such as the first category of a reversed angle, at the end of the turn.
+  const turn = 2 * Math.PI;
+  const rays = [];
+  const ticks = ticksOf(scale, options, count).filter((d) => {
+    const a = ((A(d) % turn) + turn) % turn;
+    if (rays.some((b) => Math.abs(a - b) < 1e-6 || Math.abs(Math.abs(a - b) - turn) < 1e-6)) return false;
+    rays.push(a);
+    return true;
+  });
   return {scale, r, k, count, A, ticks};
 }
 
