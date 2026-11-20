@@ -79,6 +79,19 @@ function clauseOf(region, dims, select, extent) {
   return keys ? {keys: I.map(({i}) => keys[i])} : {datums: I.map(({i}) => group[i])};
 }
 
+// The cursor over a brush, like d3's: a crosshair where a drag would brush, and move over the
+// extent, where a drag would move it; the default elsewhere, and once the brush is dropped. A brush
+// restores only the cursor it set, as other brushes over the same renderer may set theirs.
+function hover(entry, style, cursor) {
+  if (!style) return;
+  if (cursor) {
+    entry.cursor = style.cursor = cursor;
+  } else if (entry.cursor) {
+    if (style.cursor === entry.cursor) style.cursor = "";
+    entry.cursor = null;
+  }
+}
+
 function brusher(dims) {
   // A brush: dragging in the frame of a chart selects the rows under the extent dragged, in a
   // selection given as as, as the clause of source, the brush by default, or a name given, such as
@@ -87,9 +100,12 @@ function brusher(dims) {
   // starts anew there. It selects the rows under it, by default in two dimensions, or the ranges of
   // the positions it brushes, by default in one, with select "rows" or "range". The extent is drawn
   // over the chart, and drawn again as it changes, as it's kept in a signal.
-  function brush(flow, value, {frame, group, index, accessors, scales, options = {}} = {}) {
+  function brush(flow, value, {frame, group, index, accessors, scales, folded, options = {}} = {}) {
     const {as: selection, source: name, select = dims.length === 2 ? "rows" : "range"} = options;
     if (!selection) return;
+    // By the other position, it brushes each axis of the categories of that position.
+    if (dims.length === 1 && options.by === (dims[0] === "y" ? "x" : "y"))
+      return brushBy(flow, value, {frame, group, index, scales, folded, options});
     const node = flow._parent;
     const source = name ?? node;
     const renderer = flow.renderer();
@@ -137,7 +153,12 @@ function brusher(dims) {
     };
     entry.move = (point) => {
       const {drag} = entry;
-      if (!drag) return;
+      if (!drag) {
+        const region = regionAt(entry.regions, point);
+        const extent = entry.extent._value;
+        const inside = region && extent?.index === region.index && contains(extent, point);
+        return hover(entry, style, inside ? "move" : region ? "crosshair" : "");
+      }
       const region = regionOf(drag.region);
       if (!region) return;
       const [dx, dy] = [point[0] - drag.from[0], point[1] - drag.from[1]];
@@ -153,7 +174,11 @@ function brusher(dims) {
       if (drag && !drag.moved) set(null);
       return !!drag?.moved;
     };
-    entry.drop = () => selection.set(source, null);
+    entry.leave = () => !entry.drag && hover(entry, style, "");
+    entry.drop = () => {
+      hover(entry, style, "");
+      selection.set(source, null);
+    };
     const extent = entry.extent.value;
     if (!extent || extent.index !== index) return;
     flow.data([extent]).append(rect, {
@@ -168,6 +193,188 @@ function brusher(dims) {
       ...immediate,
     });
   }
+  // A brush of each axis of a position by the categories of the other, such as the dimensions of
+  // parallel coordinates, with by the other position, "x" for brushY and "y" for brushX: a column of
+  // width pixels (16 by default) around the axis of each category, along the frame, each with its
+  // own extent. Dragging anywhere in the frame brushes the axis nearest the pointer, or, with width
+  // given, only within its column; dragging inside its extent moves it, and a click without a drag
+  // clears it. The brush is one view, as cm.brush: one clause, of source, that keeps the rows within
+  // every axis brushed, so that test may except it.
+  // The rows folded from the fields of the same rows by cm.fold are chosen by the ranges of those
+  // fields in the rows they came from, mapped by the scale of each category; others, by the rows
+  // under the extents in their columns, those under all of them. In facets, it brushes one cell at a
+  // time, as cm.brush.
+  function brushBy(flow, value, {frame, group, index, scales = {}, folded, options}) {
+    const {as: selection, source: name, width: size = 16} = options;
+    // How far from its axis a drag brushes it: anywhere by default, as the nearest axis, so that the
+    // frame is split between the axes, halfway between each two, whatever its width and their count.
+    const reach = options.width === undefined ? Infinity : size / 2;
+    const [dim] = dims;
+    const across = dim === "y" ? "x" : "y";
+    const records = scales[dim]?.[dim === "y" ? "byX" : "byY"];
+    const other = scales[across];
+    const node = flow._parent;
+    const source = name ?? node;
+    const renderer = flow.renderer();
+    const [ox, oy] = originOf(node, index);
+    const o = dim === "y" ? oy : ox;
+    const {width, height} = renderer._props;
+    const {left = 0, right = width, top = 0, bottom = height} = frame ?? {};
+    const points = pointsOf(flow._data, value, [ox, oy]);
+    // The column of each category, in the coordinates of the renderer, at its axis; none without
+    // scales by category, such as a chart drawn again without them.
+    const columns =
+      records && other?.apply
+        ? Array.from(records, ([category, record]) => {
+            const at = other.apply(category) + (dim === "y" ? ox : oy);
+            const box =
+              dim === "y"
+                ? {index, left: at - size / 2, right: at + size / 2, top: top + oy, bottom: bottom + oy}
+                : {index, left: left + ox, right: right + ox, top: at - size / 2, bottom: at + size / 2};
+            return {category, record, at, box};
+          })
+        : [];
+    // Each cell is a region of the brush, with its columns, so that the handlers find the cell
+    // under the pointer, and its scales as last drawn.
+    const entry = register(
+      renderer,
+      node,
+      index,
+      {index, left: left + ox, right: right + ox, top: top + oy, bottom: bottom + oy, columns, points, group, value},
+      flow._context,
+    );
+    entry.extents ??= signal(new Map());
+    entry.touch = true;
+    const style = renderer.node().style;
+    if (style) style.touchAction = "none";
+    const regionOf = (index) => entry.regions.find((region) => region.index === index);
+    const columnOf = (region, category) => region?.columns.find((column) => column.category === category);
+    // The nearest axis within reach of the pointer, along the frame, so that axes closer than a
+    // column apart each keep their own side, and those at the edges are reached from inside.
+    const columnAt = (point) => {
+      const region = regionAt(entry.regions, point);
+      if (!region) return null;
+      const [p, q] = dim === "y" ? point : [point[1], point[0]];
+      const [lo, hi] = dim === "y" ? [region.top, region.bottom] : [region.left, region.right];
+      if (q < lo || q > hi) return null;
+      let nearest = null;
+      for (const column of region.columns) {
+        const d = Math.abs(p - column.at);
+        if (d <= reach && (!nearest || d < Math.abs(p - nearest.at))) nearest = column;
+      }
+      return nearest && {region, column: nearest};
+    };
+    // The clause of the extents of a cell: the ranges of the fields of all the axes brushed, if
+    // folded; else the rows under every extent in its column.
+    const clauseOf = (region, extents) => {
+      const brushed = Array.from(extents, ([category, extent]) => [columnOf(region, category), extent]);
+      const range = (extent) => (dim === "y" ? [extent.y0 - o, extent.y1 - o] : [extent.x0 - o, extent.x1 - o]);
+      if (brushed.every(([{category}]) => folded?.fields.includes(category))) {
+        return {
+          ranges: brushed.map(([{category, record}, extent]) => ({
+            value: (d) => d?.[category],
+            map: record.apply,
+            range: range(extent),
+          })),
+        };
+      }
+      const under = brushed.map(([{box}, extent]) => {
+        const [lo, hi] = dim === "y" ? [extent.y0, extent.y1] : [extent.x0, extent.x1];
+        const I = region.points.filter(
+          (p) =>
+            p.x0 <= box.right &&
+            p.x1 >= box.left &&
+            p.y0 <= box.bottom &&
+            p.y1 >= box.top &&
+            p[`${dim}0`] <= hi &&
+            p[`${dim}1`] >= lo,
+        );
+        return new Set(I.map(({i}) => (region.value.key ? region.value.key[i] : region.group[i])));
+      });
+      const [first = new Set(), ...rest] = under;
+      const chosen = Array.from(first).filter((d) => rest.every((set) => set.has(d)));
+      return region.value.key ? {keys: chosen} : {datums: chosen};
+    };
+    // Sets the extent of an axis of a cell, or clears it with null; brushing another cell starts anew.
+    const set = (region, category, extent) => {
+      const extents = new Map(
+        Array.from(entry.extents._value).filter(([, e]) => e.index === region.index && columnOf(region, e.category)),
+      );
+      if (extent) extents.set(category, {...extent, category});
+      else extents.delete(category);
+      entry.extents.value = extents;
+      selection.set(source, extents.size ? clauseOf(region, extents) : null);
+    };
+    // The extents of axes no longer drawn, such as a dimension dropped, are cleared, with the clause.
+    const own = entry.extents._value;
+    const kept = Array.from(own).filter(
+      ([category, e]) => e.index !== index || columns.some((c) => c.category === category),
+    );
+    if (kept.length !== own.size) {
+      entry.extents._value = new Map(kept);
+      const extents = new Map(kept.filter(([, e]) => e.index === index));
+      selection.set(source, extents.size ? clauseOf(regionOf(index), extents) : null);
+    }
+    entry.down = (point) => {
+      const at = columnAt(point);
+      if (!at) return false;
+      const {region, column} = at;
+      const extent = entry.extents._value.get(column.category);
+      const inside = extent?.index === region.index && contains(extent, point);
+      entry.drag = {
+        from: point,
+        index: region.index,
+        category: column.category,
+        extent: inside ? extent : null,
+        moved: false,
+      };
+      return true;
+    };
+    entry.move = (point) => {
+      const {drag} = entry;
+      if (!drag) {
+        const at = columnAt(point);
+        const extent = at && entry.extents._value.get(at.column.category);
+        const inside = !!extent && extent.index === at.region.index && contains(extent, point);
+        return hover(entry, style, inside ? "move" : at ? "crosshair" : "");
+      }
+      const region = regionOf(drag.index);
+      const column = columnOf(region, drag.category);
+      if (!column) return;
+      const [dx, dy] = [point[0] - drag.from[0], point[1] - drag.from[1]];
+      // A click, such as one that moves the pointer nowhere, clears the axis rather than drag it.
+      if (!drag.moved && !dx && !dy) return;
+      drag.moved = true;
+      const {box} = column;
+      set(region, drag.category, drag.extent ? moved(drag.extent, box, dx, dy) : extentOf(box, dims, drag.from, point));
+    };
+    entry.up = () => {
+      const {drag} = entry;
+      entry.drag = null;
+      const region = drag && regionOf(drag.index);
+      if (region && !drag.moved) set(region, drag.category, null);
+      return !!drag?.moved;
+    };
+    entry.leave = () => !entry.drag && hover(entry, style, "");
+    entry.drop = () => {
+      hover(entry, style, "");
+      selection.set(source, null);
+    };
+    const extents = Array.from(entry.extents.value.values()).filter((extent) => extent.index === index);
+    if (!extents.length) return;
+    flow.data(extents).append(rect, {
+      x: (d) => d.x0 - ox,
+      y: (d) => d.y0 - oy,
+      width: (d) => d.x1 - d.x0,
+      height: (d) => d.y1 - d.y0,
+      fill: "currentColor",
+      fillOpacity: 0.15,
+      stroke: "currentColor",
+      strokeOpacity: 0.5,
+      ...immediate,
+    });
+  }
+
   // A brush receives its options as they are, such as its selection, and its extent is drawn over
   // the chart.
   return mark(brush, {overlay: true});

@@ -314,3 +314,236 @@ test("cm.brushX over bands selects the categories whose bands it overlaps", () =
   drag(renderer.node(), [46, 50], [54, 50]);
   assert.deepStrictEqual(chosen(), [false, true, true, false]);
 });
+
+// Parallel coordinates of three rows on a, from 0 to 10, and b, from 0 to 100, in a 100 × 100 chart
+// without margins: a at x 0 and b at x 100, with a brush of each axis, and a shape that records the
+// rows it draws of those the selection chooses, as the rows they were folded from.
+const wide = [
+  {a: 0, b: 100},
+  {a: 5, b: 50},
+  {a: 10, b: 0},
+];
+
+function parallel({fold = true, fields = ["a", "b"], brush = cm.brushY, by = "x", plane = {}, ...options} = {}) {
+  const renderer = cm.svg({width: 100, height: 100});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign(
+    (renderer, I, value, options, group) => drawn.push(Array.from(new Set(I.map((i) => group[i])))),
+    {builtin: true},
+  );
+  const root = cm.flow().renderer(renderer);
+  const flow = fold
+    ? root.data(wide).transform(cm.fold, {x: fields})
+    : root
+        .data(
+          wide.flatMap((d) => [
+            {k: "a", v: d.a},
+            {k: "b", v: d.b},
+          ]),
+        )
+        .transform(cm.encode, {x: "k", y: "v"});
+  flow
+    .transform(cm.plane, {margin: 0, y: {by: "x", axis: null}, x: {axis: null}, ...plane})
+    .add(shape, {filter: selection})
+    .add(brush, {as: selection, by, ...options});
+  root.render();
+  const rects = () => Array.from(renderer.node().querySelectorAll("rect"), (r) => +r.getAttribute("width"));
+  return {node: renderer.node(), drawn, selection, rects};
+}
+
+test("cm.brushY({by: 'x'}) brushes the axis of a category, choosing the rows whose field is in its extent", () => {
+  const {node, drawn} = parallel();
+  // Along a, from 4 to 10: the rows of 5 and 10, at y 60 to 0.
+  drag(node, [2, 60], [2, 0]);
+  assert.deepStrictEqual(drawn.at(-1), [wide[1], wide[2]]);
+});
+
+test("cm.brushY({by: 'x'}) keeps the rows within every axis brushed, as one clause", () => {
+  const {node, drawn} = parallel();
+  drag(node, [2, 60], [2, 0]);
+  // Along b, from 40 to 100: the rows of 100 and 50.
+  drag(node, [98, 60], [98, 0]);
+  assert.deepStrictEqual(drawn.at(-1), [wide[1]]);
+  // A click on b clears its brush only.
+  click(node, 98, 80);
+  assert.deepStrictEqual(drawn.at(-1), [wide[1], wide[2]]);
+});
+
+test("cm.brushY({by: 'x'}) without cm.fold chooses the rows under the extent of the axis", () => {
+  const {node, drawn} = parallel({fold: false});
+  drag(node, [98, 60], [98, 0]);
+  // The rows of b of 100 and 50, under the extent on the axis of b, and none of a.
+  assert.deepStrictEqual(drawn.at(-1), [
+    {k: "b", v: 100},
+    {k: "b", v: 50},
+  ]);
+});
+
+test("cm.brushY({by: 'x'}) sets one clause, of source, which test may except", () => {
+  const {node, selection} = parallel({source: "dims"});
+  drag(node, [2, 60], [2, 0]);
+  drag(node, [98, 60], [98, 0]);
+  assert.strictEqual(selection.test({datum: wide[0]}), false);
+  assert.strictEqual(selection.test({datum: wide[0]}, {except: "dims", empty: true}), true);
+  assert.strictEqual(selection.test({datum: wide[1]}), true);
+});
+
+test("cm.brushY({by}) brushes the axes only by the other position, else along y as cm.brushY", () => {
+  // By another channel, it brushes along y across the frame, as one rect, not per axis.
+  const {node, rects} = parallel({by: "series"});
+  drag(node, [50, 60], [50, 0]);
+  assert.deepStrictEqual(rects(), [100]);
+  // By the other position, it brushes an axis, in its column.
+  const axes = parallel();
+  drag(axes.node, [2, 60], [2, 0]);
+  assert.deepStrictEqual(axes.rects(), [16]);
+});
+
+test("cm.brushY({by: 'x'}) brushes the nearest axis from anywhere in the frame, or within width", () => {
+  // At 40, nearer a, at 0, than b, at 100: along a, from 4 to 10, the rows of 5 and 10.
+  const {node, drawn} = parallel();
+  drag(node, [40, 60], [40, 0]);
+  assert.deepStrictEqual(drawn.at(-1), [wide[1], wide[2]]);
+  // With a width, only within 8px of an axis.
+  const narrow = parallel({width: 16});
+  drag(narrow.node, [40, 60], [40, 0]);
+  assert.deepStrictEqual(narrow.rects(), []);
+});
+
+test("cm.brushY({by: 'x'}) brushes the axis nearest the pointer, where the columns of axes overlap", () => {
+  // Five axes over 100px, 25px apart, in columns of 40px: a drag at 18, in both a's and b's, is
+  // nearest b, at 25, not a, at 0.
+  const fields = ["a", "b", "a2", "b2", "a3"];
+  const {node, drawn} = parallel({fields, width: 40});
+  drag(node, [18, 60], [18, 0]);
+  // Along b, from 40 to 100: the rows of 100 and 50.
+  assert.deepStrictEqual(drawn.at(-1), [wide[0], wide[1]]);
+});
+
+test("cm.brushX({by: 'y'}) brushes the axis of each category of y", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign(
+    (renderer, I, value, options, group) => drawn.push(Array.from(new Set(I.map((i) => group[i])))),
+    {builtin: true},
+  );
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(wide)
+    .transform(cm.fold, {y: ["a", "b"]})
+    .transform(cm.plane, {margin: 0, x: {by: "y", axis: null}, y: {axis: null}})
+    .add(shape, {filter: selection})
+    .add(cm.brushX, {as: selection, by: "y"});
+  root.render();
+  // Along b, at the top, as categories of a point y go up, from 40 to 100: the rows of 100 and 50.
+  drag(renderer.node(), [40, 2], [100, 2]);
+  assert.deepStrictEqual(drawn.at(-1), [wide[0], wide[1]]);
+});
+
+test("cm.brushY({by: 'x'}) in facets brushes the axes of each cell, one cell at a time", () => {
+  const renderer = cm.svg({width: 200, height: 100});
+  const selection = cm.selection();
+  const drawn = [];
+  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i])), {
+    builtin: true,
+  });
+  const cells = [
+    ["p", wide.slice(0, 2)],
+    ["q", wide.slice(1)],
+  ];
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(cells)
+    .transform(cm.encode, {x: ([name]) => name})
+    .transform(cm.spreadX, {padding: 0})
+    .transform(cm.plane, {margin: 0, x: {axis: null}})
+    .append(cm.g)
+    .data(([, rows]) => rows)
+    .transform(cm.fold, {x: ["a", "b"]})
+    .transform(cm.plane, {y: {by: "x", axis: null}, x: {axis: null}})
+    .add(shape, {filter: selection})
+    .add(cm.brushY, {as: selection, by: "x"});
+  root.render();
+  const rects = () =>
+    Array.from(
+      renderer.node().querySelectorAll("rect"),
+      (r) => +r.getAttribute("x") + +(r.parentNode.getAttribute("transform")?.match(/translate\(([\d.]+)/)?.[1] ?? 0),
+    );
+  // Along a of q, the second cell, from its middle to its top, of the domain shared by the cells,
+  // from 0 to 10: its rows of 5 and 10.
+  drawn.length = 0;
+  drag(renderer.node(), [102, 50], [102, 0]);
+  assert.deepStrictEqual(Array.from(new Set(drawn)), [wide[1], wide[2]]);
+  assert.strictEqual(rects().length, 1);
+  assert.ok(rects()[0] > 50); // around the axis of a of q, at 100
+  // Along a of p, the first cell, from the bottom to 3, it starts anew there, with an
+  // extent in that cell only: its row of 0, and none of q, from 5.
+  drawn.length = 0;
+  drag(renderer.node(), [2, 100], [2, 70]);
+  assert.deepStrictEqual(Array.from(new Set(drawn)), [wide[0]]);
+  assert.strictEqual(rects().length, 1);
+  assert.ok(rects()[0] < 50); // around the axis of a of p, at 0
+});
+
+test("cm.brushY({by: 'x'}) clears the brush of an axis no longer drawn", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const selection = cm.selection();
+  const fields = cm.signal(["a", "b"]);
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(() => wide.flatMap((d) => fields.value.map((k) => ({k, v: d[k]}))))
+    .transform(cm.encode, {x: "k", y: "v"})
+    .transform(cm.plane, {margin: 0, y: {by: "x", axis: null}, x: {axis: null}})
+    .add(cm.brushY, {as: selection, by: "x"});
+  root.render();
+  vi.runAllTimers();
+  drag(renderer.node(), [98, 60], [98, 0]);
+  assert.strictEqual(renderer.node().querySelectorAll("rect").length, 1);
+  assert.strictEqual(selection._clauses.value.size, 1);
+  // Without b, its extent is gone, and its clause with it.
+  fields.value = ["a"];
+  vi.runAllTimers();
+  assert.strictEqual(renderer.node().querySelectorAll("rect").length, 0);
+  assert.strictEqual(selection._clauses.value.size, 0);
+});
+
+test("cm.brush shows a crosshair where a drag brushes, and move over its extent", () => {
+  const {node} = chart();
+  event(node, "pointermove", 50, 50);
+  assert.strictEqual(node.style.cursor, "crosshair");
+  drag(node, [40, 60], [60, 40]);
+  event(node, "pointermove", 50, 50);
+  assert.strictEqual(node.style.cursor, "move");
+  event(node, "pointerleave", 50, 50);
+  assert.strictEqual(node.style.cursor, "");
+});
+
+test("cm.brushY({by: 'x'}) shows a crosshair where a drag brushes an axis, and move over its extent", () => {
+  const {node} = parallel();
+  event(node, "pointermove", 40, 50);
+  assert.strictEqual(node.style.cursor, "crosshair");
+  drag(node, [2, 60], [2, 0]);
+  event(node, "pointermove", 2, 30);
+  assert.strictEqual(node.style.cursor, "move");
+  // Below the extent of a, a drag brushes it anew.
+  event(node, "pointermove", 2, 80);
+  assert.strictEqual(node.style.cursor, "crosshair");
+});
+
+test("cm.brush keeps the crosshair of another brush over the same renderer", () => {
+  // The second brush, by x without axes by category, brushes nowhere, and leaves the cursor alone.
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data(points)
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {margin: 0, x: {axis: null}, y: {axis: null}})
+    .add(cm.brush, {as: cm.selection()})
+    .add(cm.brushY, {as: cm.selection(), by: "x"});
+  root.render();
+  const node = renderer.node();
+  event(node, "pointermove", 50, 50);
+  assert.strictEqual(node.style.cursor, "crosshair");
+});

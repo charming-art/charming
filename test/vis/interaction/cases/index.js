@@ -15,6 +15,7 @@ export {visInteractionLine} from "./vis-interaction-line.js";
 export {visInteractionMarkBarY} from "./vis-interaction-mark-bar-y.js";
 export {visInteractionMultiLineY} from "./vis-interaction-multi-line-y.js";
 export {visInteractionMultiLine} from "./vis-interaction-multi-line.js";
+export {visInteractionParallelBrush} from "./vis-interaction-parallel-brush.js";
 export {visInteractionPieGlyphs} from "./vis-interaction-pie-glyphs.js";
 export {visInteractionPie} from "./vis-interaction-pie.js";
 export {visInteractionPolarMultiLine} from "./vis-interaction-polar-multi-line.js";
