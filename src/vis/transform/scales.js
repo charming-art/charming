@@ -901,7 +901,18 @@ export function scaleFlex(domain, weights, {paddingInner = 0, paddingOuter = 0, 
 
 // The options of an axis given with the options of its scale, such as {x: {axis: "top", grid:
 // true}}: the label stays the scale's, so that its arrow is the scale's.
-const axisKeys = ["ticks", "tickFormat", "tickSize", "tickPadding", "tickRotate", "grid", "labelAnchor", "rings"];
+const axisKeys = [
+  "ticks",
+  "tickFormat",
+  "tickSize",
+  "tickPadding",
+  "tickRotate",
+  "grid",
+  "labelAnchor",
+  "rings",
+  "offset",
+  "color",
+];
 
 // The options of a legend given with the options of its scale, such as {fill: {legend: true}}.
 // The options of a legend from those of its scale: its ticks and size, and as and source, the

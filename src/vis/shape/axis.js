@@ -69,7 +69,7 @@ function boxOf(w, h, radians, textAlign, textBaseline) {
 }
 
 // What an axis of x on a side draws past the plot, with the options of its axis, as cm.axisX draws
-// it: how far it reaches across the axis, its tick marks and labels, and how far its tick labels
+// it: how far it reaches across the axis, its offset, tick marks and labels, and how far its tick labels
 // reach past the start and the end of the axis, such as half the last label past the right of the
 // plot. Its tick labels are measured like Plot's, by the widths of their characters.
 export function extentX(x, options = {}, side = "bottom") {
@@ -82,7 +82,9 @@ export function extentX(x, options = {}, side = "bottom") {
   const labels = ticks.map(format);
   const radians = (tickRotate * Math.PI) / 180;
   const [{textAlign, textBaseline}, pad] = rotatedX(tickRotate, side === "top");
-  const reach = reachOf(labels, {tickSize, tickPadding, radians, pad, across: acrossX});
+  // Past the plot by an offset given, unless the axes stand at the categories of y.
+  const offset = x.byY ? 0 : (options.offset ?? 0);
+  const reach = offset + reachOf(labels, {tickSize, tickPadding, radians, pad, across: acrossX});
   // Along the axis, a label spans its box turned around its anchor at its tick.
   const X = positionOf(scale);
   let [start, end] = [0, 0];
@@ -97,7 +99,7 @@ export function extentX(x, options = {}, side = "bottom") {
 }
 
 // What an axis of y on a side draws past the plot, as cm.axisY draws it: how far it reaches across
-// the axis, and how far its tick labels reach over its top and under its bottom.
+// the axis, with its offset, and how far its tick labels reach over its top and under its bottom.
 export function extentY(y, options = {}, side = "left") {
   const {tickSize = 6, tickPadding = 3, tickRotate = 0} = options;
   const scale = scaleOf(y);
@@ -108,7 +110,9 @@ export function extentY(y, options = {}, side = "left") {
   const labels = ticks.map(format);
   const radians = (tickRotate * Math.PI) / 180;
   const [{textAlign, textBaseline}, pad] = rotatedY(tickRotate, side === "right");
-  const reach = reachOf(labels, {tickSize, tickPadding, radians, pad, across: acrossY});
+  // Past the plot by an offset given, unless the axes stand at the categories of x.
+  const offset = y.byX ? 0 : (options.offset ?? 0);
+  const reach = offset + reachOf(labels, {tickSize, tickPadding, radians, pad, across: acrossY});
   // Along the axis, a label spans its box turned around its anchor at its tick, such as one turned
   // by -45° and ending at its tick, which reaches down from it.
   const Y = positionOf(scale);
@@ -176,6 +180,10 @@ function axesBy(flow, records, other, options, axis) {
   const {tickSize = 6, tickPadding = 3, tickRotate = 0, layer} = options;
   if (layer === "grid") return;
   const stroke = "currentColor";
+  // A color given colors the tick marks and their labels, as of the other axes; the spines keep the
+  // color of the grid. An offset doesn't apply: the axes stand at their categories.
+  const color = options.color ?? stroke;
+  const tint = options.color === undefined ? {} : {fill: color};
   // Each axis stands at its category, as its rows are placed: by the scales as they are, not
   // following a grid nested in the chart, as its ticks and range don't.
   const atOf = positionOf(scaleOf(other));
@@ -190,15 +198,15 @@ function axesBy(flow, records, other, options, axis) {
     if (axis === "y") {
       const [rotate, pad] = rotatedY(tickRotate, false);
       flow.datum(category).append(link, {x: at, x1: at, y: lo, y1: hi, stroke, strokeOpacity: 0.3});
-      flow.data(ticks).append(link, {key, x: at, x1: at - tickSize, y: P, y1: P, stroke});
+      flow.data(ticks).append(link, {key, x: at, x1: at - tickSize, y: P, y1: P, stroke: color});
       const x = at - tickSize - tickPadding - pad;
-      flow.data(ticks).append(text, {key, ...font, text: format, x, y: P, ...rotate});
+      flow.data(ticks).append(text, {key, ...font, ...tint, text: format, x, y: P, ...rotate});
     } else {
       const [rotate, pad] = rotatedX(tickRotate, false);
       flow.datum(category).append(link, {x: lo, x1: hi, y: at, y1: at, stroke, strokeOpacity: 0.3});
-      flow.data(ticks).append(link, {key, x: P, x1: P, y: at, y1: at + tickSize, stroke});
+      flow.data(ticks).append(link, {key, x: P, x1: P, y: at, y1: at + tickSize, stroke: color});
       const y = at + tickSize + tickPadding + pad;
-      flow.data(ticks).append(text, {key, ...font, text: format, x: P, y, ...rotate});
+      flow.data(ticks).append(text, {key, ...font, ...tint, text: format, x: P, y, ...rotate});
     }
   }
 }
@@ -224,6 +232,10 @@ export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, opt
   const ticks = ticksOf(scale, options, count);
   const X = warped(x, positionOf(scale));
   const stroke = "currentColor";
+  // Past the plot by an offset given, and in a color given, as an axis of y.
+  const offset = options.offset ?? 0;
+  const color = options.color ?? "currentColor";
+  const tint = options.color === undefined ? {} : {fill: color};
   if (grid && layer !== "axis")
     flow.data(ticks).append(link, {key, x: X, x1: X, y: top, y1: bottom, stroke, strokeOpacity: 0.1});
   // In facets, only the cells along the anchor label x; nested charts leave titles to the outer chart.
@@ -231,13 +243,14 @@ export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, opt
   if (layer === "grid" || (frame?.edges && !frame.edges[anchor])) return;
   const isTop = anchor === "top";
   // The edge may be moved in to a grid of cells nested in the chart, past their legends; see gridFrames.
-  const [edge, k] = isTop ? [x.edges?.top ?? top, -1] : [bottom, 1];
-  flow.data(ticks).append(link, {key, x: X, x1: X, y: edge, y1: edge + k * tickSize, stroke});
+  const [edge, k] = isTop ? [(x.edges?.top ?? top) - offset, -1] : [bottom + offset, 1];
+  flow.data(ticks).append(link, {key, x: X, x1: X, y: edge, y1: edge + k * tickSize, stroke: color});
   const [rotateX, padX] = rotatedX(tickRotate, isTop);
   const format = formatOf(scale, options, count);
   flow.data(ticks).append(text, {
     key,
     ...font,
+    ...tint,
     text: format,
     x: X,
     y: edge + k * (tickSize + tickPadding + padX),
@@ -262,6 +275,7 @@ export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, opt
   const center = labelAnchor === "center";
   flow.datum(label).append(text, {
     ...font,
+    ...tint,
     text: label,
     x: center ? (left + right) / 2 : labelAnchor === "left" ? left : right,
     y: edge + k * (reach + titleGap),
@@ -282,6 +296,9 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   if (frame?.type === "polar") return polarAxisY(flow, frame, y, options, titles, x, Boolean(guides?.x?.grid));
   if (y.byX && x) return axesBy(flow, y.byX, x, options, "y");
   const {tickSize = 6, tickPadding = 3, tickRotate = 0, grid = false, anchor = "left", layer} = options;
+  // Past the axes before it on its side, if it's stacked with others, and by an offset given.
+  const offset = (options.offsets?.[anchor] ?? 0) + (options.offset ?? 0);
+  const color = options.color ?? "currentColor";
   const {width} = flow.renderer()._props;
   const scale = scaleOf(y);
   const [left, right] = frame ? [frame.left, frame.right] : x ? extentOf(rangeOf(x)) : [0, width];
@@ -296,13 +313,16 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   // An implicit axis draws its grid and the rest in two layers, under and over the shapes.
   if (layer === "grid" || (frame?.edges && !frame.edges[anchor])) return;
   const isRight = anchor === "right";
-  const [edge, k] = isRight ? [y.edges?.right ?? right, 1] : [left, -1];
-  flow.data(ticks).append(link, {key, x: edge, x1: edge + k * tickSize, y: Y, y1: Y, stroke});
+  const [edge, k] = isRight ? [(y.edges?.right ?? right) + offset, 1] : [left - offset, -1];
+  // A color given colors the tick marks, their labels and the title, such as the line of the scale.
+  const tint = options.color === undefined ? {} : {fill: color};
+  flow.data(ticks).append(link, {key, x: edge, x1: edge + k * tickSize, y: Y, y1: Y, stroke: color});
   const [rotateY, padY] = rotatedY(tickRotate, isRight);
   const format = formatOf(scale, options, count);
   flow.data(ticks).append(text, {
     key,
     ...font,
+    ...tint,
     text: format,
     x: edge + k * (tickSize + tickPadding + padY),
     y: Y,
@@ -327,6 +347,7 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
     const past = x && guides?.x?.anchors?.includes(side) ? extentX(x, guides.x, side).reach : font.fontSize / 2;
     flow.datum(label).append(text, {
       ...font,
+      ...tint,
       text: label,
       x: isRight ? width - 3 : 3,
       // At the top, in the row of the title of x, which may move in to a grid nested in the chart.
@@ -346,6 +367,7 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   const [labelY, textAlign] = labelAnchor === "top" ? [top, "end"] : [(top + bottom) / 2, "center"];
   flow.datum(label).append(text, {
     ...font,
+    ...tint,
     text: label,
     x: edge + k * (reach + titleGap),
     y: labelY,

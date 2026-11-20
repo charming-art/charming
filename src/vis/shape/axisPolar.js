@@ -5,6 +5,13 @@ import {alignOf, countOf, font, formatOf, key, positionOf, scaleOf, ticksOf, wid
 
 const stroke = "currentColor";
 
+// The color of an axis given, if any, of its tick marks, as stroke, and its labels and title, as
+// fill, such as the color of the line of its scale; its grid keeps the current color. An offset
+// doesn't apply: polar axes stand on their rings and spokes.
+function colorOf({color}) {
+  return color === undefined ? [stroke, {}] : [color, {fill: color}];
+}
+
 // The point at the radius r and the angle a of a polar frame, clockwise from 12 o'clock.
 function pointOf({cx, cy}, r, a) {
   return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
@@ -91,19 +98,21 @@ export function polarAxisX(flow, frame, x, options, titles) {
   if (layer === "grid") return;
   const r1 = r + k * tickSize;
   const r2 = r + k * (tickSize + tickPadding);
+  const [color, tint] = colorOf(options);
   flow.data(ticks).append(link, {
     key,
     x: (d, i) => at(r, i)[0],
     y: (d, i) => at(r, i)[1],
     x1: (d, i) => at(r1, i)[0],
     y1: (d, i) => at(r1, i)[1],
-    stroke,
+    stroke: color,
   });
   const format = formatOf(scale, options, count);
   const align = ticks.map((d) => alignOf(k * Math.sin(A(d)), -k * Math.cos(A(d))));
   flow.data(ticks).append(text, {
     key,
     ...font,
+    ...tint,
     text: format,
     x: (d, i) => at(r2, i)[0],
     y: (d, i) => at(r2, i)[1],
@@ -113,7 +122,7 @@ export function polarAxisX(flow, frame, x, options, titles) {
   const title = titleOf(frame, titles, "x", options);
   if (title == null) return;
   const {width, height} = flow.renderer()._props;
-  flow.datum(title).append(text, {...font, text: title, x: width - 3, y: height - 3, textAlign: "end"});
+  flow.datum(title).append(text, {...font, ...tint, text: title, x: width - 3, y: height - 3, textAlign: "end"});
 }
 
 // The radius axis of cm.polar, as in D3's radial stacked bar chart: a ring per tick, and tick
@@ -134,12 +143,22 @@ export function polarAxisY(flow, frame, y, options, titles, x, spokes) {
   // An implicit axis draws its rings and its labels in two layers, under and over the shapes.
   if (layer === "grid") return;
   const format = formatOf(scale, options, count);
-  const label = {...font, key, text: format, x: cx, y: (d) => cy - R(d), textAlign: "center", textBaseline: "middle"};
+  const [, tint] = colorOf(options);
+  const label = {
+    ...font,
+    ...tint,
+    key,
+    text: format,
+    x: cx,
+    y: (d) => cy - R(d),
+    textAlign: "center",
+    textBaseline: "middle",
+  };
   flow.data(ticks).append(text, {key, ...label, fill: null, stroke: "white", strokeWidth: 3});
   flow.data(ticks).append(text, label);
   const title = titleOf(frame, titles, "y", options);
   if (title == null) return;
-  flow.datum(title).append(text, {...font, text: title, x: 3, y: 3, textAlign: "start", textBaseline: "top"});
+  flow.datum(title).append(text, {...font, ...tint, text: title, x: 3, y: 3, textAlign: "start", textBaseline: "top"});
 }
 
 // The ticks of the radius axis along the spoke of a category at the angle a, by its own record,
@@ -196,6 +215,7 @@ function polarAxesBy(flow, frame, records, x, options, spokes) {
     flow.data(radii).append(path, {key, x: cx, y: cy, d: ringOf, stroke, strokeOpacity: 0.1});
   }
   if (layer === "grid") return;
+  const [color, tint] = colorOf(options);
   for (const [category, record] of records) {
     const a = x.apply(category);
     const {ticks, format, at, align} = spokeTicks(frame, a, record, options);
@@ -210,11 +230,12 @@ function polarAxesBy(flow, frame, records, x, options, spokes) {
       y: (d) => at(d, 0)[1],
       x1: (d) => at(d, tickSize)[0],
       y1: (d) => at(d, tickSize)[1],
-      stroke,
+      stroke: color,
     });
     const label = {
       key,
       ...font,
+      ...tint,
       ...align,
       text: format,
       x: (d) => at(d, tickSize + tickPadding)[0],

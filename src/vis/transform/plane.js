@@ -107,8 +107,10 @@ function middle(value, keys, [start, end]) {
 // a label, else the tick labels of an axis of x on that side, 6 and 10, shared with its title. The
 // tick labels at the ends of an axis may also reach past the plot along it, such as half the last
 // label of x past its right. Under a legend at the top, the title of y at the top is turned.
-function measureSides(data, options, keysX, keysY, has, recordsOf, colors) {
+function measureSides(data, options, keysX, keysY, has, recordsOf, colors, stacks) {
   const reach = {top: 0, right: 0, bottom: 0, left: 0};
+  // The axes of y on each side, by the name of their scale, which stack outward on it.
+  const reachY = {left: new Map(), right: new Map()};
   const over = {top: 0, right: 0, bottom: 0, left: 0};
   const rows = {top: false, bottom: false};
   const level = {top: false, bottom: false};
@@ -143,12 +145,13 @@ function measureSides(data, options, keysX, keysY, has, recordsOf, colors) {
       }
     }
     if (hasY) {
-      const labelAnchor = y.labelAnchor ?? (scaleOf(recordY).ticks ? "top" : "center");
+      const labelAnchor = labelAnchorY(y, recordY, stacks);
       const turned = labelAnchor === "center" || (labelAnchor === "top" && topLegend);
       y.anchors.forEach((side, i) => {
         const {reach: r, start, end} = extentY(recordY, y, side);
         const titled = i === 0 && recordY.label != null;
-        reach[side] = Math.max(reach[side], r + (titled && turned ? 6 + 10 : 0));
+        const own = r + (titled && turned ? 6 + 10 : 0);
+        reachY[side].set(nameY, Math.max(reachY[side].get(nameY) ?? 0, own));
         over.top = Math.max(over.top, start);
         over.bottom = Math.max(over.bottom, end);
         if (titled && !turned) level[labelAnchor] = true;
@@ -165,16 +168,50 @@ function measureSides(data, options, keysX, keysY, has, recordsOf, colors) {
       }
     }
   }
+  // The axes of y on a side stack outward, in order, 6px apart: each is offset by the reach of those
+  // before it, and the side reaches past all of them.
+  const offsets = {left: new Map(), right: new Map()};
+  for (const side of ["left", "right"]) {
+    let at = 0;
+    for (const [name, r] of reachY[side]) {
+      offsets[side].set(name, at);
+      reach[side] = at + r;
+      at += r + 6;
+    }
+  }
   // At the top or the bottom, an axis of x and a level title of y share a row of titles, past the
   // tick labels of x, or half a label without them.
   // On the right, the legends start past the farther of the axes and the ends of the labels of x.
-  const extent = {left: Math.max(reach.left, over.left), right: Math.max(reach.right, over.right)};
+  const extent = {left: Math.max(reach.left, over.left), right: Math.max(reach.right, over.right), offsets};
   for (const side of ["top", "bottom"]) {
     const row = rows[side] || level[side] ? 6 + 10 : 0;
     const past = reach[side] || (level[side] ? 5 : 0);
     extent[side] = Math.max(over[side], past + row);
   }
   return extent;
+}
+
+// The scales of y anchored on each side of a chart, by name, in order: those of a side with more
+// than one stack outward on it.
+function stacksOf(data, options, keysX, keysY, has, namesOf) {
+  const stacks = {left: new Set(), right: new Set()};
+  for (const context of data) {
+    if (!has(context, keysY, "y")) continue;
+    const {nameX, nameY} = namesOf(context);
+    const {y} = guidesOf(null, options, nameX, nameY, sidesOfPlane, {x: ["bottom"], y: ["left"]});
+    for (const side of y.anchors) stacks[side]?.add(nameY);
+  }
+  return stacks;
+}
+
+// Where the title of an axis of y is: as given, else at the top of a continuous scale, or along the
+// middle of a discrete one, or of an axis stacked with others on its side, turned, so that their
+// titles don't meet over them.
+function labelAnchorY(y, record, stacks) {
+  if (y.labelAnchor !== undefined) return y.labelAnchor;
+  const [side] = y.anchors;
+  if (stacks?.[side]?.size > 1) return "center";
+  return scaleOf(record).ticks ? "top" : "center";
 }
 
 // A frame inset by margins.
@@ -416,7 +453,7 @@ export function plane(
     return Object.defineProperty(records.get(edge), property, {value: records});
   };
 
-  let frames, legendX, legendAt;
+  let frames, legendX, legendAt, stacks, offsets;
   if (nested) {
     // A nested chart has no margins of its own by default: its parent's margins and bands leave the
     // room. In a grid of cells, such as facets, the axes asked of it, such as x: {axis: "bottom"},
@@ -544,9 +581,12 @@ export function plane(
       const right = widthAt(margins) - margins.right;
       return {top: margins.top, right, bottom: frameHeight - margins.bottom, left: margins.left};
     };
+    // The scales of y on each side, which stack outward on it if there are more than one.
+    const namesOf = ({hints = {}}) => ({nameX: scaleName(hints, keysX, "x"), nameY: scaleName(hints, keysY, "y")});
+    stacks = stacksOf(data, options, keysX, keysY, has, namesOf);
     const measure = (margins) => {
       const frame = frameAt(margins);
-      return measureSides(data, options, keysX, keysY, has, (context) => recordsOf(context, frame), colors);
+      return measureSides(data, options, keysX, keysY, has, (context) => recordsOf(context, frame), colors, stacks);
     };
     const fit = (side, extent) => Math.max(floors[side], extent ? extent + 3 : 0);
     let room = measure(margins);
@@ -579,6 +619,7 @@ export function plane(
     // they add to, if it's given.
     legendX = frame.right + (margin !== undefined && given.right === undefined ? margin : room.right) + 12;
     frames = data.map(() => frame);
+    offsets = room.offsets;
   }
 
   // The guides of the contexts are drawn once per scale, for all of them: the id tells them apart
@@ -660,6 +701,11 @@ export function plane(
     );
     if (legendX !== undefined) guides.legendX = legendX;
     if (j === legendAt?.index) guides.legendAt = legendAt;
+    // An axis of y stacked with others on its side is offset past those before it, its title turned.
+    if (offsets && guides.y.anchors.some((side) => stacks[side]?.size > 1)) {
+      const offset = {left: offsets.left.get(nameY) ?? 0, right: offsets.right.get(nameY) ?? 0};
+      guides.y = {...guides.y, offsets: offset, labelAnchor: labelAnchorY(guides.y, recordY, stacks)};
+    }
     const layout = {registry, j};
     return {
       ...withoutHints(scaled),

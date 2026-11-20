@@ -739,3 +739,12 @@ test("cm.polar({y: {by: 'x'}}) leaves room for the labels of the spokes past the
     assert.ok(x - w / 2 >= 0 && x + w / 2 <= 400, `${t.textContent} at ${x}`);
   }
 });
+
+test("cm.polar colors its axes by the color of their scales, not their grid", () => {
+  const {node} = radarAxes({margin: 0, x: {axis: "outer", color: "blue"}, y: {by: "x", axis: true, color: "red"}});
+  assert.ok(node.querySelectorAll('line[stroke="red"]').length > 0);
+  assert.ok(node.querySelectorAll('text[fill="red"]').length > 0);
+  assert.ok(node.querySelectorAll('line[stroke="blue"]').length > 0);
+  assert.ok(node.querySelectorAll('text[fill="blue"]').length > 0);
+  assert.strictEqual(node.querySelectorAll('path[stroke="red"]').length, 0);
+});

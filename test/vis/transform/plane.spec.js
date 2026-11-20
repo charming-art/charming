@@ -2183,3 +2183,167 @@ test("cm.plane({y: {by: 'x'}}) and cm.polar({y: {by: 'x'}}) draw a chart without
     root.render();
   }
 });
+
+// A chart of three layers, a, b and c, each with a scale of its own name, with the options of the
+// plane: the svg, and the tick marks, labels and titles of each axis, by its color.
+function stacked(options) {
+  const renderer = cm.svg({width: 400, height: 200});
+  const root = cm.flow().renderer(renderer);
+  const rows = [
+    {t: 0, a: 1, b: 100, c: 0.1},
+    {t: 1, a: 2, b: 2000, c: 0.2},
+  ];
+  const [a, b, c] = root
+    .data(rows)
+    .branch(
+      (flow) => flow.transform(cm.encode, {x: "t", y: {value: "a", scale: "a"}}),
+      (flow) => flow.transform(cm.encode, {x: "t", y: {value: "b", scale: "b"}}),
+      (flow) => flow.transform(cm.encode, {x: "t", y: {value: "c", scale: "c"}}),
+    )
+    .transform(cm.plane, {
+      a: {label: "A", color: "red"},
+      b: {label: "B", axis: "right", color: "green"},
+      c: {label: "C", axis: "right", color: "blue"},
+      ...options,
+    });
+  for (const flow of [a, b, c]) flow.add(cm.lineY);
+  root.render();
+  const node = renderer.node();
+  const of = (color) => ({
+    ticks: Array.from(node.querySelectorAll(`line[stroke="${color}"]`), (l) => +l.getAttribute("x1")),
+    labels: Array.from(node.querySelectorAll(`text[fill="${color}"]`)),
+  });
+  return {node, a: of("red"), b: of("green"), c: of("blue"), width: renderer._props.width};
+}
+
+test("cm.plane stacks the axes of y of several scales on a side outward, past the labels of those before", () => {
+  const {b, c} = stacked();
+  // The ticks of c are past the ends of the labels of b.
+  const end = Math.max(...b.labels.map((t) => +t.getAttribute("x") + widthOf(t.textContent)));
+  assert.ok(Math.min(...c.ticks) > end, `${Math.min(...c.ticks)} > ${end}`);
+  // The tick marks of each axis are at one x, its edge.
+  assert.strictEqual(new Set(b.ticks).size, 1);
+  assert.strictEqual(new Set(c.ticks).size, 1);
+});
+
+test("cm.plane keeps room on a side for every axis stacked on it", () => {
+  // With c on the right too, the plot ends further left, at the axis of b, to keep room for both.
+  const alone = stacked({c: {label: "C", axis: "left", color: "blue"}});
+  const both = stacked();
+  assert.ok(both.b.ticks[0] < alone.b.ticks[0], `${both.b.ticks[0]} < ${alone.b.ticks[0]}`);
+  // The tick labels of both stay within the chart.
+  const ticks = both.c.labels.filter((t) => !/[A-Z]/.test(t.textContent));
+  const ends = ticks.map((t) => +t.getAttribute("x") + widthOf(t.textContent));
+  assert.ok(Math.max(...ends) <= 400, ends.join());
+});
+
+test("cm.plane turns the titles of the axes stacked on a side, unless their labelAnchor is given", () => {
+  const titles = (options) =>
+    ["green", "blue"].map((color) =>
+      Array.from(stacked(options).node.querySelectorAll(`text[fill="${color}"]`)).find((t) =>
+        /[BC]/.test(t.textContent),
+      ),
+    );
+  for (const title of titles()) assert.ok(title.getAttribute("transform")?.includes("rotate"), title.outerHTML);
+  const [b] = titles({b: {label: "B", axis: "right", color: "green", labelAnchor: "top"}});
+  assert.ok(!b.getAttribute("transform")?.includes("rotate"), b.outerHTML);
+});
+
+test("cm.plane colors the tick marks, labels and title of an axis with the color of its scale only", () => {
+  const {a, node} = stacked();
+  assert.ok(a.ticks.length > 0 && a.labels.length > 0);
+  assert.ok(a.labels.some((t) => t.textContent.includes("A")));
+  // The axis of x keeps the current color.
+  assert.ok(node.querySelectorAll('line[stroke="currentColor"]').length > 0);
+});
+
+test("cm.axisY({offset}) draws an axis past the edge of the frame by offset pixels", () => {
+  const renderer = cm.svg({width: 200, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([0, 1])
+    .transform(cm.encode, {x: (d) => d, y: (d) => d})
+    .transform(cm.plane, {margin: 40, y: {axis: null}})
+    .add(cm.axisY, {anchor: "right", offset: 10, color: "purple"});
+  root.render();
+  const ticks = Array.from(renderer.node().querySelectorAll('line[stroke="purple"]'), (l) => +l.getAttribute("x1"));
+  assert.ok(ticks.length > 0 && ticks.every((x) => x === 200 - 40 + 10), ticks.join());
+});
+
+test("cm.plane moves a stacked axis out by an offset given with its scale, past those before it, keeping room", () => {
+  const plain = stacked();
+  const moved = stacked({c: {label: "C", axis: "right", color: "blue", offset: 20}});
+  // c is 20px further out from b than without the offset, and its labels stay within the chart.
+  const gap = (chart) => chart.c.ticks[0] - chart.b.ticks[0];
+  assert.ok(Math.abs(gap(moved) - gap(plain) - 20) < 1e-6, `${gap(moved)} ${gap(plain)}`);
+  for (const t of moved.c.labels) {
+    if (t.getAttribute("transform")) continue; // the title, turned
+    assert.ok(+t.getAttribute("x") + widthOf(t.textContent) <= moved.width, t.textContent);
+  }
+});
+
+test("cm.plane colors and offsets an axis of x by the options of its scale", () => {
+  const renderer = cm.svg({width: 200, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([
+      {x: 0, y: 0},
+      {x: 10, y: 1},
+    ])
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {x: {color: "red", offset: 10, label: "X"}, y: {axis: null}})
+    .add(cm.circle);
+  root.render();
+  const node = renderer.node();
+  const ticks = Array.from(node.querySelectorAll('line[stroke="red"]'), (l) => +l.getAttribute("y1"));
+  const labels = Array.from(node.querySelectorAll('text[fill="red"]'), (t) => +t.getAttribute("y"));
+  assert.ok(ticks.length > 0 && labels.length > ticks.length, `${ticks} ${labels}`);
+  // Moved down from the bottom of the plot by 10px, all within the chart.
+  const plotBottom = Math.max(...Array.from(node.querySelectorAll("circle"), (c) => +c.getAttribute("cy")));
+  assert.ok(
+    ticks.every((y) => Math.abs(y - plotBottom - 10) < 1e-6),
+    `${ticks} ${plotBottom}`,
+  );
+  assert.ok(Math.max(...labels) + 10 <= 100, labels.join());
+});
+
+test("cm.plane keeps the level title of y above the tick labels of an axis of x at the top moved by an offset", () => {
+  const renderer = cm.svg({width: 200, height: 200});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([
+      {x: 0, y: 0},
+      {x: 10, y: 1},
+    ])
+    .transform(cm.encode, {x: "x", y: "y"})
+    .transform(cm.plane, {x: {axis: "top", offset: 10, label: null}, y: {label: "Y"}})
+    .add(cm.circle);
+  root.render();
+  const texts = Array.from(renderer.node().querySelectorAll("text"));
+  const title = texts.find((t) => t.textContent.includes("Y"));
+  // The tick labels of x stand on their baseline, at the bottom, 10 tall; the title ends above them.
+  const tops = texts.filter(
+    (t) => /^\d+$/.test(t.textContent) && t.getAttribute("dominant-baseline") === "text-after-edge",
+  );
+  assert.ok(tops.length > 0);
+  const top = Math.min(...tops.map((t) => +t.getAttribute("y") - 10));
+  assert.ok(+title.getAttribute("y") <= top, `${title.getAttribute("y")} <= ${top}`);
+});
+
+test("cm.plane keeps room for an offset of an axis asked of a grid nested in it", () => {
+  const plain = cellFrames({x: {axis: "bottom"}});
+  const moved = cellFrames({x: {axis: "bottom", offset: 20}});
+  assert.ok(moved[1].bottom < plain[1].bottom - 10, `${moved[1].bottom} < ${plain[1].bottom}`);
+});
+
+test("cm.plane({y: {by: 'x', offset, color}}) colors the axes by category, standing at their categories", () => {
+  // The offset doesn't move axes at their categories, nor take room; the color colors them.
+  const left = (options) => {
+    const {node} = parallel({y: {by: "x", ...options}, margin: undefined});
+    return Math.min(...Array.from(node.querySelectorAll("line"), (l) => +l.getAttribute("x1")));
+  };
+  assert.strictEqual(left({offset: 20}), left({}));
+  const {node} = parallel({y: {by: "x", color: "red"}, margin: undefined});
+  assert.ok(node.querySelectorAll('line[stroke="red"]').length > 0);
+  assert.ok(node.querySelectorAll('text[fill="red"]').length > 0);
+});
