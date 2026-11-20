@@ -1,4 +1,5 @@
-import {max, range} from "d3-array";
+import {max} from "d3-array";
+import {indexOf} from "./reduce.js";
 
 // The grid of square cells for count rows in a frame of the given size, like G2's pack: as many
 // columns as fit the frame's aspect, more until the rows fit its height.
@@ -17,7 +18,6 @@ function gridOf(count, width, height) {
 // shareData, so that frames of the same size get the same cells.
 export function pack(flow, data, {share = false} = {}) {
   if (!data) throw new Error("No channels: call flow.transform(cm.encode, channels) before cm.pack.");
-  const indexOf = ({I, group}) => I ?? range(group.length);
   const shared = share ? max(data, (context) => indexOf(context).length) : undefined;
   return data.map((context) => {
     const {frame, group, value} = context;

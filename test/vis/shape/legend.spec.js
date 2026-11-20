@@ -4,7 +4,7 @@ import {test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 import {widthOf} from "../../../src/vis/shape/axisUtils.js";
-import {assertInDelta} from "../../helpers.js";
+import {assertInDelta, recorder} from "../../helpers.js";
 
 // The width of a swatch with its label, measured like Plot's, by the widths of its characters.
 const swatch = (label) => 10 + 4 + widthOf(label);
@@ -568,10 +568,7 @@ function clickItem(node, label, shiftKey = false) {
 function selecting({anchor = "top", explicit = false, ...more} = {}) {
   const renderer = cm.svg({width: 400, height: 200});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i].k)), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({map: (d) => d.k});
   const root = cm.flow().renderer(renderer);
   const legendOptions = {legend: anchor === "right" ? "right" : true, as: selection, ...more};
   const flow = root
@@ -635,10 +632,7 @@ test("cm.legend drawn once for a grid of facets selects for every cell", () => {
   vi.useFakeTimers();
   const renderer = cm.svg({width: 400, height: 200});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i].k)), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({map: (d) => d.k, flat: true});
   const root = cm.flow().renderer(renderer);
   root
     .data([

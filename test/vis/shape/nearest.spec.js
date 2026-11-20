@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {afterEach, beforeEach, test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
+import {recorder} from "../../helpers.js";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -22,10 +23,7 @@ function leave(node) {
 function chart(data, {interactor = cm.nearestX, channels = {x: "x", y: "y"}, renderer, ...options} = {}) {
   renderer ??= cm.svg({width: 100, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   const root = cm.flow().renderer(renderer);
   root
     .data(data)
@@ -103,10 +101,7 @@ test("cm.nearestX with by selects every row with the value of that channel of th
   ];
   const renderer = cm.svg({width: 100, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   const root = cm.flow().renderer(renderer);
   root
     .data(data)
@@ -136,10 +131,7 @@ test("cm.nearestX listens to the pointer over a canvas", () => {
 test("cm.nearestX in facets searches the rows of the cell under the pointer", () => {
   const renderer = cm.svg({width: 200, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({flat: true});
   const cells = [
     ["a", [{x: 1, y: 5}]],
     ["b", [{x: 9, y: 5}]],
@@ -180,10 +172,7 @@ test("cm.nearestX with by selects the row nearest the pointer itself, if that ch
   ];
   const renderer = cm.svg({width: 100, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   const root = cm.flow().renderer(renderer);
   root
     .data(data)
@@ -334,10 +323,7 @@ const slices = [
 function pie({interactor = cm.nearest, polar = {}, ...options} = {}) {
   const renderer = cm.svg({width: 200, height: 200});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i].name)), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({map: (d) => d.name});
   const root = cm.flow().renderer(renderer);
   root
     .data(slices)
@@ -392,10 +378,7 @@ test("cm.nearest in cm.polar picks the stacked wedge under the pointer, rather t
   ];
   const renderer = cm.svg({width: 200, height: 200});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i].s)), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({map: (d) => d.s});
   const root = cm.flow().renderer(renderer);
   root
     .data(data)
@@ -421,10 +404,7 @@ test("cm.nearestX in cm.polar with by selects every row at the angle nearest the
   ]);
   const renderer = cm.svg({width: 200, height: 200});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   const root = cm.flow().renderer(renderer);
   root
     .data(data)
@@ -440,10 +420,7 @@ test("cm.nearestX in cm.polar with by selects every row at the angle nearest the
 test("cm.nearest in a chart in cm.polar nested at points picks the slice of the chart under the pointer", () => {
   const renderer = cm.svg({width: 200, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({flat: true});
   // Two pies of 40 × 40 at x 50 and 150, each of two halves, the right half first.
   const pies = [
     {x: 2.5, y: 5, rows: [{n: "a right"}, {n: "a left"}]},
@@ -470,10 +447,7 @@ test("cm.nearest in a chart in cm.polar nested at points picks the slice of the 
 test("cm.nearest in charts in cm.polar nested at points picks a slice near the pointer outside a pie, within maxDistance", () => {
   const renderer = cm.svg({width: 200, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i].n)), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({map: (d) => d.n, flat: true});
   // Two pies of radius 20 at 50, 50 and 150, 50, each of two halves, the right half first.
   const pies = [
     {x: 2.5, y: 5, rows: [{n: "a right"}, {n: "a left"}]},
@@ -499,10 +473,7 @@ test("cm.nearest in charts in cm.polar nested at points picks a slice near the p
 
 test("cm.nearestX appended to a mark picks the rows of the chart the mark returns, in each row's cell", () => {
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   const scatter = cm.mark((flow, value, {group}) =>
     flow
       .data((i) => group[i].points)

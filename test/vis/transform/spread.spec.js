@@ -3,15 +3,10 @@ import * as d3 from "d3";
 import {test} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
-import {assertInDelta, probe} from "../../helpers.js";
+import {assertAllInDelta, probe} from "../../helpers.js";
 
 function contexts(data, channels, options, spread = cm.spreadX) {
   return cm.flow().data(data).transform(cm.encode, channels).transform(spread, options)._values;
-}
-
-function assertAllInDelta(actual, expected) {
-  assert.strictEqual(actual.length, expected.length);
-  actual.forEach((d, i) => assertInDelta(d, expected[i]));
 }
 
 const data = [
@@ -203,18 +198,6 @@ test("cm.spreadX with flex makes each band proportional to the sum of a channel"
   assert.deepStrictEqual(hints.x.band.flex, [1, 3]);
 });
 
-test("cm.spreadX with equal flex gives the bands of d3.scaleBand", () => {
-  const data = ["a", "b", "c"].map((k) => ({k, n: 1}));
-  const flexed = cm
-    .flow()
-    .data(data)
-    .transform(cm.encode, {x: "k", n: "n"})
-    .transform((flow, data) => cm.spreadX(flow, data, {flex: "n"}))._values[0].value;
-  const plain = cm.flow().data(data).transform(cm.encode, {x: "k"}).transform(cm.spreadX)._values[0].value;
-  flexed.x.forEach((x, i) => assertInDelta(x, plain.x[i]));
-  flexed.x1.forEach((x, i) => assertInDelta(x, plain.x1[i]));
-});
-
 test("cm.plane records flex bands, so that axes label them at their middles", () => {
   const root = cm.flow().renderer(cm.svg({width: 100, height: 100}));
   const [context] = root
@@ -275,10 +258,10 @@ test("cm.plane records flex bands of a reversed range, so that axes label their 
   assert.strictEqual(context.scales.x.apply("b"), 37.5);
 });
 
-test("cm.spreadX with equal flex gives the bands of d3.scaleBand for any align", () => {
+test("cm.spreadX with equal flex gives the bands of d3.scaleBand, by default and for any align", () => {
   const data = ["a", "b", "c"].map((k) => ({k, n: 1}));
-  for (const align of [0, 0.25, 1]) {
-    const options = {paddingInner: 0.2, paddingOuter: 0.3, align};
+  for (const align of [undefined, 0, 0.25, 1]) {
+    const options = align === undefined ? {} : {paddingInner: 0.2, paddingOuter: 0.3, align};
     const flexed = cm
       .flow()
       .data(data)
@@ -289,8 +272,8 @@ test("cm.spreadX with equal flex gives the bands of d3.scaleBand for any align",
       .data(data)
       .transform(cm.encode, {x: "k"})
       .transform((flow, data) => cm.spreadX(flow, data, options))._values[0].value;
-    flexed.x.forEach((x, i) => assertInDelta(x, plain.x[i]));
-    flexed.x1.forEach((x, i) => assertInDelta(x, plain.x1[i]));
+    assertAllInDelta(flexed.x, plain.x);
+    assertAllInDelta(flexed.x1, plain.x1);
   }
 });
 

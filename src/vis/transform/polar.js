@@ -3,7 +3,6 @@ import {arc} from "d3-shape";
 import {axisX, axisY, outerReach} from "../shape/axis.js";
 import {polarLabelBoxes, polarSpokeBoxes} from "../shape/axisPolar.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
-import {point, scale} from "../../core/transform/scale.js";
 import {circle} from "../../core/shape/circle.js";
 import {g} from "../../core/shape/g.js";
 import {keyframe} from "../../core/shape/keyframe.js";
@@ -31,20 +30,22 @@ import {
   polarPoint,
   positionRecord,
   positionOptions,
-  positionAt,
   positionScale,
-  resolve,
-  scaleDescriptors,
+  scaleContext,
   scaleName,
   scaledKeys,
-  scalesBy,
+  recordBy,
+  scalesByOf,
   sharedScale,
-  stackTimes,
   withoutHints,
   withScaleOptions,
   withSeries,
 } from "./scales.js";
 import {report} from "./layout.js";
+
+// The channels of the two positions: x and x1, and y and y1.
+const keysX = ["x", "x1"];
+const keysY = ["y", "y1"];
 
 // The angles of categories at points around a circle, a single turn: as the first and the last
 // would meet, n categories are a step apart, a circle over n, such as the spokes of a radar chart.
@@ -97,8 +98,6 @@ export function polar(
     marginLeft,
     resolve: resolution = {},
     clip = false,
-    keysX = ["x", "x1"],
-    keysY = ["y", "y1"],
     // The other options are the options of scales, by name, such as y, fill or a named radius.
     ...options
   } = {},
@@ -140,12 +139,17 @@ export function polar(
   // A radius by the categories of the angle, {y: {by: "x"}}, such as the spokes of a radar chart in
   // their own units, has a scale per category, linear and from zero unless given, and an axis along
   // each spoke: shared by the contexts, or, resolved as independent, of each context's own rows.
-  const nameBy = scaleName(data[0]?.hints ?? {}, keysY, "y");
-  const scalesOf = (data, hints) =>
-    scalesBy(data, keysY, keysX[0], {type: "linear", zero: true, ...axisHint(hints, keysY)}, options[nameBy]);
-  const sharedBy = options[nameBy]?.by === "x" && !independent(nameBy) && scalesOf(data, data[0]?.hints ?? {});
-  const byYOf = (context) =>
-    options[nameBy]?.by !== "x" ? null : sharedBy || scalesOf([context], context.hints ?? {});
+  const firstHints = data[0]?.hints ?? {};
+  const nameBy = scaleName(firstHints, keysY, "y");
+  const base = {type: "linear", zero: true};
+  const byOf = scalesByOf(
+    data,
+    keysY,
+    keysX[0],
+    {other: "x", hints: firstHints, base, independent: independent(nameBy)},
+    options[nameBy],
+  );
+  const byYOf = (context) => byOf?.(context) ?? null;
 
   // The angles of a context, recorded for its axis: they don't depend on the frame.
   const angleRecordOf = ({value, hints = {}}) => {
@@ -230,8 +234,9 @@ export function polar(
       if (y.anchors.length && options[nameY]?.label != null) titled.y = true;
     }
     // What's drawn past the disc for margins: the tick labels of the outer angle axes, and of the
-    // radius axes by its categories, along the spokes, and the legends on the right, like cm.plane's, past those labels, or right of a given margin, which
-    // they add to, ending 3px from the right of the chart.
+    // radius axes by its categories, along the spokes, and the legends on the right, like cm.plane's,
+    // past those labels, or right of a given margin, which they add to, ending 3px from the right of
+    // the chart.
     const layoutAt = (margins) => {
       const frame = frameOf(box, margins);
       const boxes = [];
@@ -247,7 +252,7 @@ export function polar(
           const {innerRadius: r0, outerRadius: r1} = frame;
           const hintY = axisHint(context.hints ?? {}, keysY);
           const range = hintY.reverse ? [r1, r0] : [r0, r1];
-          const records = new Map(Array.from(byY, ([c, s]) => [c, positionRecord(s, range, hintY)]));
+          const {byX: records} = recordBy(byY, range, hintY, options[nameY], "byX");
           boxes.push(...polarSpokeBoxes(frame, records, recordX, guideY));
         }
       }
@@ -311,44 +316,18 @@ export function polar(
     const y = sharedY.get(nameY) || positionScale(value, ownKeysY, {...ownY, domain: ownY.domain ?? hintY.domain});
     const rangeX = aroundOf(x, hintX.reverse ? [endAngle, startAngle] : [startAngle, endAngle]);
 
-    const [scaledColors] = scale(flow, [context], scaleDescriptors(colors));
-    // The rows arranged by cm.stackEnter are timed once their delays and durations are scaled.
-    const colored = {...scaledColors, value: stackTimes(scaledColors.value, hints)};
-    const descriptors = {};
-    for (const key of ownKeysX)
-      if (key in value) descriptors[key] = {scale: x.type, domain: x.domain, range: rangeX, clamp: x.clamp};
-    for (const key of ownKeysY)
-      if (key in value && !byY?.size)
-        descriptors[key] = {scale: y.type, domain: y.domain, range: rangeY, clamp: y.clamp};
-    const [scaled] = scale(flow, [colored], descriptors, point);
-
-    const scales = {...context.scales};
-    for (const key in colors) scales[key] = labeled(resolve(colors[key]), hints[key]);
     const recordX = callable(labeled(positionRecord(x, rangeX, hintX), hintX), options[nameX]);
-    let recordY = callable(labeled(positionRecord(y, rangeY, hintY), hintY), options[nameY]);
     // By the categories of the angle, the record of the radius is that of the first, with those of
-    // all of them, by category, as byX, for the axes; each row is at the radius of its category, by
-    // position, as the other radii are mapped, or has none for a category without a scale.
-    const byRecords =
-      byY?.size > 0 &&
-      new Map(Array.from(byY, ([c, s]) => [c, callable(positionRecord(s, rangeY, hintY), options[nameY])]));
-    if (byRecords) recordY = Object.defineProperty(byRecords.values().next().value, "byX", {value: byRecords});
-    // The scale is recorded as x or y, for axes, even if only channels that share it are encoded.
-    if (hasAny(value, ownKeysX)) scales[keysX[0]] = recordX;
-    if (hasAny(value, ownKeysY)) scales[keysY[0]] = recordY;
-    for (const key of ownKeysX) if (key in value) scales[key] = recordX;
-    for (const key of ownKeysY) if (key in value) scales[key] = recordY;
+    // all of them, by category, as byX, for the axes along the spokes; each row is at the radius of
+    // its category.
+    const recordY = byY?.size
+      ? recordBy(byY, rangeY, hintY, options[nameY], "byX")
+      : callable(labeled(positionRecord(y, rangeY, hintY), hintY), options[nameY]);
+    const positions = {x, y, rangeX, rangeY, ownKeysX, ownKeysY, recordX, recordY};
+    const {scaled, newValue, scales} = scaleContext(flow, context, colors, positions);
 
     // A missing position fills its span: a pie has no y, so its wedges span the whole radius. Like a
     // stack, y is the outer radius and y1 the baseline.
-    const newValue = {...scaled.value};
-    const C = value[keysX[0]];
-    if (byRecords && C) {
-      const radii = new Map(Array.from(byRecords, ([c, record]) => [c, positionAt(record)]));
-      for (const key of ownKeysY) {
-        if (key in value) newValue[key] = Array.from(value[key], (v, i) => radii.get(C[i])?.(v) ?? NaN);
-      }
-    }
     const n = Object.values(value)[0]?.length ?? 0; // all channels have one value per row
     // What's added to draw, rather than encoded, so that a string of a shape names a field, not it.
     const derived = [...(context.derived ?? []), "cx", "cy"];
@@ -404,8 +383,8 @@ const centered = new Set([circle, text]);
 // center of the frame, vertex by vertex for a polygon of several per row. A shape centered in its
 // box, such as a circle, is at the middle of the wedge, by angle and radius, as it would be in the
 // middle of a box in a plane, and a circle without r fits it, as it fits its box. The other points
-// of another shape are projected each, such
-// as the other end of cm.link, from x1 and y1, or the third vertex of cm.triangle, from x2 and y2.
+// of another shape are projected each, such as the other end of cm.link, from x1 and y1, or the
+// third vertex of cm.triangle, from x2 and y2.
 // The shapes that place the rows themselves keep their angles and radii.
 function project(value, render, {frame, scales}, options = {}) {
   // Radial lines and areas between categories of angles at points, such as the spokes of a radar

@@ -22,10 +22,11 @@ export const visRadialStackedBarD3 = withSVG(async () => {
         .transform(cm.polar, {
           innerRadius: 180 / 454,
           margin: 10,
+          x: {axis: true},
+          y: {axis: true, ticks: 5, tickFormat: "s"},
           fill: {range: d3.schemeSpectral[ages.length]},
         })
-        .add(cm.arc)
-        .add(cm.axis, {y: {ticks: 5, tickFormat: "s"}});
+        .add(cm.arc);
     },
     {width: 928, height: 928},
   );

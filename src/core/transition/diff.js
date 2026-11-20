@@ -1,4 +1,4 @@
-import {easeOf, interpolateAttrs, interpolateOps} from "./interpolate.js";
+import {easeOf, hidden, interpolateAttrs, interpolateOps, progressOf} from "./interpolate.js";
 import {boxOf, morph, morphable, pack, piece, sortByPosition} from "./morph.js";
 
 // A mark fades in and out unless it gives its own states.
@@ -210,15 +210,13 @@ function timing({timing = {}}, stage, options) {
 function item(source, show, from, to, ops0, ops1, {delay, duration, ease}) {
   const attrs = interpolateAttrs(from, to);
   const ops = interpolateOps(ops0, ops1);
-  const local = (elapsed) =>
-    duration > 0 ? Math.max(0, Math.min(1, (elapsed - delay) / duration)) : +(elapsed >= delay);
   return {
     end: delay + duration,
     // The primitive at a time since the start, or null if it isn't shown, with its identity, so
     // that a render during the animation starts from it.
     at(elapsed) {
-      const t = local(elapsed);
-      if ((show === "until-end" && t >= 1) || (show === "at-end" && t < 1)) return null;
+      const t = progressOf(elapsed, {delay, duration});
+      if (hidden(show, t)) return null;
       const e = ease(t);
       return {...source, attrs: attrs(e), ops: ops(e)};
     },

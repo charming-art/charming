@@ -1,5 +1,7 @@
-// The primitives that shapes draw.
-const primitives = ["point", "circle", "rect", "line", "triangle", "path", "polygon", "text", "arc", "clear"];
+import {primitives} from "../inset.js";
+
+// The primitives that shapes draw, and clear, which a shape such as cm.clear calls.
+const drawn = [...primitives, "clear"];
 
 // The channels of the timing of a stage: delay, duration and ease, for updates, and enterDelay or
 // exitDuration, for enters and exits.
@@ -47,7 +49,7 @@ export function recorder() {
       node = null;
     },
   };
-  for (const type of primitives) {
+  for (const type of drawn) {
     renderer[type] = function (attrs) {
       recorded.push({type, attrs: {...attrs}, ops: ops.slice()});
     };

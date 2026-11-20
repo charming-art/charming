@@ -64,3 +64,15 @@ export function easeOf(ease) {
   if (!fn) throw new Error(`Unknown ease: ${ease}.`);
   return fn;
 }
+
+// The progress of an animation at a time since the start, from 0 to 1, given its delay and
+// duration: at once from 0 to 1 at its delay, without a duration.
+export function progressOf(elapsed, {delay, duration}) {
+  return duration > 0 ? Math.max(0, Math.min(1, (elapsed - delay) / duration)) : +(elapsed >= delay);
+}
+
+// Whether a primitive shown always, until the end, such as an exit, or at the end, such as the
+// target of a merge, is hidden at the progress t.
+export function hidden(show, t) {
+  return (show === "until-end" && t >= 1) || (show === "at-end" && t < 1);
+}

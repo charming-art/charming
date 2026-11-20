@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {afterEach, beforeEach, test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
+import {recorder} from "../../helpers.js";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -35,10 +36,7 @@ const points = [
 function chart(data = points, {brush = cm.brush, channels = {x: "x", y: "y"}, renderer, ...options} = {}) {
   renderer ??= cm.svg({width: 100, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   const root = cm.flow().renderer(renderer);
   root
     .data(data)
@@ -146,10 +144,7 @@ test("cm.brush listens to the pointer over a canvas", () => {
 function facets() {
   const renderer = cm.svg({width: 200, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({flat: true});
   const cells = [
     ["a", [{x: 5, y: 5, id: 0}]],
     ["b", [{x: 5, y: 5, id: 1}]],
@@ -206,10 +201,7 @@ test("cm.brushX in a crossfilter filters the data of the other views by its rang
   const selection = cm.selection({resolve: "intersect"});
   const view = (field) => {
     const renderer = cm.svg({width: 100, height: 100});
-    const drawn = [];
-    const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-      builtin: true,
-    });
+    const [shape, drawn] = recorder();
     const root = cm.flow().renderer(renderer);
     root
       .data(() => days.filter((d) => selection.test({datum: d}, {except: field, empty: true})))
@@ -445,10 +437,7 @@ test("cm.brushX({by: 'y'}) brushes the axis of each category of y", () => {
 test("cm.brushY({by: 'x'}) in facets brushes the axes of each cell, one cell at a time", () => {
   const renderer = cm.svg({width: 200, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(...I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder({flat: true});
   const cells = [
     ["p", wide.slice(0, 2)],
     ["q", wide.slice(1)],
@@ -546,4 +535,13 @@ test("cm.brush keeps the crosshair of another brush over the same renderer", () 
   const node = renderer.node();
   event(node, "pointermove", 50, 50);
   assert.strictEqual(node.style.cursor, "crosshair");
+});
+
+test("cm.brush fills its extent lightly, so that the marks show through it, and the extents along axes darker", () => {
+  const {node} = chart();
+  drag(node, [40, 100], [100, 40]);
+  assert.strictEqual(node.querySelector("rect").getAttribute("fill-opacity"), "0.08");
+  const axes = parallel();
+  drag(axes.node, [2, 60], [2, 0]);
+  assert.strictEqual(axes.node.querySelector("rect").getAttribute("fill-opacity"), "0.15");
 });

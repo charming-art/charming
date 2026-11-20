@@ -30,7 +30,12 @@ export const visRadialArea = withSVG(async () => {
           minmin: {value: "minmin", scale: "y"},
           avg: {value: "avg", scale: "y"},
         })
-        .transform(cm.polar, {innerRadius: 928 / 5 / 454, margin: 10})
+        .transform(cm.polar, {
+          innerRadius: 928 / 5 / 454,
+          margin: 10,
+          x: {axis: true, grid: true, tickFormat: "%B"},
+          y: {axis: true, tickFormat: (d) => `${d}°F`},
+        })
         .add(cm.areaRadial, {
           y: "maxmax",
           y1: "minmin",
@@ -39,8 +44,7 @@ export const visRadialArea = withSVG(async () => {
           curve: "linear-closed",
         })
         .add(cm.areaRadial, {fill: "steelblue", fillOpacity: 0.2, curve: "linear-closed"})
-        .add(cm.lineRadial, {y: "avg", stroke: "steelblue", curve: "linear-closed"})
-        .add(cm.axis, {x: {grid: true, tickFormat: "%B"}, y: {tickFormat: (d) => `${d}°F`}});
+        .add(cm.lineRadial, {y: "avg", stroke: "steelblue", curve: "linear-closed"});
     },
     {width: 928, height: 928},
   );

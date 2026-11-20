@@ -15,17 +15,17 @@ import {
   scaleUtc,
 } from "d3-scale";
 import * as chromatic from "d3-scale-chromatic";
-import {discrete, domainOf} from "../../core/transform/scale.js";
+import {discrete, domainOf, point, scale} from "../../core/transform/scale.js";
 import {isColor} from "../color.js";
 import {seriesOf} from "./series.js";
 import {schemeCategory} from "../scheme.js";
 
-// The scales shared by cm.plane and cm.polar. Besides positions, they scale colors, radii,
-// opacities and the timing of transitions, such as r: "body_mass_g", fillOpacity: "count" or
-// enterDelay: "start", whose scale is named time by default.
+// The scales, guides and layout shared by cm.plane and cm.polar. Besides positions, they scale
+// colors, radii, opacities and the timing of transitions, such as r: "body_mass_g", fillOpacity:
+// "count" or enterDelay: "start", whose scale is named time by default.
 const colorKeys = ["fill", "stroke"];
 const opacityKeys = ["fillOpacity", "strokeOpacity"];
-export const timingKeys = ["appearDelay", "appearDuration", "enterDelay", "enterDuration", "exitDelay", "exitDuration"];
+const timingKeys = ["appearDelay", "appearDuration", "enterDelay", "enterDuration", "exitDelay", "exitDuration"];
 export const scaledKeys = [...colorKeys, "r", ...opacityKeys, ...timingKeys];
 
 // The d3 scales of the continuous types that are named, like Plot's, such as {type: "log"}, with
@@ -38,13 +38,13 @@ const continuous = {
   symlog: ({constant}) => (constant === undefined ? scaleSymlog() : scaleSymlog().constant(constant)),
 };
 
-export function typeOf(type, options = {}) {
+function typeOf(type, options = {}) {
   return typeof type === "string" && Object.hasOwn(continuous, type) ? continuous[type](options) : type;
 }
 
 // The transform of the values of a scale, from its options: transform, such as (d) => d / 1000, or
 // percent, which maps proportions to percentages, like Plot's.
-export function transformOf({transform, percent} = {}) {
+function transformOf({transform, percent} = {}) {
   return transform ?? (percent ? (d) => d * 100 : undefined);
 }
 
@@ -94,7 +94,7 @@ function isIdentity(values) {
   return values.every((d) => d == null || (typeof d === "string" && isColor(d)));
 }
 
-// The hints are resolved by cm.plane, so its contexts don't keep them.
+// The hints are resolved by cm.plane and cm.polar, so their contexts don't keep them.
 export function withoutHints(context) {
   const newContext = {...context};
   delete newContext.hints;
@@ -235,14 +235,14 @@ export function positionScale(value, keys, {type, domain, range, nice, zero, cla
   // A continuous domain may be extended to zero, or to round values.
   if (!discrete(type, V))
     domain = adjustDomain(domain, {nice, zero: zero && !isLog(type)}, typeof type === "function" ? type : undefined);
-  // cm.fit maps discrete positions with a point scale, unless a d3 scale is given. Dates are
-  // mapped linearly, but recorded as a UTC time scale for the ticks of axes.
+  // Discrete positions are mapped with a point scale, unless a d3 scale is given. Dates are mapped
+  // linearly, but recorded as a UTC time scale for the ticks of axes.
   const resolved = typeof type === "function" ? type : discrete(type, V) ? "point" : isTemporal(V) ? "utc" : "linear";
   return {type, domain, range, resolved, ...(clamp && !discrete(type, V) && {clamp})};
 }
 
 // The scale recorded for a position: the band of cm.spreadX if any, so that axes can label its
-// categories, or the scale applied by cm.fit.
+// categories, or the scale its values were mapped by.
 export function positionRecord({resolved, domain, clamp}, range, {band}) {
   if (band) return {type: "band", ...band, range};
   return {...resolve({type: resolved, domain, range}), ...(clamp && {clamp})};
@@ -276,6 +276,45 @@ export function scalesBy(data, keys, otherKey, hint, options = {}) {
   );
 }
 
+// The scales by category of a position, as scalesBy, for each context, if the options of its scale
+// give by as the other position, such as {y: {by: "x"}}: shared by the contexts, from the hints of
+// the first, or, resolved as independent, of each context's own rows. base is the default hint of
+// the position, such as a radius from zero. Null without by.
+export function scalesByOf(data, keys, otherKey, {other, hints, base = {}, independent}, options) {
+  if (options?.by !== other) return null;
+  const of = (data, hints) => scalesBy(data, keys, otherKey, {...base, ...axisHint(hints, keys)}, options);
+  if (!independent) {
+    let shared;
+    return () => (shared ??= of(data, hints));
+  }
+  const own = new WeakMap();
+  return (context) => {
+    if (!own.has(context)) own.set(context, of([context], context.hints ?? {}));
+    return own.get(context);
+  };
+}
+
+// The record of a position by the categories of the other: that of the category at the edge of the
+// chart, the least by at, else the first, with the records of all of them, by category, as
+// property, byX or byY, for the axes and the rows.
+export function recordBy(scales, range, hint, options, property, at) {
+  const records = new Map(Array.from(scales, ([c, s]) => [c, callable(positionRecord(s, range, hint), options)]));
+  const [edge] = at ? Array.from(records.keys()).sort((a, b) => at(a) - at(b)) : records.keys();
+  return Object.defineProperty(records.get(edge), property, {value: records});
+}
+
+// Maps the rows of a position by the categories of the other, C, each by the record of its category,
+// as the other positions are mapped: by position, as their values were transformed by the options of
+// the scale already, and without the map of a grid nested in the chart, which is for the records. A
+// row of a category without a scale has no position.
+export function mapBy(newValue, value, keys, records, C) {
+  if (!C) return;
+  const maps = new Map(Array.from(records, ([c, record]) => [c, positionAt(record)]));
+  for (const key of keys) {
+    if (key in value) newValue[key] = Array.from(value[key], (v, i) => maps.get(C[i])?.(v) ?? NaN);
+  }
+}
+
 // Rebuilds a d3 scale from a recorded scale, for the ticks of axes and for apply.
 export function scaleOf({type, domain, range, paddingInner, paddingOuter, align, flex, clamp}) {
   if (clamp) return scaleOf({type, domain, range}).copy().clamp(true);
@@ -302,14 +341,14 @@ export function positionAt(record) {
 
 // Gives a recorded position scale apply and invert, like the scales of Plot: apply maps a value to
 // pixels, or to an angle or radius in polar, at the middle of its band if any; bandwidth is the
-// width of the bands, or 0, and width the width of a category's band, which varies with flex. They aren't
-// enumerable, so that records stay plain values. Like Plot's, apply transforms a value first, with
+// width of the bands, or 0, and width the width of a category's band, which varies with flex. They
+// aren't enumerable, so that records stay plain values. Like Plot's, apply transforms a value first, with
 // the transform or percent of the scale's options, as the values of its channels were; and the
 // positions follow a grid of cells nested in the chart, if it was scaled to keep room at its edges.
 export function callable(record, options) {
   const scale = scaleOf(record);
   const offset = scale.bandwidth ? scale.bandwidth() / 2 : 0;
-  const middle = scale.middle ?? ((v) => scale(v) + offset);
+  const middle = positionAt(record);
   const width = scale.width ?? (() => offset * 2);
   const f = record.type === "band" ? undefined : transformOf(options);
   const at = f ? (v) => middle(quantity(v) ? f(v) : v) : middle;
@@ -527,7 +566,7 @@ export function merge(data, keys) {
 // categories for a discrete scale, even of two numbers; else the extent of every endpoint, such as
 // the extents of cm.stackY with chunk, reversed if every domain runs high to low. Undefined if a
 // context hints none.
-export function sharedDomain(domains, type, values) {
+function sharedDomain(domains, type, values) {
   if (!domains.length || domains.some((d) => d === undefined)) return undefined;
   if (discrete(type, values)) return Array.from(new InternSet(domains.flat()));
   const extent = [min(domains, (d) => min(d)), max(domains, (d) => max(d))];
@@ -846,6 +885,36 @@ function moved(legend, reach) {
   };
 }
 
+// Scales the channels of a context in its frame, for cm.plane and cm.polar: its colors, and the
+// timings of the rows arranged by cm.stackEnter, once their delays and durations are scaled; its
+// positions, x and y, in their ranges, the discrete ones at points, or by the scale of the category
+// of each row, for a position by the categories of the other. Returns the scaled values, and the
+// scales of the context, with the colors and the records of the positions, recorded as x or y, for
+// axes, even if only channels that share them are encoded.
+export function scaleContext(flow, context, colors, {x, y, rangeX, rangeY, ownKeysX, ownKeysY, recordX, recordY}) {
+  const {value, hints = {}} = context;
+  const [scaledColors] = scale(flow, [context], scaleDescriptors(colors));
+  const colored = {...scaledColors, value: stackTimes(scaledColors.value, hints)};
+  const descriptors = {};
+  for (const key of ownKeysX)
+    if (key in value && !recordX.byY)
+      descriptors[key] = {scale: x.type, domain: x.domain, range: rangeX, clamp: x.clamp};
+  for (const key of ownKeysY)
+    if (key in value && !recordY.byX)
+      descriptors[key] = {scale: y.type, domain: y.domain, range: rangeY, clamp: y.clamp};
+  const [scaled] = scale(flow, [colored], descriptors, point);
+  const newValue = {...scaled.value};
+  if (recordY.byX) mapBy(newValue, value, ownKeysY, recordY.byX, value.x);
+  if (recordX.byY) mapBy(newValue, value, ownKeysX, recordX.byY, value.y);
+  const scales = {...context.scales};
+  for (const key in colors) scales[key] = labeled(resolve(colors[key]), hints[key]);
+  if (hasAny(value, ownKeysX)) scales.x = recordX;
+  if (hasAny(value, ownKeysY)) scales.y = recordY;
+  for (const key of ownKeysX) if (key in value) scales[key] = recordX;
+  for (const key of ownKeysY) if (key in value) scales[key] = recordY;
+  return {scaled, newValue, scales};
+}
+
 // The timings of rows arranged by cm.stackEnter or cm.stackExit, once their encoded delays and
 // durations are scaled: each group starts gap milliseconds after the previous one ends, and the
 // rows of a group step milliseconds apart, each at its own delay past that, for its duration, else
@@ -914,10 +983,9 @@ const axisKeys = [
   "color",
 ];
 
-// The options of a legend given with the options of its scale, such as {fill: {legend: true}}.
-// The options of a legend from those of its scale: its ticks and size, and as and source, the
-// selection that clicking its items sets, and the name of its clause, with multiple and fade, how
-// clicks choose and which items fade.
+// The options of a legend given with the options of its scale, such as {fill: {legend: true}}: its
+// ticks and size, and as and source, the selection that clicking its items sets, and the name of its
+// clause, with multiple and fade, how clicks choose and which items fade.
 const legendKeys = ["ticks", "tickFormat", "width", "height", "as", "source", "multiple", "fade"];
 
 function pick(options = {}, keys) {

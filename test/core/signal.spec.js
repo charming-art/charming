@@ -203,16 +203,6 @@ test("a signal set as the flow is drawn draws it again on the next frame", () =>
   assert.deepStrictEqual(seen, [0, 1]);
 });
 
-test("flow.clear() erases what the flow drew on its next render, even with transitions off", () => {
-  const renderer = cm.svg({width: 100, height: 100});
-  const flow = cm.flow().renderer(renderer);
-  flow.data([0]).append(cm.circle, {x: 10, y: 10, r: 4});
-  flow.render();
-  assert.strictEqual(renderer.node().querySelectorAll("circle").length, 1);
-  flow.clear().render();
-  assert.strictEqual(renderer.node().querySelectorAll("circle").length, 0);
-});
-
 test("a step that throws before it reads the signal that woke it still wakes when it changes", () => {
   const n = cm.signal(1);
   let bad = false;

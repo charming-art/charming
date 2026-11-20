@@ -2,6 +2,7 @@ import * as d3 from "d3";
 import * as cm from "../../../src/index.js";
 import {renderFlow, withSVG} from "../../helpers.js";
 
+// Plot's letterFrequencyColumn: the vertical bar chart of the letters of visLetterFrequencyBar.
 export const visLetterFrequencyColumn = withSVG(async () => {
   const alphabet = await d3.csv("data/alphabet.csv", d3.autoType);
   return renderFlow(

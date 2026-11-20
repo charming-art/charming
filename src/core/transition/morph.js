@@ -1,4 +1,4 @@
-import {interpolateAttrs} from "./interpolate.js";
+import {hidden, interpolateAttrs, progressOf} from "./interpolate.js";
 import {align, lengthOf, outlineOf, pathOf, project, resample} from "./outline.js";
 
 // The attributes that paint a morphing primitive; its geometry morphs as an outline.
@@ -144,13 +144,11 @@ export function morph(source, show, from, to, {delay, duration, ease}) {
   const paint = interpolateAttrs(...fade(paintOf(from), paintOf(to)));
   // The path is drawn in the clip of the target, else of the source.
   const clips = clipsOf(to).length ? clipsOf(to) : clipsOf(from);
-  const local = (elapsed) =>
-    duration > 0 ? Math.max(0, Math.min(1, (elapsed - delay) / duration)) : +(elapsed >= delay);
   return {
     end: delay + duration,
     at(elapsed) {
-      const t = local(elapsed);
-      if ((show === "until-end" && t >= 1) || (show === "at-end" && t < 1)) return null;
+      const t = progressOf(elapsed, {delay, duration});
+      if (hidden(show, t)) return null;
       if (t >= 1) return {...source, type: to.type, attrs: to.attrs, ops: to.ops};
       const e = ease(t);
       const screen = A.map(([x, y], i) => [x + (B[i][0] - x) * e, y + (B[i][1] - y) * e]);

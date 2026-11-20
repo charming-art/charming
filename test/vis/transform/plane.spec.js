@@ -4,7 +4,7 @@ import {test} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 import {widthOf} from "../../../src/vis/shape/axisUtils.js";
-import {assertInDelta, probe} from "../../helpers.js";
+import {assertAllInDelta, assertInDelta, assertInside, probe, textBoxes} from "../../helpers.js";
 
 function values(data, channels, options) {
   const [shape, calls] = probe();
@@ -863,11 +863,6 @@ test("cm.plane doesn't apply the domain of scales to bands that share the scale 
   assert.strictEqual(bands.scales.y.type, "band");
 });
 
-function assertAllInDelta(actual, expected) {
-  assert.strictEqual(actual.length, expected.length);
-  actual.forEach((d, i) => assertInDelta(d, expected[i]));
-}
-
 test("cm.plane scales r by a square root from 0, with the first quartile of positive values at 3px, like Plot", () => {
   const {r} = encoded([1, 4, 4, 16], {x: (d) => d, r: (d) => d});
   // The first quartile is 3.25, so r is 3 · √(v / 3.25).
@@ -1080,34 +1075,6 @@ test("cm.plane sizes an auto height with the top and bottom margins of its axes"
   assert.strictEqual(heightOf(bars, {x: "v", y: "k"}), 20 + 10 + 10 + 38);
   assert.strictEqual(heightOf(bars, {x: "v", y: "k"}, {x: {axis: "both"}}), 20 + 10 + 22 + 38);
 });
-
-// The boxes of the texts of a chart, measured like Plot's text, turned around their anchors.
-function textBoxes(node) {
-  return Array.from(node.querySelectorAll("text"), (t) => {
-    const [x, y, w, h] = [+t.getAttribute("x"), +t.getAttribute("y"), widthOf(t.textContent), 10];
-    const anchor = t.getAttribute("text-anchor") ?? "start";
-    const baseline = t.getAttribute("dominant-baseline");
-    const a = anchor === "end" ? -w : anchor === "middle" ? -w / 2 : 0;
-    const b = baseline === "text-before-edge" ? 0 : baseline === "central" ? -h / 2 : -h;
-    const rotate = t.getAttribute("transform")?.match(/rotate\(([-\d.]+)/);
-    const r = rotate ? (+rotate[1] * Math.PI) / 180 : 0;
-    const corners = [
-      [a, b],
-      [a + w, b],
-      [a, b + h],
-      [a + w, b + h],
-    ].map(([u, v]) => [x + u * Math.cos(r) - v * Math.sin(r), y + u * Math.sin(r) + v * Math.cos(r)]);
-    const X = corners.map(([x]) => x);
-    const Y = corners.map(([, y]) => y);
-    return {text: t.textContent, x0: Math.min(...X), x1: Math.max(...X), y0: Math.min(...Y), y1: Math.max(...Y)};
-  });
-}
-
-function assertInside(node, width, height) {
-  for (const {text, x0, x1, y0, y1} of textBoxes(node)) {
-    assert.ok(x0 >= -1e-6 && x1 <= width + 1e-6 && y0 >= -1e-6 && y1 <= height + 1e-6, text);
-  }
-}
 
 test("cm.plane starts a legend on the right past the last tick label of x, which reaches past the plot", () => {
   const renderer = cm.svg({width: 400, height: 300});
@@ -1425,15 +1392,7 @@ test("cm.plane keeps the axes asked of cells inside the grid of its parent", () 
   // With no margins and no padding, the labels of the cells along the edges stay inside the chart,
   // with their glyphs: a label ending at its point runs left of it, and one hanging from its
   // point runs down from it.
-  for (const t of renderer.node().querySelectorAll("text")) {
-    const [tx, ty] = (t.parentNode.getAttribute("transform")?.match(/[-\d.]+/g) ?? [0, 0]).map(Number);
-    const w = widthOf(t.textContent);
-    const anchor = t.getAttribute("text-anchor");
-    const baseline = t.getAttribute("dominant-baseline");
-    const x0 = tx + +t.getAttribute("x") - (anchor === "end" ? w : anchor === "middle" ? w / 2 : 0);
-    const y0 = ty + +t.getAttribute("y") - (baseline === "central" ? 5 : baseline === "text-before-edge" ? 0 : 10);
-    assert.ok(x0 >= -1e-6 && x0 + w <= 400 + 1e-6 && y0 >= -1e-6 && y0 + 10 <= 400 + 1e-6, t.textContent);
-  }
+  assertInside(renderer.node(), 400, 400);
 });
 
 test("cm.plane lays out the cells of a grid drawn under different parents as one, such as a marginal histogram", () => {
@@ -2255,19 +2214,6 @@ test("cm.plane colors the tick marks, labels and title of an axis with the color
   assert.ok(a.labels.some((t) => t.textContent.includes("A")));
   // The axis of x keeps the current color.
   assert.ok(node.querySelectorAll('line[stroke="currentColor"]').length > 0);
-});
-
-test("cm.axisY({offset}) draws an axis past the edge of the frame by offset pixels", () => {
-  const renderer = cm.svg({width: 200, height: 100});
-  const root = cm.flow().renderer(renderer);
-  root
-    .data([0, 1])
-    .transform(cm.encode, {x: (d) => d, y: (d) => d})
-    .transform(cm.plane, {margin: 40, y: {axis: null}})
-    .add(cm.axisY, {anchor: "right", offset: 10, color: "purple"});
-  root.render();
-  const ticks = Array.from(renderer.node().querySelectorAll('line[stroke="purple"]'), (l) => +l.getAttribute("x1"));
-  assert.ok(ticks.length > 0 && ticks.every((x) => x === 200 - 40 + 10), ticks.join());
 });
 
 test("cm.plane moves a stacked axis out by an offset given with its scale, past those before it, keeping room", () => {

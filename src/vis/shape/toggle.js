@@ -28,8 +28,8 @@ export const toggle = mark((flow, value, {frame, group, index, accessors, option
   const renderer = flow.renderer();
   const [ox, oy] = originOf(node, index);
   const {width, height} = renderer._props;
-  const entry = register(renderer, node, index, regionOf(flow, value, frame, [ox, oy], {width, height}), flow._context);
-  Object.assign(entry.regions[entry.regions.length - 1], {group, value, accessors});
+  const region = regionOf(flow, value, frame, [ox, oy], {width, height}, {group, value, accessors});
+  const entry = register(renderer, node, index, region, flow._context);
   entry.picks ??= [];
   const set = (picks) => {
     entry.picks = picks;

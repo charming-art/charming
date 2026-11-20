@@ -1,15 +1,15 @@
 import * as d3 from "d3";
 import * as cm from "../../../src/index.js";
 import {renderFlow, withSVG} from "../../helpers.js";
+import {titanic} from "./titanic.js";
 
 // GoFish's Titanic unit histogram (https://gofish.graphics/js/examples/titanic-unit-histogram): one
 // panel per class, each a histogram of age by decade whose bars are rows of 3 passengers, colored
 // by survival. Each panel is a chart nested in a band of the classes, with its own bins; rows of
 // passengers are stacked in data units, so they have the same height in every panel.
 export const visTitanicUnitHistogram = withSVG(async () => {
-  const titanic = await d3.csv("data/titanic3.csv", d3.autoType);
   const decade = (d) => Math.floor(d.age / 10) * 10;
-  const passengers = titanic.filter((d) => d.age != null);
+  const passengers = (await titanic()).filter((d) => d.age != null);
   return renderFlow(
     (root) => {
       root

@@ -842,3 +842,16 @@ test("cm.polar draws the rings of its radius under the shapes added to it, and i
   const label = children.findIndex((d) => d.tagName === "text");
   assert.ok(ring < wedge && wedge < label);
 });
+
+test("cm.axisY({offset}) draws an axis past the edge of the frame by offset pixels", () => {
+  const renderer = cm.svg({width: 200, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root
+    .data([0, 1])
+    .transform(cm.encode, {x: (d) => d, y: (d) => d})
+    .transform(cm.plane, {margin: 40, y: {axis: null}})
+    .add(cm.axisY, {anchor: "right", offset: 10, color: "purple"});
+  root.render();
+  const ticks = Array.from(renderer.node().querySelectorAll('line[stroke="purple"]'), (l) => +l.getAttribute("x1"));
+  assert.ok(ticks.length > 0 && ticks.every((x) => x === 200 - 40 + 10), ticks.join());
+});

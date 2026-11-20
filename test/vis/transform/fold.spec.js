@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {test} from "vitest";
 import * as cm from "../../../src/index.js";
+import {recorder} from "../../helpers.js";
 
 const rows = [
   {a: 1, b: 10, s: "p"},
@@ -57,10 +58,7 @@ test("cm.fold records the fields as the categories of their position, in order, 
 test("cm.fold folds the rows of a flow without channels encoded before, as cm.plane draws them", () => {
   const renderer = cm.svg({width: 100, height: 100});
   const root = cm.flow().renderer(renderer);
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   root
     .data(rows)
     .transform(cm.fold, {x: ["a", "b"]})
@@ -75,10 +73,7 @@ test("cm.fold without channels encoded before reads the options of shapes as an 
   const root = cm.flow().renderer(renderer);
   const selection = cm.selection();
   selection.set("a source", {datums: [rows[1]]});
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   root
     .data(rows)
     .transform(cm.fold, {x: ["a", "b"]})

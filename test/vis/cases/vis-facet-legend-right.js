@@ -20,6 +20,6 @@ export const visFacetLegendRight = withSVG(async () => {
         .transform(cm.polar, {resolve: {x: "independent"}, fill: {legend: "right"}})
         .add(cm.arc, {stroke: "white"});
     },
-    {width: 800, height: 500},
+    {height: 500},
   );
 });

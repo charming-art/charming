@@ -43,12 +43,47 @@ function titleWidth(label) {
   return label == null ? 0 : widthOf(label);
 }
 
+// Draws the swatches of a categorical color at their items, {d, x, y}, from x0 and y0, under the
+// title of the legend: a swatch per value with its label. A legend whose items select, given a
+// selection, keeps their boxes, and fades the items not chosen while some are.
+function drawSwatches(flow, x0, y0, {key, scale, label, items, format, options}) {
+  const {domain, range} = scale;
+  const color = (d) => range[domain.indexOf(d) % range.length];
+  if (label != null) flow.datum(label).append(text, {...title, text: label, x: x0, y: y0});
+  const k = keyOf(key);
+  const live = options.interactive;
+  const faded = live && {fillOpacity: ({d}) => (live.faded(d) ? 0.3 : 1)};
+  if (live) {
+    for (const {d, x, y} of items) {
+      const [left, top] = [x0 + x, y0 + y];
+      live.boxes.push({key, d, left, right: left + swatchSize + 4 + widthOf(format(d)), top, bottom: top + lineHeight});
+    }
+  }
+  flow.data(items).append(rect, {
+    key: ({d}) => k(d),
+    x: ({x}) => x0 + x,
+    y: ({y}) => y0 + y + 1,
+    width: swatchSize,
+    height: swatchSize,
+    fill: ({d}) => color(d),
+    ...faded,
+  });
+  flow.data(items).append(text, {
+    ...font,
+    key: ({d}) => k(d),
+    text: ({d}) => format(d),
+    x: ({x}) => x0 + x + swatchSize + 4,
+    y: ({y}) => y0 + y,
+    textBaseline: "top",
+    ...faded,
+  });
+}
+
 // A categorical color on the right: its title, then a swatch per value with its label, one per
 // line, shortened to fit the column; past the height of the frame, in as few columns side by side
 // as fit it, balanced, like CSS's columns, such as 13 and 13 rather than 22 and 4.
 function swatches(key, scale, options, maxWidth, maxHeight = Infinity) {
-  const {domain, range} = scale;
-  const color = (d) => range[domain.indexOf(d) % range.length];
+  const {domain} = scale;
   const formatValue = typeof options.tickFormat === "function" ? options.tickFormat : (d) => `${d}`;
   const label = labelOf(scale, options, maxWidth);
   const top = label == null ? 0 : lineHeight;
@@ -77,45 +112,30 @@ function swatches(key, scale, options, maxWidth, maxHeight = Infinity) {
     width: Math.max(titleWidth(label), x - 12, 0),
     height: top + Math.min(rows, domain.length) * lineHeight,
     draw(flow, x0, y0) {
-      if (label != null) flow.datum(label).append(text, {...title, text: label, x: x0, y: y0});
-      const k = keyOf(key);
-      // A legend whose items select, given a selection, keeps their boxes, and fades the items
-      // not chosen while some are.
-      const live = options.interactive;
-      const faded = live && {fillOpacity: ({d}) => (live.faded(d) ? 0.3 : 1)};
-      if (live) {
-        for (const {d, x, y} of items) {
-          const [left, top] = [x0 + x, y0 + y];
-          live.boxes.push({
-            key,
-            d,
-            left,
-            right: left + swatchSize + 4 + widthOf(format(d)),
-            top,
-            bottom: top + lineHeight,
-          });
-        }
-      }
-      flow.data(items).append(rect, {
-        key: ({d}) => k(d),
-        x: ({x}) => x0 + x,
-        y: ({y}) => y0 + y + 1,
-        width: swatchSize,
-        height: swatchSize,
-        fill: ({d}) => color(d),
-        ...faded,
-      });
-      flow.data(items).append(text, {
-        ...font,
-        key: ({d}) => k(d),
-        text: ({d}) => format(d),
-        x: ({x}) => x0 + x + swatchSize + 4,
-        y: ({y}) => y0 + y,
-        textBaseline: "top",
-        ...faded,
-      });
+      drawSwatches(flow, x0, y0, {key, scale, label, items, format, options});
     },
   };
+}
+
+// The slices of a ramp of a given length through a continuous scale s, of domain [d0, d1], and the
+// position of a value along it. The ticks are placed through the scale itself, such as a log color,
+// so that the ramp shares its axis: a sequential scale maps to positions through its interpolator,
+// and its slices take the colors of the interpolator at their middles; another continuous scale,
+// such as a log opacity or colors of a range, maps to positions with its range, and its slices
+// sample its domain.
+function rampOf(s, [d0, d1], length) {
+  const n = 64;
+  const slices = Array.from({length: n}, (_, i) => i);
+  const sequential = typeof s.interpolator === "function";
+  const p = sequential
+    ? s.copy().interpolator((t) => t * length)
+    : typeof s.invert === "function"
+      ? s.copy().range([0, length])
+      : null;
+  const at = p ?? ((d) => ((d - d0) / (d1 - d0 || 1)) * length);
+  const value = p?.invert ? (i) => p.invert(((i + 0.5) * length) / n) : (i) => d0 + ((d1 - d0) * (i + 0.5)) / n;
+  const paint = sequential ? (i) => s.interpolator()((i + 0.5) / n) : (i) => s(value(i));
+  return {n, slices, at, paint};
 }
 
 // A continuous color or an opacity: its title, then a ramp of slices painted through the scale, as
@@ -134,21 +154,7 @@ function ramp(key, scale, options, maxWidth) {
   const format = formatOf(s, options, count);
   // Ticks without a label, such as the minor ticks of a log scale, aren't drawn.
   const labeled = ticks.filter((d) => `${format(d) ?? ""}` !== "");
-  const n = 64;
-  const slices = Array.from({length: n}, (_, i) => i);
-  // The ticks are placed through the scale itself, such as a log color, so that the ramp shares its
-  // axis: a sequential scale maps to positions through its interpolator, and its slices take the
-  // colors of the interpolator at their middles; another continuous scale, such as a log opacity or
-  // colors of a range, maps to positions with its range, and its slices sample its domain.
-  const sequential = typeof s.interpolator === "function";
-  const p = sequential
-    ? s.copy().interpolator((t) => t * width)
-    : typeof s.invert === "function"
-      ? s.copy().range([0, width])
-      : null;
-  const at = p ?? ((d) => ((d - d0) / (d1 - d0 || 1)) * width);
-  const value = p?.invert ? (i) => p.invert(((i + 0.5) * width) / n) : (i) => d0 + ((d1 - d0) * (i + 0.5)) / n;
-  const paint = sequential ? (i) => s.interpolator()((i + 0.5) / n) : (i) => s(value(i));
+  const {n, slices, at, paint} = rampOf(s, [d0, d1], width);
   // The labels at the ends are aligned inward, so that they stay within the ramp's width.
   const alignOf = (d) => (at(d) <= 0.5 ? "start" : at(d) >= width - 0.5 ? "end" : "center");
   return {
@@ -239,8 +245,7 @@ function sizes(key, scale, options, maxWidth) {
 // A categorical color at the top: its title, then a swatch per value with its label, side by side,
 // wrapping to new rows past the width of the chart, balanced.
 function swatchRow(key, scale, options, maxWidth) {
-  const {domain, range} = scale;
-  const color = (d) => range[domain.indexOf(d) % range.length];
+  const {domain} = scale;
   const formatValue = typeof options.tickFormat === "function" ? options.tickFormat : (d) => `${d}`;
   const format = (d) => fit(formatValue(d), maxWidth - swatchSize - 4);
   const label = labelOf(scale, options, maxWidth);
@@ -276,43 +281,7 @@ function swatchRow(key, scale, options, maxWidth) {
     width: Math.max(titleWidth(label), width),
     height: top + rows * lineHeight,
     draw(flow, x0, y0) {
-      if (label != null) flow.datum(label).append(text, {...title, text: label, x: x0, y: y0});
-      const k = keyOf(key);
-      // A legend whose items select, given a selection, keeps their boxes, and fades the items
-      // not chosen while some are.
-      const live = options.interactive;
-      const faded = live && {fillOpacity: ({d}) => (live.faded(d) ? 0.3 : 1)};
-      if (live) {
-        for (const {d, x, y} of items) {
-          const [left, top] = [x0 + x, y0 + y];
-          live.boxes.push({
-            key,
-            d,
-            left,
-            right: left + swatchSize + 4 + widthOf(format(d)),
-            top,
-            bottom: top + lineHeight,
-          });
-        }
-      }
-      flow.data(items).append(rect, {
-        key: ({d}) => k(d),
-        x: ({x}) => x0 + x,
-        y: ({y}) => y0 + y + 1,
-        width: swatchSize,
-        height: swatchSize,
-        fill: ({d}) => color(d),
-        ...faded,
-      });
-      flow.data(items).append(text, {
-        ...font,
-        key: ({d}) => k(d),
-        text: ({d}) => format(d),
-        x: ({x}) => x0 + x + swatchSize + 4,
-        y: ({y}) => y0 + y,
-        textBaseline: "top",
-        ...faded,
-      });
+      drawSwatches(flow, x0, y0, {key, scale, label, items, format, options});
     },
   };
 }
@@ -331,21 +300,7 @@ function rampY(key, scale, options, maxWidth) {
   const ticks = ticksOf(s, options, count);
   const format = formatOf(s, options, count);
   const labeled = ticks.filter((d) => `${format(d) ?? ""}` !== "");
-  const n = 64;
-  const slices = Array.from({length: n}, (_, i) => i);
-  // The ticks are placed through the scale itself, such as a log color, so that the ramp shares its
-  // axis: a sequential scale maps to positions through its interpolator, and its slices take the
-  // colors of the interpolator at their middles; another continuous scale, such as a log opacity or
-  // colors of a range, maps to positions with its range, and its slices sample its domain.
-  const sequential = typeof s.interpolator === "function";
-  const p = sequential
-    ? s.copy().interpolator((t) => t * height)
-    : typeof s.invert === "function"
-      ? s.copy().range([0, height])
-      : null;
-  const at = p ?? ((d) => ((d - d0) / (d1 - d0 || 1)) * height);
-  const value = p?.invert ? (i) => p.invert(((i + 0.5) * height) / n) : (i) => d0 + ((d1 - d0) * (i + 0.5)) / n;
-  const paint = sequential ? (i) => s.interpolator()((i + 0.5) / n) : (i) => s(value(i));
+  const {n, slices, at, paint} = rampOf(s, [d0, d1], height);
   // The labels at the ends are aligned inward, so that they stay within the ramp's height.
   const baselineOf = (d) => (at(d) <= 0.5 ? "bottom" : at(d) >= height - 0.5 ? "top" : "middle");
   return {
@@ -510,9 +465,10 @@ export function topLegends(data, colors, options, maxWidth) {
 // height in balanced columns too. The frame of cm.polar is its disc. Like Plot's, a chart draws the
 // legends of the scales given legend: true, or a side, such as {fill: {legend: "right"}}, whose
 // options default to those of the scale; the margins of cm.plane fit those at the top and on the
-// right, past its axes, and cm.polar's those at the top. A legend added explicitly to the chart replaces them, and takes their
-// options and sides; the names of scales, such as {fill: {label: "Species"}}, take the options of
-// each legend, or false to skip it, and the other options apply to all of them, such as anchor.
+// right, past its axes, and cm.polar's those at the top and on the right, past its disc. A legend
+// added explicitly to the chart replaces them, and takes their options and sides; the names of
+// scales, such as {fill: {label: "Species"}}, take the options of each legend, or false to skip it,
+// and the other options apply to all of them, such as anchor.
 // A chart nested in a grid of cells, such as facets, draws its legends once for the grid: at the
 // top of the parents' frames, from the left of the grid, or on the right of the grid, past its axes
 // there, with room kept for them; a chart nested elsewhere, such as glyphs at points, or one whose

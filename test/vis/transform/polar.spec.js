@@ -4,18 +4,13 @@ import {test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 import {widthOf} from "../../../src/vis/shape/axisUtils.js";
-import {assertInDelta} from "../../helpers.js";
+import {assertAllInDelta, assertInDelta, textBox} from "../../helpers.js";
 
 // A 200 × 200 renderer with a margin of 0: the center is (100, 100) and the radius is 100.
 function polared(data, channels, transforms = [], options = {}, renderer = cm.svg({width: 200, height: 200})) {
   let flow = cm.flow().renderer(renderer).data(data).transform(cm.encode, channels);
   for (const transform of transforms) flow = flow.transform(transform);
   return flow.transform(cm.polar, {margin: 0, ...options})._values[0];
-}
-
-function assertAllInDelta(actual, expected) {
-  assert.strictEqual(actual.length, expected.length);
-  actual.forEach((d, i) => assertInDelta(d, expected[i]));
 }
 
 const letters = [
@@ -233,13 +228,7 @@ test("cm.polar grows its margins so that the tick labels of an outer angle axis 
   const long = ["a long label", "another long label", "a third long label", "the last long label"];
   const [frame, texts] = polarLayout({x: {axis: "outer"}}, long);
   assert.ok(frame.outerRadius < 160);
-  for (const t of texts) {
-    const x = +t.getAttribute("x");
-    const w = widthOf(t.textContent);
-    const anchor = t.getAttribute("text-anchor") ?? "start";
-    const x0 = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
-    assert.ok(x0 >= 3 - 0.01 && x0 + w <= 400 - 3 + 0.01, t.textContent);
-  }
+  for (const {text, x0, x1} of texts.map(textBox)) assert.ok(x0 >= 3 - 0.01 && x1 <= 400 - 3 + 0.01, text);
   // The labels of an inner axis are in the hole, so the margins stay as they are.
   const [inner] = polarLayout({innerRadius: 0.5, x: {axis: "inner"}}, long);
   assert.strictEqual(inner.outerRadius, 160);
@@ -298,12 +287,7 @@ test("cm.polar keeps its legends at the top clear of its outer labels as its lef
     (t) => t.textContent.startsWith("a rather") && !ofSwatch(t),
   );
   assert.ok(ticks.length > 0);
-  for (const t of ticks) {
-    const y = +t.getAttribute("y");
-    const baseline = t.getAttribute("dominant-baseline");
-    const top = baseline === "text-before-edge" ? y : baseline === "central" ? y - 5 : y - 10;
-    assert.ok(top >= bottom - 1e-6, t.textContent);
-  }
+  for (const {text, y0} of ticks.map(textBox)) assert.ok(y0 >= bottom - 1e-6, text);
 });
 
 test("cm.polar adds its legends on the right to a given margin, like cm.plane", () => {
@@ -362,13 +346,9 @@ test("cm.polar keeps its outer labels clear of the rows of the titles of its axe
     .add(cm.arc);
   root.render();
   const texts = Array.from(renderer.node().querySelectorAll("text")).filter((t) => t.textContent.startsWith("label"));
-  for (const t of texts) {
-    const y = +t.getAttribute("y");
-    const baseline = t.getAttribute("dominant-baseline");
-    const [top, bottom] =
-      baseline === "text-before-edge" ? [y, y + 10] : baseline === "central" ? [y - 5, y + 5] : [y - 10, y];
-    // Under the radius's title, 3 + 10, and over the angle's, 300 - 3 - 10, by a gap of 6.
-    assert.ok(top >= 3 + 10 + 6 - 1e-3 && bottom <= 300 - 3 - 10 - 6 + 1e-3, t.textContent);
+  // Under the radius's title, 3 + 10, and over the angle's, 300 - 3 - 10, by a gap of 6.
+  for (const {text, y0, y1} of texts.map(textBox)) {
+    assert.ok(y0 >= 3 + 10 + 6 - 1e-3 && y1 <= 300 - 3 - 10 - 6 + 1e-3, text);
   }
 });
 
@@ -747,4 +727,26 @@ test("cm.polar colors its axes by the color of their scales, not their grid", ()
   assert.ok(node.querySelectorAll('line[stroke="blue"]').length > 0);
   assert.ok(node.querySelectorAll('text[fill="blue"]').length > 0);
   assert.strictEqual(node.querySelectorAll('path[stroke="red"]').length, 0);
+});
+
+test("cm.polar draws the rings of its radius axis along the arc of a frame of less than a turn", () => {
+  const renderer = cm.svg({width: 200, height: 200});
+  cm.flow()
+    .renderer(renderer)
+    .data([1, 2, 3, 4])
+    .transform(cm.encode, {x: (d) => d, y: (d) => d})
+    .transform(cm.polar, {margin: 0, startAngle: -Math.PI / 2, endAngle: Math.PI / 2, y: {axis: true}})
+    .add(cm.circle)
+    .render();
+  const rings = Array.from(renderer.node().querySelectorAll("path"), (p) => p.getAttribute("d")).filter((d) =>
+    d.includes("A"),
+  );
+  assert.ok(rings.length > 0);
+  // Each ring is one arc, from 9 o'clock to 3 o'clock, clockwise through 12, the half of the frame,
+  // not a whole circle: a half turn, so the large-arc flag doesn't choose the side, the sweep does.
+  for (const d of rings) {
+    const [x0, y0, r, , , large, sweep, x1, y1] = d.match(/-?[\d.e-]+/g).map(Number);
+    assertAllInDelta([x0, y0, x1, y1], [-r, 0, r, 0]);
+    assert.deepStrictEqual([large, sweep], [0, 1], d);
+  }
 });

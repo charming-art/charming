@@ -21,6 +21,6 @@ export const visFacetRectPie = withSVG(async () => {
         .transform(cm.polar, {resolve: {x: "independent"}})
         .add(cm.arc, {stroke: "white"});
     },
-    {width: 800, height: 500},
+    {height: 500},
   );
 });

@@ -21,6 +21,6 @@ export const visMarkBarYFacets = withSVG(async () => {
           plane: {x: {axis: null}, y: {axis: "left"}, fill: {legend: true}},
         });
     },
-    {width: 800, height: 300},
+    {height: 300},
   );
 });

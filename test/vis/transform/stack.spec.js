@@ -3,17 +3,12 @@ import * as d3 from "d3";
 import {test} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
-import {assertInDelta, probe} from "../../helpers.js";
+import {assertAllInDelta, probe} from "../../helpers.js";
 
 function values(data, channels, ...transforms) {
   let flow = cm.flow().data(data).transform(cm.encode, channels);
   for (const transform of transforms) flow = flow.transform(transform);
   return flow._values[0].value;
-}
-
-function assertAllInDelta(actual, expected) {
-  assert.strictEqual(actual.length, expected.length);
-  actual.forEach((d, i) => assertInDelta(d, expected[i]));
 }
 
 const data = [

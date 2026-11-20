@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {afterEach, beforeEach, test, vi} from "vitest";
 import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
+import {recorder} from "../../helpers.js";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -27,10 +28,7 @@ const points = [
 function chart(data = points, {channels = {x: "x", y: "y", fill: "s"}, extra, ...options} = {}) {
   const renderer = cm.svg({width: 100, height: 100});
   const selection = cm.selection();
-  const drawn = [];
-  const shape = Object.assign((renderer, I, value, options, group) => drawn.push(I.map((i) => group[i])), {
-    builtin: true,
-  });
+  const [shape, drawn] = recorder();
   const root = cm.flow().renderer(renderer);
   const flow = root
     .data(data)

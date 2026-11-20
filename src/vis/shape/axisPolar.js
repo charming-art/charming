@@ -1,25 +1,20 @@
 import {link} from "../../core/shape/link.js";
 import {path} from "../../core/shape/path.js";
 import {text} from "../../core/shape/text.js";
-import {alignOf, countOf, font, formatOf, key, positionOf, scaleOf, ticksOf, widthOf} from "./axisUtils.js";
+import {polarPoint} from "../transform/scales.js";
+import {alignOf, colorOf, countOf, font, labelBox, formatOf, key, positionOf, scaleOf, ticksOf} from "./axisUtils.js";
 
 const stroke = "currentColor";
 
-// The color of an axis given, if any, of its tick marks, as stroke, and its labels and title, as
-// fill, such as the color of the line of its scale; its grid keeps the current color. An offset
-// doesn't apply: polar axes stand on their rings and spokes.
-function colorOf({color}) {
-  return color === undefined ? [stroke, {}] : [color, {fill: color}];
-}
-
-// The point at the radius r and the angle a of a polar frame, clockwise from 12 o'clock.
-function pointOf({cx, cy}, r, a) {
-  return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
-}
-
-// A ring of radius r around (0, 0), drawn as a path so that it's only stroked.
-function ringOf(r) {
-  return `M${r},0A${r},${r},0,1,1,${-r},0A${r},${r},0,1,1,${r},0Z`;
+// A ring of radius r around (0, 0), drawn as a path so that it's only stroked: a whole circle, or
+// the arc of a frame of less than a turn, from its start angle to its end angle, clockwise from 12
+// o'clock.
+function ringOf(r, {startAngle = 0, endAngle = 2 * Math.PI} = {}) {
+  const span = Math.abs(endAngle - startAngle);
+  if (span >= 2 * Math.PI - 1e-6) return `M${r},0A${r},${r},0,1,1,${-r},0A${r},${r},0,1,1,${r},0Z`;
+  const [a0, a1] = [Math.min(startAngle, endAngle), Math.max(startAngle, endAngle)];
+  const at = (a) => `${r * Math.sin(a)},${-r * Math.cos(a)}`;
+  return `M${at(a0)}A${r},${r},0,${span > Math.PI ? 1 : 0},1,${at(a1)}`;
 }
 
 // The title of a polar axis: the label option of the axis, else the label given to its scale in
@@ -64,13 +59,7 @@ export function polarLabelBoxes(frame, x, options = {}) {
   return ticks.flatMap((d) => {
     const label = `${format(d) ?? ""}`;
     if (label === "") return [];
-    const [px, py] = pointOf(frame, r2, A(d));
-    const {textAlign, textBaseline} = alignOf(k * Math.sin(A(d)), -k * Math.cos(A(d)));
-    const w = widthOf(label);
-    const h = font.fontSize;
-    const x0 = textAlign === "start" ? px : textAlign === "end" ? px - w : px - w / 2;
-    const y0 = textBaseline === "top" ? py : textBaseline === "bottom" ? py - h : py - h / 2;
-    return [[x0, y0, x0 + w, y0 + h]];
+    return [labelBox(label, polarPoint(frame, r2, A(d)), alignOf(k * Math.sin(A(d)), -k * Math.cos(A(d))))];
   });
 }
 
@@ -81,7 +70,7 @@ export function polarAxisX(flow, frame, x, options, titles) {
   const {innerRadius, outerRadius} = frame;
   const {tickSize = 6, tickPadding = 3, grid = false, layer} = options;
   const {scale, r, k, count, A, ticks} = angleTicks(frame, x, options);
-  const at = (radius, i) => pointOf(frame, radius, A(ticks[i]));
+  const at = (radius, i) => polarPoint(frame, radius, A(ticks[i]));
   if (grid && layer !== "axis") {
     const spoke = (radius, j) => (d, i) => at(radius, i)[j];
     flow.data(ticks).append(link, {
@@ -138,7 +127,7 @@ export function polarAxisY(flow, frame, y, options, titles, x, spokes) {
   const R = positionOf(scale);
   const ticks = ticksOf(scale, options, count).filter((d) => R(d) > innerRadius + 1e-6);
   if (grid && layer !== "axis") {
-    flow.data(ticks).append(path, {key, x: cx, y: cy, d: (d) => ringOf(R(d)), stroke, strokeOpacity: 0.1});
+    flow.data(ticks).append(path, {key, x: cx, y: cy, d: (d) => ringOf(R(d), frame), stroke, strokeOpacity: 0.1});
   }
   // An implicit axis draws its rings and its labels in two layers, under and over the shapes.
   if (layer === "grid") return;
@@ -175,7 +164,7 @@ function spokeTicks(frame, a, record, options) {
   const format = formatOf(scale, options, count);
   const [ux, uy] = [Math.cos(a), Math.sin(a)];
   const at = (d, offset) => {
-    const [px, py] = pointOf(frame, R(d), a);
+    const [px, py] = polarPoint(frame, R(d), a);
     return [px + ux * offset, py + uy * offset];
   };
   return {ticks, format, at, align: alignOf(ux, uy)};
@@ -191,11 +180,7 @@ export function polarSpokeBoxes(frame, records, x, options = {}) {
     return ticks.flatMap((d) => {
       const label = `${format(d) ?? ""}`;
       if (label === "") return [];
-      const [px, py] = at(d, tickSize + tickPadding);
-      const [w, h] = [widthOf(label), font.fontSize];
-      const x0 = align.textAlign === "start" ? px : align.textAlign === "end" ? px - w : px - w / 2;
-      const y0 = align.textBaseline === "top" ? py : align.textBaseline === "bottom" ? py - h : py - h / 2;
-      return [[x0, y0, x0 + w, y0 + h]];
+      return [labelBox(label, at(d, tickSize + tickPadding), align)];
     });
   }).flat();
 }
@@ -212,7 +197,7 @@ function polarAxesBy(flow, frame, records, x, options, spokes) {
   if (grid && layer !== "axis") {
     const {cx, cy, innerRadius: r0, outerRadius: r1} = frame;
     const radii = Array.from({length: rings}, (_, i) => r0 + ((r1 - r0) * (i + 1)) / rings);
-    flow.data(radii).append(path, {key, x: cx, y: cy, d: ringOf, stroke, strokeOpacity: 0.1});
+    flow.data(radii).append(path, {key, x: cx, y: cy, d: (r) => ringOf(r, frame), stroke, strokeOpacity: 0.1});
   }
   if (layer === "grid") return;
   const [color, tint] = colorOf(options);
@@ -220,8 +205,8 @@ function polarAxesBy(flow, frame, records, x, options, spokes) {
     const a = x.apply(category);
     const {ticks, format, at, align} = spokeTicks(frame, a, record, options);
     if (!spokes) {
-      const [x0, y0] = pointOf(frame, frame.innerRadius, a);
-      const [x1, y1] = pointOf(frame, frame.outerRadius, a);
+      const [x0, y0] = polarPoint(frame, frame.innerRadius, a);
+      const [x1, y1] = polarPoint(frame, frame.outerRadius, a);
       flow.datum(category).append(link, {x: x0, y: y0, x1, y1, stroke, strokeOpacity: 0.3});
     }
     flow.data(ticks).append(link, {

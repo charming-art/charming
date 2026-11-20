@@ -6,18 +6,14 @@ import {renderFlow, withSVG} from "../../helpers.js";
 // the axis's tickRotate of -90, reading bottom to top.
 export const visTickRotateY = withSVG(async () => {
   const penguins = await d3.csv("data/penguins.csv", d3.autoType);
-  const counts = d3.rollups(
-    penguins,
-    (D) => D.length,
-    (d) => d.species,
-  );
   return renderFlow(
     (root) => {
       root
-        .data(counts)
-        .transform(cm.encode, {x: ([, n]) => n, y: ([species]) => species})
+        .data(penguins)
+        .transform(cm.encode, {y: "species"})
+        .transform(cm.groupY, {x: "count"})
         .transform(cm.spreadY)
-        .transform(cm.plane, {y: {tickRotate: -90, label: null}, x: {grid: true}})
+        .transform(cm.plane, {y: {tickRotate: -90, label: null}, x: {grid: true, label: null}})
         .add(cm.rect);
     },
     {width: 640, height: 300},

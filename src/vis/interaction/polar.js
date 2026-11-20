@@ -42,11 +42,6 @@ export function wedgesOf(I, {x: X = [], x1: X1, y: Y = [], y1: Y1}, frame, [ox, 
       r1: Math.max(r, r1),
       x: ox + x,
       y: oy + y,
-      // Its box is its middle, for what tests boxes, such as a brush's rows.
-      x0: ox + x,
-      x1: ox + x,
-      y0: oy + y,
-      y1: oy + y,
     };
   });
 }

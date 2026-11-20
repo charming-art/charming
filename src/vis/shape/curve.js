@@ -58,6 +58,19 @@ export function seriesGroups(I, {z, fill, stroke}) {
   return series.values();
 }
 
+// A d3 line or area shape drawn around (0, 0) by a polar context, from points as angle and radius,
+// with the curve and the defined of the shape, as a shape of a radial line or area.
+export function radialShape(shape) {
+  const radial = (points) => {
+    const context = polarContext();
+    shape.context(context)(points);
+    return context.toString();
+  };
+  radial.curve = (curve) => (shape.curve(curve), radial);
+  radial.defined = (defined) => (shape.defined(defined), radial);
+  return radial;
+}
+
 // A path context that takes points as angle and radius, and draws them around (0, 0): lines are
 // split into steps of at most 0.02 radians, so that they follow the circle, and curves are sampled,
 // so that a curve such as "bump-x" bends along the angle, like a ribbon around a circle.

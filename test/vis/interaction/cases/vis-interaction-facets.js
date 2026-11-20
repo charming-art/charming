@@ -7,13 +7,13 @@ export async function visInteractionFacets() {
   const penguins = await d3.csv("data/penguins.csv", d3.autoType);
   const measured = penguins.filter((d) => Number.isFinite(d.culmen_length_mm) && Number.isFinite(d.culmen_depth_mm));
   const hover = cm.selection();
-  const renderer = cm.svg({width: 800, height: 360});
+  const renderer = cm.svg({height: 360});
   const root = cm.flow().renderer(renderer);
   root
     .data(d3.groups(measured, (d) => d.island))
     .transform(cm.encode, {x: ([island]) => island})
     .transform(cm.spreadX, {padding: 0.1})
-    .transform(cm.plane, {x: {label: null, axis: "top", tickSize: 0}})
+    .transform(cm.plane, {width: "auto", x: {label: null, axis: "top", tickSize: 0}})
     .append(cm.g)
     .data(([, rows]) => rows)
     .transform(cm.encode, {x: "culmen_length_mm", y: "culmen_depth_mm", fill: "species"})

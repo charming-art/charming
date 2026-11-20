@@ -70,7 +70,7 @@ export function flow$append(render, options = {}) {
   if (render.overlay) Object.defineProperty(node, "_overlay", {value: true});
   this._parent._children.push(node);
   // What's appended to a mark goes to its outlet, once it's expanded.
-  if (render.raw && !render.builtin) {
+  if (render.raw) {
     const state = lazy(this._context, outlet(node, flow));
     node._mark = true;
     Object.defineProperty(node, "_appended", {value: state});

@@ -1,5 +1,6 @@
 import {bind} from "../../core/transform/bind.js";
 import {resolveFields} from "./encode.js";
+import {indexOf} from "./reduce.js";
 
 // Folds the fields of each row into rows of their own, like Vega-Lite's fold: with {x: fields}, a
 // row becomes one row per field, whose x is the name of the field and y its value in the row, such
@@ -18,7 +19,7 @@ export function fold(flow, data, options = {}) {
   const fields = typeof options[key] === "string" ? [options[key]] : Array.from(options[key] ?? []);
   return (data ?? bind(flow, null, {})).map((context) => {
     const {group, value = {}, hints = {}, accessors = {}} = context;
-    const I = context.I ?? group.map((_, i) => i);
+    const I = indexOf(context);
     const rows = fields.flatMap(() => I);
     const at = (f) => fields.flatMap((field) => I.map((i) => f(i, field)));
     const folded = {};

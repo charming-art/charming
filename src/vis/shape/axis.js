@@ -4,6 +4,8 @@ import {text} from "../../core/shape/text.js";
 import {polarAxisX, polarAxisY} from "./axisPolar.js";
 import {
   axisOptions,
+  boxOf,
+  colorOf,
   countOf,
   font,
   formatOf,
@@ -48,83 +50,53 @@ function rotatedY(degrees, right) {
   return [{textAlign: "center", textBaseline, rotate: radians}, 4 * Math.cos(radians)];
 }
 
-// The box of a text w wide and h tall, anchored at (0, 0) by textAlign and textBaseline, turned by
-// radians around its anchor, clockwise, as the renderers draw it: [x0, x1, y0, y1].
-function boxOf(w, h, radians, textAlign, textBaseline) {
-  const a = textAlign === "start" ? 0 : textAlign === "end" ? -w : -w / 2;
-  const b = textBaseline === "top" ? 0 : textBaseline === "bottom" ? -h : -h / 2;
-  const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
-  const X = [];
-  const Y = [];
-  for (const [x, y] of [
-    [a, b],
-    [a + w, b],
-    [a, b + h],
-    [a + w, b + h],
-  ]) {
-    X.push(x * cos - y * sin);
-    Y.push(x * sin + y * cos);
-  }
-  return [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)];
-}
-
-// What an axis of x on a side draws past the plot, with the options of its axis, as cm.axisX draws
-// it: how far it reaches across the axis, its offset, tick marks and labels, and how far its tick labels
-// reach past the start and the end of the axis, such as half the last label past the right of the
-// plot. Its tick labels are measured like Plot's, by the widths of their characters.
-export function extentX(x, options = {}, side = "bottom") {
+// What an axis on a side draws past the plot, with the options of its axis, as cm.axisX or cm.axisY
+// draws it: how far it reaches across the axis, its offset, tick marks and labels, and how far its
+// tick labels reach past the start and the end of the axis, such as half the last label of x past
+// the right of the plot, or a label of y turned by -45° and ending at its tick, which reaches down
+// from it. Its tick labels are measured like Plot's, by the widths of their characters.
+function extent(record, options, side, axis) {
   const {tickSize = 6, tickPadding = 3, tickRotate = 0} = options;
-  const scale = scaleOf(x);
-  const [left, right] = extentOf(x.range);
-  const count = countOf(options, right - left, 80);
+  const isX = axis === "x";
+  const scale = scaleOf(record);
+  const [lo, hi] = extentOf(record.range);
+  const count = countOf(options, hi - lo, isX ? 80 : 35);
   const ticks = ticksOf(scale, options, count);
   const format = formatOf(scale, options, count);
   const labels = ticks.map(format);
   const radians = (tickRotate * Math.PI) / 180;
-  const [{textAlign, textBaseline}, pad] = rotatedX(tickRotate, side === "top");
-  // Past the plot by an offset given, unless the axes stand at the categories of y.
-  const offset = x.byY ? 0 : (options.offset ?? 0);
-  const reach = offset + reachOf(labels, {tickSize, tickPadding, radians, pad, across: acrossX});
+  const [{textAlign, textBaseline}, pad] = isX
+    ? rotatedX(tickRotate, side === "top")
+    : rotatedY(tickRotate, side === "right");
+  // Past the plot by an offset given, unless the axes stand at the categories of the other position.
+  const offset = (isX ? record.byY : record.byX) ? 0 : (options.offset ?? 0);
+  const reach = offset + reachOf(labels, {tickSize, tickPadding, radians, pad, across: isX ? acrossX : acrossY});
   // Along the axis, a label spans its box turned around its anchor at its tick.
-  const X = positionOf(scale);
+  const P = positionOf(scale);
   let [start, end] = [0, 0];
   ticks.forEach((d, i) => {
     const label = `${labels[i] ?? ""}`;
     if (label === "") return;
-    const [x0, x1] = boxOf(widthOf(label), font.fontSize, radians, textAlign, textBaseline);
-    start = Math.max(start, left - (X(d) + x0));
-    end = Math.max(end, X(d) + x1 - right);
+    const [x0, x1, y0, y1] = boxOf(widthOf(label), font.fontSize, radians, textAlign, textBaseline);
+    const [a, b] = isX ? [x0, x1] : [y0, y1];
+    start = Math.max(start, lo - (P(d) + a));
+    end = Math.max(end, P(d) + b - hi);
   });
   return {reach, start, end};
 }
 
-// What an axis of y on a side draws past the plot, as cm.axisY draws it: how far it reaches across
-// the axis, with its offset, and how far its tick labels reach over its top and under its bottom.
+export function extentX(x, options = {}, side = "bottom") {
+  return extent(x, options, side, "x");
+}
+
 export function extentY(y, options = {}, side = "left") {
-  const {tickSize = 6, tickPadding = 3, tickRotate = 0} = options;
-  const scale = scaleOf(y);
-  const [top, bottom] = extentOf(y.range);
-  const count = countOf(options, bottom - top, 35);
-  const ticks = ticksOf(scale, options, count);
-  const format = formatOf(scale, options, count);
-  const labels = ticks.map(format);
-  const radians = (tickRotate * Math.PI) / 180;
-  const [{textAlign, textBaseline}, pad] = rotatedY(tickRotate, side === "right");
-  // Past the plot by an offset given, unless the axes stand at the categories of x.
-  const offset = y.byX ? 0 : (options.offset ?? 0);
-  const reach = offset + reachOf(labels, {tickSize, tickPadding, radians, pad, across: acrossY});
-  // Along the axis, a label spans its box turned around its anchor at its tick, such as one turned
-  // by -45° and ending at its tick, which reaches down from it.
-  const Y = positionOf(scale);
-  let [start, end] = [0, 0];
-  ticks.forEach((d, i) => {
-    const label = `${labels[i] ?? ""}`;
-    if (label === "") return;
-    const [, , y0, y1] = boxOf(widthOf(label), font.fontSize, radians, textAlign, textBaseline);
-    start = Math.max(start, top - (Y(d) + y0));
-    end = Math.max(end, Y(d) + y1 - bottom);
-  });
-  return {reach, start, end};
+  return extent(y, options, side, "y");
+}
+
+// Whether the title of an axis of y is turned to read along it: at its middle, or at its top under
+// a legend at the top of the chart, which leaves the top to the legend.
+export function turnedY(labelAnchor, topLegend) {
+  return labelAnchor === "center" || (labelAnchor === "top" && topLegend);
 }
 
 // What the axes of a chart draw past its frame at the top and on the right, by the guides of its
@@ -144,7 +116,7 @@ export function outerReach(scales, guides, frame) {
   let right = anchorsY.includes("right") ? extentY(y, guides.y, "right").reach : 0;
   if (anchorsY.length) {
     const {labelAnchor = scaleOf(y).ticks ? "top" : "center"} = guides.y;
-    const turned = labelAnchor === "center" || (labelAnchor === "top" && hasTopLegend(guides, scales));
+    const turned = turnedY(labelAnchor, hasTopLegend(guides, scales));
     if (turned && anchorsY[0] === "right" && titled(y, "y", guides.y, true)) right += titleGap + font.fontSize;
     if (!turned && labelAnchor === "top" && titled(y, "y", guides.y)) {
       const past = reachX || font.fontSize / 2;
@@ -182,8 +154,7 @@ function axesBy(flow, records, other, options, axis) {
   const stroke = "currentColor";
   // A color given colors the tick marks and their labels, as of the other axes; the spines keep the
   // color of the grid. An offset doesn't apply: the axes stand at their categories.
-  const color = options.color ?? stroke;
-  const tint = options.color === undefined ? {} : {fill: color};
+  const [color, tint] = colorOf(options);
   // Each axis stands at its category, as its rows are placed: by the scales as they are, not
   // following a grid nested in the chart, as its ticks and range don't.
   const atOf = positionOf(scaleOf(other));
@@ -234,8 +205,7 @@ export const axisX = mark((flow, value, {scales = {}, frame, titles, guides, opt
   const stroke = "currentColor";
   // Past the plot by an offset given, and in a color given, as an axis of y.
   const offset = options.offset ?? 0;
-  const color = options.color ?? "currentColor";
-  const tint = options.color === undefined ? {} : {fill: color};
+  const [color, tint] = colorOf(options);
   if (grid && layer !== "axis")
     flow.data(ticks).append(link, {key, x: X, x1: X, y: top, y1: bottom, stroke, strokeOpacity: 0.1});
   // In facets, only the cells along the anchor label x; nested charts leave titles to the outer chart.
@@ -298,7 +268,8 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   const {tickSize = 6, tickPadding = 3, tickRotate = 0, grid = false, anchor = "left", layer} = options;
   // Past the axes before it on its side, if it's stacked with others, and by an offset given.
   const offset = (options.offsets?.[anchor] ?? 0) + (options.offset ?? 0);
-  const color = options.color ?? "currentColor";
+  // A color given colors the tick marks, their labels and the title, such as the line of the scale.
+  const [color, tint] = colorOf(options);
   const {width} = flow.renderer()._props;
   const scale = scaleOf(y);
   const [left, right] = frame ? [frame.left, frame.right] : x ? extentOf(rangeOf(x)) : [0, width];
@@ -314,8 +285,6 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   if (layer === "grid" || (frame?.edges && !frame.edges[anchor])) return;
   const isRight = anchor === "right";
   const [edge, k] = isRight ? [(y.edges?.right ?? right) + offset, 1] : [left - offset, -1];
-  // A color given colors the tick marks, their labels and the title, such as the line of the scale.
-  const tint = options.color === undefined ? {} : {fill: color};
   flow.data(ticks).append(link, {key, x: edge, x1: edge + k * tickSize, y: Y, y1: Y, stroke: color});
   const [rotateY, padY] = rotatedY(tickRotate, isRight);
   const format = formatOf(scale, options, count);
@@ -333,10 +302,11 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   // from the left edge of the chart on a left axis, or ending 3px from its right edge on a right
   // one, like Plot's, which aligns it with the edge of the margin, with an arrow along the axis; or
   // turned to read along it at its middle, the default of a discrete scale, past its tick labels,
-  // else its tick marks, else the plot. The margins of cm.plane fit it, as for x. Under a legend at the top of the chart, a title at the top is turned too,
-  // ending at the top of the axis, so that it leaves the top to the legend.
+  // else its tick marks, else the plot. The margins of cm.plane fit it, as for x. Under a legend at
+  // the top of the chart, a title at the top is turned too, ending at the top of the axis, so that it
+  // leaves the top to the legend.
   const {labelAnchor = scale.ticks ? "top" : "center"} = options;
-  const turn = labelAnchor === "center" || (labelAnchor === "top" && hasTopLegend(guides, scales));
+  const turn = turnedY(labelAnchor, hasTopLegend(guides, scales));
   const label = labelOf(y, scale, "y", options, turn);
   if (label == null || frame?.nested) return;
   if (!turn) {

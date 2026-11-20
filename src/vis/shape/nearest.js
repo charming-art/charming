@@ -25,8 +25,9 @@ export function pointsOf(I, {x: X = [], x1: X1, y: Y = [], y1: Y1}, [ox, oy]) {
 
 // The region of a group of rows: its frame, in the coordinates of the root, and its rows on the
 // screen, their boxes, or in a polar frame, their wedges, within the square around its outer
-// radius, with its center.
-export function regionOf(flow, value, frame, [ox, oy], {width, height}) {
+// radius, with its center; and what the interactor picks the rows by, rows, such as their group,
+// values and accessors.
+export function regionOf(flow, value, frame, [ox, oy], {width, height}, rows = {}) {
   if (isPolar(frame)) {
     const {cx, cy, outerRadius: r} = frame;
     return {
@@ -37,6 +38,7 @@ export function regionOf(flow, value, frame, [ox, oy], {width, height}) {
       origin: [ox, oy],
       polar: frame,
       points: wedgesOf(flow._data, value, frame, [ox, oy]),
+      ...rows,
     };
   }
   const {left = 0, right = width, top = 0, bottom = height} = frame ?? {};
@@ -47,6 +49,7 @@ export function regionOf(flow, value, frame, [ox, oy], {width, height}) {
     bottom: bottom + oy,
     origin: [ox, oy],
     points: pointsOf(flow._data, value, [ox, oy]),
+    ...rows,
   };
 }
 
@@ -133,10 +136,9 @@ function interactor(weights) {
       renderer,
       node,
       index,
-      regionOf(flow, value, frame, [ox, oy], {width, height}),
+      regionOf(flow, value, frame, [ox, oy], {width, height}, {group, value, accessors}),
       flow._context,
     );
-    Object.assign(entry.regions[entry.regions.length - 1], {group, value, accessors});
     // The clause is set only when the row picked changes, as setting it draws the flow again.
     const set = (picked) => {
       const [clause, id] = picked ? clauseOf(picked, by) : [null, undefined];

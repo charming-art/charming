@@ -144,17 +144,12 @@ export function reset(context) {
   context.stale = false;
 }
 
-// Runs fn with the reads it makes recorded by an entry of its own, such as the expansion of a flow's
-// composite shapes, which is redone whenever the flow is drawn, so that a signal read by an axis
-// draws the flow again.
+// Runs fn as an entry, a step or an expansion, recording what it reads afresh, such as the expansion
+// of a flow's composite shapes, which is redone whenever the flow is drawn, so that a signal read by
+// an axis draws the flow again. Once it succeeds, what it no longer reads is forgotten; if it throws,
+// what it read before is kept too, so that the signals that woke it may wake it again, even if it
+// threw before reading them.
 export function tracking(entry, fn) {
-  return record(entry, fn);
-}
-
-// Runs fn as an entry, a step or an expansion, recording what it reads afresh. Once it succeeds, what
-// it no longer reads is forgotten; if it throws, what it read before is kept too, so that the
-// signals that woke it may wake it again, even if it threw before reading them.
-function record(entry, fn) {
   // What it registered when it ran before is undone first, as it registers it again.
   runCleanups(entry);
   const {reads, inputs} = entry;
@@ -252,7 +247,7 @@ function runStep(s) {
   s.state = "running";
   context.depth++;
   try {
-    s.value = tracked ? record(s, s.run) : s.run();
+    s.value = tracked ? tracking(s, s.run) : s.run();
     s.state = "done";
   } catch (error) {
     s.value = error;

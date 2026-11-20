@@ -14,8 +14,7 @@ export const visRadialStackedBar = withSVG(async () => {
         .transform(cm.encode, {x: "state", y: "population", fill: "age"})
         .transform(cm.spreadX)
         .transform(cm.stackY, {order: ages})
-        .transform(cm.polar, {innerRadius: 0.4})
-        .add(cm.axis, {y: {tickFormat: "s"}})
+        .transform(cm.polar, {innerRadius: 0.4, x: {axis: true}, y: {axis: true, tickFormat: "s"}})
         .add(cm.arc);
     },
     {width: 640, height: 640},

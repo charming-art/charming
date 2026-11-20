@@ -1,28 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
-  <line x1="279.4425579578001" y1="105.67098369397036" x2="277.75216261675155" y2="111.42794153565734" stroke="currentColor" stroke-width="1"></line>
-  <line x1="340.9037565618576" y1="142.9513940764455" x2="336.5793098520637" y2="147.11062004459782" stroke="currentColor" stroke-width="1"></line>
-  <line x1="375.7628744687661" y1="205.81752033602515" x2="369.94446556296185" y2="207.28248375019552" stroke="currentColor" stroke-width="1"></line>
-  <line x1="374.8297179812025" y1="277.6954526317088" x2="369.05130149629383" y2="276.079933233207" stroke="currentColor" stroke-width="1"></line>
-  <line x1="338.35030275835595" y1="339.6354251626384" x2="334.13528978299786" y2="335.36533551281104" stroke="currentColor" stroke-width="1"></line>
-  <line x1="275.9419947002568" y1="375.3076975525292" x2="274.4016234988173" y2="369.50879622884935" stroke="currentColor" stroke-width="1"></line>
-  <line x1="204.05800529974317" y1="375.3076975525292" x2="205.59837650118277" y2="369.50879622884935" stroke="currentColor" stroke-width="1"></line>
-  <line x1="141.64969724164405" y1="339.63542516263846" x2="145.8647102170022" y2="335.36533551281104" stroke="currentColor" stroke-width="1"></line>
-  <line x1="105.17028201879751" y1="277.69545263170886" x2="110.9486985037062" y2="276.07993323320704" stroke="currentColor" stroke-width="1"></line>
-  <line x1="104.23712553123386" y1="205.8175203360252" x2="110.05553443703812" y2="207.28248375019558" stroke="currentColor" stroke-width="1"></line>
-  <line x1="139.09624343814235" y1="142.95139407644552" x2="143.42069014793623" y2="147.11062004459788" stroke="currentColor" stroke-width="1"></line>
-  <line x1="200.55744204219982" y1="105.67098369397036" x2="202.2478373832484" y2="111.42794153565734" stroke="currentColor" stroke-width="1"></line>
-  <text x="276.9069649462273" y="114.30642045650083" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Jan.</text>
-  <text x="334.4170864971668" y="149.19023302867402" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="currentColor">Feb.</text>
-  <text x="367.0352611100597" y="208.01496545728068" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">Mar.</text>
-  <text x="366.1620932538395" y="275.27217353395605" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">Apr.</text>
-  <text x="332.0277832953188" y="333.23029068789737" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="currentColor">May</text>
-  <text x="273.6314378980975" y="366.6093455670094" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="currentColor">Jun.</text>
-  <text x="206.36856210190254" y="366.6093455670094" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="currentColor">Jul.</text>
-  <text x="147.97221670468122" y="333.2302906878974" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="currentColor">Aug.</text>
-  <text x="113.83790674616053" y="275.2721735339561" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="currentColor">Sept.</text>
-  <text x="112.96473888994026" y="208.01496545728074" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="currentColor">Oct.</text>
-  <text x="145.5829135028332" y="149.19023302867404" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">Nov.</text>
-  <text x="203.0930350537727" y="114.30642045650085" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Dec.</text>
   <g transform="translate(0.05192715129900467,200)">
     <rect x="259.3060221458903" y="-138.01517573403504" width="13.170731707317088" height="44.90137021957048" fill="#5470c6"></rect>
     <rect x="273.9401684873538" y="-114.44002378940687" width="13.170731707317088" height="21.326218274942306" fill="#91cc75"></rect>
@@ -95,4 +71,28 @@
     <rect x="187.07325885984056" y="-114.35660579415755" width="13.170731707317088" height="21.242800279692986" fill="#fac858"></rect>
     <rect x="201.707405201304" y="-113.52377997616733" width="13.17073170731706" height="20.409974461702774" fill="#ee6666"></rect>
   </g>
+  <line x1="279.4425579578001" y1="105.67098369397036" x2="277.75216261675155" y2="111.42794153565734" stroke="currentColor" stroke-width="1"></line>
+  <line x1="340.9037565618576" y1="142.9513940764455" x2="336.5793098520637" y2="147.11062004459782" stroke="currentColor" stroke-width="1"></line>
+  <line x1="375.7628744687661" y1="205.81752033602515" x2="369.94446556296185" y2="207.28248375019552" stroke="currentColor" stroke-width="1"></line>
+  <line x1="374.8297179812025" y1="277.6954526317088" x2="369.05130149629383" y2="276.079933233207" stroke="currentColor" stroke-width="1"></line>
+  <line x1="338.35030275835595" y1="339.6354251626384" x2="334.13528978299786" y2="335.36533551281104" stroke="currentColor" stroke-width="1"></line>
+  <line x1="275.9419947002568" y1="375.3076975525292" x2="274.4016234988173" y2="369.50879622884935" stroke="currentColor" stroke-width="1"></line>
+  <line x1="204.05800529974317" y1="375.3076975525292" x2="205.59837650118277" y2="369.50879622884935" stroke="currentColor" stroke-width="1"></line>
+  <line x1="141.64969724164405" y1="339.63542516263846" x2="145.8647102170022" y2="335.36533551281104" stroke="currentColor" stroke-width="1"></line>
+  <line x1="105.17028201879751" y1="277.69545263170886" x2="110.9486985037062" y2="276.07993323320704" stroke="currentColor" stroke-width="1"></line>
+  <line x1="104.23712553123386" y1="205.8175203360252" x2="110.05553443703812" y2="207.28248375019558" stroke="currentColor" stroke-width="1"></line>
+  <line x1="139.09624343814235" y1="142.95139407644552" x2="143.42069014793623" y2="147.11062004459788" stroke="currentColor" stroke-width="1"></line>
+  <line x1="200.55744204219982" y1="105.67098369397036" x2="202.2478373832484" y2="111.42794153565734" stroke="currentColor" stroke-width="1"></line>
+  <text x="276.9069649462273" y="114.30642045650083" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Jan.</text>
+  <text x="334.4170864971668" y="149.19023302867402" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="currentColor">Feb.</text>
+  <text x="367.0352611100597" y="208.01496545728068" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">Mar.</text>
+  <text x="366.1620932538395" y="275.27217353395605" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">Apr.</text>
+  <text x="332.0277832953188" y="333.23029068789737" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="currentColor">May</text>
+  <text x="273.6314378980975" y="366.6093455670094" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="currentColor">Jun.</text>
+  <text x="206.36856210190254" y="366.6093455670094" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="currentColor">Jul.</text>
+  <text x="147.97221670468122" y="333.2302906878974" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="currentColor">Aug.</text>
+  <text x="113.83790674616053" y="275.2721735339561" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="currentColor">Sept.</text>
+  <text x="112.96473888994026" y="208.01496545728074" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="currentColor">Oct.</text>
+  <text x="145.5829135028332" y="149.19023302867404" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">Nov.</text>
+  <text x="203.0930350537727" y="114.30642045650085" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Dec.</text>
 </svg>

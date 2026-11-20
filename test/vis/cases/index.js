@@ -6,7 +6,6 @@ export {visDotXAnnotate} from "./vis-dot-x-annotate.js";
 export {visDotX} from "./vis-dot-x.js";
 export {visDualAxis} from "./vis-dual-axis.js";
 export {visDualAxisThree} from "./vis-dual-axis-three.js";
-export {visFacetAutoSize} from "./vis-facet-auto-size.js";
 export {visFacetCircle} from "./vis-facet-circle.js";
 export {visFacetLegendRight} from "./vis-facet-legend-right.js";
 export {visFacetLegend} from "./vis-facet-legend.js";

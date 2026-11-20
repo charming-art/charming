@@ -1,4 +1,5 @@
 import {group, InternMap, range, sum} from "d3-array";
+import {indexOf} from "./reduce.js";
 import {orderOf, seriesOf, seriesOrder, withSeriesOrder} from "./series.js";
 
 // Turns the rows into one row per unit, such as the squares of a waffle. The rows are grouped by
@@ -19,7 +20,7 @@ function unit(data, {unit = 1, order} = {}, [key, key1, other], name) {
     const {key: series, Z, domain: hinted} = seriesOf(context);
     // The groups go by the other position, in order of first appearance, then by series. Only the
     // rows of the index are counted, if an earlier transform selected some.
-    const I = context.I ? Array.from(context.I) : range(rows.length);
+    const I = indexOf(context);
     const position = O && new InternMap();
     if (O) for (const i of I) if (!position.has(O[i])) position.set(O[i], position.size);
     // The amounts that orders such as "sum" add up: only the rows of the index count.

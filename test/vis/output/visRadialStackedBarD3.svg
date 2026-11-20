@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="928" height="928" viewBox="0 0 928 928">
+  <path d="M278.1025608653813,0A278.1025608653813,278.1025608653813,0,1,1,-278.1025608653813,0A278.1025608653813,278.1025608653813,0,1,1,278.1025608653813,0Z" transform="translate(464,464)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
+  <path d="M349.6885310097634,0A349.6885310097634,349.6885310097634,0,1,1,-349.6885310097634,0A349.6885310097634,349.6885310097634,0,1,1,349.6885310097634,0Z" transform="translate(464,464)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
+  <path d="M408.92921524348117,0A408.92921524348117,408.92921524348117,0,1,1,-408.92921524348117,0A408.92921524348117,408.92921524348117,0,1,1,408.92921524348117,0Z" transform="translate(464,464)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
   <path d="M24.777,-185.676A187.322,187.322,0,0,1,44.745,-181.9L42.996,-174.789A180,180,0,0,0,23.809,-178.418Z" transform="translate(464,464)" fill="#d53e4f"></path>
   <path d="M25.771,-193.122A194.834,194.834,0,0,1,46.539,-189.194L44.745,-181.9A187.322,187.322,0,0,0,24.777,-185.676Z" transform="translate(464,464)" fill="#f46d43"></path>
   <path d="M26.761,-200.544A202.322,202.322,0,0,1,48.328,-196.465L46.539,-189.194A194.834,194.834,0,0,0,25.771,-193.122Z" transform="translate(464,464)" fill="#fdae61"></path>
@@ -571,9 +574,6 @@
   <text x="412.23796482737373" y="301.0224195946332" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">WI</text>
   <text x="432.22117646803656" y="295.97885140577" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">WV</text>
   <text x="452.66601986430175" y="293.37602485499406" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">WY</text>
-  <path d="M278.1025608653813,0A278.1025608653813,278.1025608653813,0,1,1,-278.1025608653813,0A278.1025608653813,278.1025608653813,0,1,1,278.1025608653813,0Z" transform="translate(464,464)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
-  <path d="M349.6885310097634,0A349.6885310097634,349.6885310097634,0,1,1,-349.6885310097634,0A349.6885310097634,349.6885310097634,0,1,1,349.6885310097634,0Z" transform="translate(464,464)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
-  <path d="M408.92921524348117,0A408.92921524348117,408.92921524348117,0,1,1,-408.92921524348117,0A408.92921524348117,408.92921524348117,0,1,1,408.92921524348117,0Z" transform="translate(464,464)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
   <text x="464" y="185.8974391346187" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" fill="none" stroke="white" stroke-width="3">10M</text>
   <text x="464" y="114.31146899023662" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" fill="none" stroke="white" stroke-width="3">20M</text>
   <text x="464" y="55.07078475651883" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="central" fill="none" stroke="white" stroke-width="3">30M</text>

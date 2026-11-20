@@ -1,7 +1,7 @@
 import {ascending} from "d3-array";
 import {line as d3line, lineRadial as d3lineRadial} from "d3-shape";
 import {primitive} from "../../core/shape/define.js";
-import {curveOf, polarContext, seriesGroups} from "./curve.js";
+import {curveOf, radialShape, seriesGroups} from "./curve.js";
 
 // The points of a series, sorted along the position it runs on, such as x for cm.lineY. A row with
 // a band on that position, such as a bar of cm.spreadX, is at the middle of its band, as Plot puts
@@ -90,12 +90,5 @@ export const lineRadial = primitive((renderer, I, value, options = {}) => {
   const shape = d3line()
     .x((d) => d[0])
     .y((d) => d[1]);
-  const radial = (points) => {
-    const context = polarContext();
-    shape.context(context)(points);
-    return context.toString();
-  };
-  radial.curve = (curve) => (shape.curve(curve), radial);
-  radial.defined = (defined) => (shape.defined(defined), radial);
-  drawLine(renderer, I, value, options, radial, ["x", "x1", "y"], true);
+  drawLine(renderer, I, value, options, radialShape(shape), ["x", "x1", "y"], true);
 });

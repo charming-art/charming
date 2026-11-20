@@ -33,7 +33,7 @@ export function flow$branch(...branches) {
           groups.push(flow._groups[j]);
           values.push(flow._values?.[j]);
         }
-        counts.push({count: n, data: flow._data});
+        counts.push({count: n});
       }
       const hasValues = flows.some((flow) => flow._values);
       if (hasValues && !flows.every((flow) => flow._values)) {

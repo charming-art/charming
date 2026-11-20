@@ -22,6 +22,6 @@ export const visFacetLegend = withSVG(async () => {
         .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor", strokeOpacity: 0.2})
         .add(cm.circle, {r: 2});
     },
-    {width: 800, height: 360},
+    {height: 360},
   );
 });

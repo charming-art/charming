@@ -102,9 +102,9 @@ export function replaced(flow, shapes, same, guides) {
 }
 
 // The options of an axis, from the guides of its context and the options given to it: an implicit
-// axis draws one layer, its grid or the rest, of the side of its guide, and an explicit one its anchor, else the first side of its
-// guide. Like Plot's, only the first side has a grid and a title. Null if an implicit axis has no
-// such side, or isn't drawn.
+// axis draws one layer, its grid or the rest, of the side of its guide, and an explicit one its
+// anchor, else the first side of its guide. Like Plot's, only the first side has a grid and a
+// title. Null if an implicit axis has no such side, or isn't drawn.
 export function axisOptions(flow, guides, axis, options, shapes) {
   const {anchors = [], name, ...guided} = guides?.[axis] ?? {};
   if (options.implicit) {
@@ -119,4 +119,38 @@ export function axisOptions(flow, guides, axis, options, shapes) {
   }
   const anchor = options.anchor ?? anchors[0];
   return {...guided, ...options, ...(anchor !== undefined && {anchor})};
+}
+
+// The color of an axis given, if any, as [stroke, tint]: the stroke of its tick marks, and the fill
+// of its labels and title, such as the color of the line of its scale; without one, the current
+// color, and no fill given. Its grid keeps the current color.
+export function colorOf({color}) {
+  return color === undefined ? ["currentColor", {}] : [color, {fill: color}];
+}
+
+// The box of a text w wide and h tall, anchored at (0, 0) by textAlign and textBaseline, turned by
+// radians around its anchor, clockwise, as the renderers draw it: [x0, x1, y0, y1].
+export function boxOf(w, h, radians, textAlign, textBaseline) {
+  const a = textAlign === "start" ? 0 : textAlign === "end" ? -w : -w / 2;
+  const b = textBaseline === "top" ? 0 : textBaseline === "bottom" ? -h : -h / 2;
+  const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
+  const X = [];
+  const Y = [];
+  for (const [x, y] of [
+    [a, b],
+    [a + w, b],
+    [a, b + h],
+    [a + w, b + h],
+  ]) {
+    X.push(x * cos - y * sin);
+    Y.push(x * sin + y * cos);
+  }
+  return [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)];
+}
+
+// The box of a label at the point (px, py), anchored there by textAlign and textBaseline, level:
+// [x0, y0, x1, y1], measured like Plot's text, by the widths of its characters.
+export function labelBox(label, [px, py], {textAlign, textBaseline}) {
+  const [x0, x1, y0, y1] = boxOf(widthOf(label), font.fontSize, 0, textAlign, textBaseline);
+  return [px + x0, py + y0, px + x1, py + y1];
 }

@@ -277,3 +277,13 @@ test("settle(context, fn) drops fn with the step that registered it", () => {
   root.render();
   assert.deepStrictEqual(calls, ["a", "b"]);
 });
+
+test("flow.clear() erases what the flow drew on its next render, even with transitions off", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const flow = cm.flow().renderer(renderer);
+  flow.data([0]).append(cm.circle, {x: 10, y: 10, r: 4});
+  flow.render();
+  assert.strictEqual(renderer.node().querySelectorAll("circle").length, 1);
+  flow.clear().render();
+  assert.strictEqual(renderer.node().querySelectorAll("circle").length, 0);
+});

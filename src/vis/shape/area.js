@@ -1,7 +1,7 @@
 import {ascending} from "d3-array";
 import {area as d3area, areaRadial as d3areaRadial} from "d3-shape";
 import {primitive} from "../../core/shape/define.js";
-import {curveOf, polarContext, seriesGroups} from "./curve.js";
+import {curveOf, radialShape, seriesGroups} from "./curve.js";
 
 // The points of a series, sorted along the position it runs on, such as x for cm.areaY. A row with a
 // band on that position, such as a bar of cm.spreadX, has a point at each edge, so that the area is
@@ -100,12 +100,5 @@ export const areaRadial = primitive((renderer, I, value, options = {}) => {
     .x((d) => d[0])
     .y0((d) => d[2])
     .y1((d) => d[1]);
-  const radial = (points) => {
-    const context = polarContext();
-    shape.context(context)(points);
-    return context.toString();
-  };
-  radial.curve = (curve) => (shape.curve(curve), radial);
-  radial.defined = (defined) => (shape.defined(defined), radial);
-  drawArea(renderer, I, value, options, radial, ["x", "x1", "y", "y1"], true);
+  drawArea(renderer, I, value, options, radialShape(shape), ["x", "x1", "y", "y1"], true);
 });

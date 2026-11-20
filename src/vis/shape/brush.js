@@ -92,6 +92,33 @@ function hover(entry, style, cursor) {
   }
 }
 
+// Like d3's brush, touches over the renderer drag a brush rather than pan the page, which would
+// cancel the pointer as the drag starts; once no brush is drawn there, they pan again. Returns the
+// style of the renderer's node, if any, for the cursor.
+function touchable(entry, renderer) {
+  entry.touch = true;
+  const style = renderer.node().style;
+  if (style) style.touchAction = "none";
+  return style;
+}
+
+// Draws the extents of a brush over the chart, from the coordinates of the renderer to those of
+// the flow, at its origin, filled at an opacity: light for a brush over the plot, so that the
+// marks show through it, and darker for the thin extents along axes, so that they show.
+function drawExtents(flow, extents, [ox, oy], fillOpacity) {
+  flow.data(extents).append(rect, {
+    x: (d) => d.x0 - ox,
+    y: (d) => d.y0 - oy,
+    width: (d) => d.x1 - d.x0,
+    height: (d) => d.y1 - d.y0,
+    fill: "currentColor",
+    fillOpacity,
+    stroke: "currentColor",
+    strokeOpacity: 0.5,
+    ...immediate,
+  });
+}
+
 function brusher(dims) {
   // A brush: dragging in the frame of a chart selects the rows under the extent dragged, in a
   // selection given as as, as the clause of source, the brush by default, or a name given, such as
@@ -132,11 +159,7 @@ function brusher(dims) {
       flow._context,
     );
     entry.extent ??= signal(null);
-    // Like d3's brush, touches over the renderer drag the brush rather than pan the page, which
-    // would cancel the pointer as the drag starts; once no brush is drawn there, they pan again.
-    entry.touch = true;
-    const style = renderer.node().style;
-    if (style) style.touchAction = "none";
+    const style = touchable(entry, renderer);
     const regionOf = (index) => entry.regions.find((region) => region.index === index);
     const set = (extent) => {
       entry.extent.value = extent;
@@ -180,18 +203,7 @@ function brusher(dims) {
       selection.set(source, null);
     };
     const extent = entry.extent.value;
-    if (!extent || extent.index !== index) return;
-    flow.data([extent]).append(rect, {
-      x: (d) => d.x0 - ox,
-      y: (d) => d.y0 - oy,
-      width: (d) => d.x1 - d.x0,
-      height: (d) => d.y1 - d.y0,
-      fill: "currentColor",
-      fillOpacity: 0.08,
-      stroke: "currentColor",
-      strokeOpacity: 0.5,
-      ...immediate,
-    });
+    if (extent?.index === index) drawExtents(flow, [extent], [ox, oy], 0.08);
   }
   // A brush of each axis of a position by the categories of the other, such as the dimensions of
   // parallel coordinates, with by the other position, "x" for brushY and "y" for brushX: a column of
@@ -244,9 +256,7 @@ function brusher(dims) {
       flow._context,
     );
     entry.extents ??= signal(new Map());
-    entry.touch = true;
-    const style = renderer.node().style;
-    if (style) style.touchAction = "none";
+    const style = touchable(entry, renderer);
     const regionOf = (index) => entry.regions.find((region) => region.index === index);
     const columnOf = (region, category) => region?.columns.find((column) => column.category === category);
     // The nearest axis within reach of the pointer, along the frame, so that axes closer than a
@@ -361,18 +371,7 @@ function brusher(dims) {
       selection.set(source, null);
     };
     const extents = Array.from(entry.extents.value.values()).filter((extent) => extent.index === index);
-    if (!extents.length) return;
-    flow.data(extents).append(rect, {
-      x: (d) => d.x0 - ox,
-      y: (d) => d.y0 - oy,
-      width: (d) => d.x1 - d.x0,
-      height: (d) => d.y1 - d.y0,
-      fill: "currentColor",
-      fillOpacity: 0.15,
-      stroke: "currentColor",
-      strokeOpacity: 0.5,
-      ...immediate,
-    });
+    if (extents.length) drawExtents(flow, extents, [ox, oy], 0.15);
   }
 
   // A brush receives its options as they are, such as its selection, and its extent is drawn over
