@@ -68,8 +68,8 @@ test("cm.toggle clears the selection on a click on the row selected alone", () =
   assert.deepStrictEqual(drawn.at(-1), []);
 });
 
-test("cm.toggle with by selects every row with the value of that channel of the row clicked", () => {
-  const {node, drawn} = chart(points, {by: "fill"});
+test("cm.toggle with shared selects every row that shares the value of that channel with the row clicked", () => {
+  const {node, drawn} = chart(points, {shared: "fill"});
   click(node, 10, 90);
   assert.deepStrictEqual(drawn.at(-1), [points[0], points[1]]);
   click(node, 90, 10, true);

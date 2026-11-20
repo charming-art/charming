@@ -2,7 +2,7 @@ import * as cm from "../../../../src/index.js";
 import {population} from "./population.js";
 
 // Grouped columns with two interactors over the same bars: cm.nearest selects the bar nearest the
-// pointer for a tip, and another, by: "fill", selects every bar of its age, which stay while the
+// pointer for a tip, and another, shared: "fill", selects every bar of its age, which stay while the
 // others fade.
 export async function visInteractionGroupedBars() {
   const {data, ages} = await population();
@@ -18,7 +18,7 @@ export async function visInteractionGroupedBars() {
     .transform(cm.plane, {y: {tickFormat: "s"}, fill: {legend: true}})
     .add(cm.rect, {fillOpacity: age.match(1, 0.3)})
     .add(cm.nearest, {as: hover})
-    .add(cm.nearest, {as: age, by: "fill"})
+    .add(cm.nearest, {as: age, shared: "fill"})
     .add(cm.tip, {filter: hover, title: "state", channels: {Age: "age", Population: "population"}});
   root.render();
   return renderer.node();

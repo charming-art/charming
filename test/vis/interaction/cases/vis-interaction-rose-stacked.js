@@ -1,7 +1,7 @@
 import * as d3 from "d3";
 import * as cm from "../../../../src/index.js";
 
-// The Nightingale chart with a shared tip, like the stacked bars: cm.nearestX with by: "x" selects
+// The Nightingale chart with a shared tip, like the stacked bars: cm.nearestX with shared: "x" selects
 // every wedge of the month nearest the pointer by angle, which stay while the other months fade,
 // and one tip lists its causes of mortality, beside a spoke at the month.
 export async function visInteractionRoseStacked() {
@@ -23,7 +23,7 @@ export async function visInteractionRoseStacked() {
       },
     })
     .add(cm.arc, {stroke: "white", fillOpacity: hover.match(1, 0.3)})
-    .add(cm.nearestX, {as: hover, by: "x"})
+    .add(cm.nearestX, {as: hover, shared: "x"})
     .add(cm.tip, {filter: hover, shared: true, rule: true});
   root.render();
   return renderer.node();

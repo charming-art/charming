@@ -1,7 +1,7 @@
 import * as cm from "../../../../src/index.js";
 import {stocks} from "../../cases/stocks.js";
 
-// The multi-line chart in polar coordinates with a shared tip: cm.nearestX with by: "x" selects every
+// The multi-line chart in polar coordinates with a shared tip: cm.nearestX with shared: "x" selects every
 // stock at the date nearest the pointer by angle, a dot marks each on its line, and one tip lists
 // them, beside a spoke at the date.
 export async function visInteractionPolarMultiLine() {
@@ -20,7 +20,7 @@ export async function visInteractionPolarMultiLine() {
     })
     .add(cm.lineRadial)
     .add(cm.circle, {filter: hover, r: 3.5, fill: "stroke", stroke: "white", strokeWidth: 1})
-    .add(cm.nearestX, {as: hover, by: "x"})
+    .add(cm.nearestX, {as: hover, shared: "x"})
     .add(cm.tip, {filter: hover, shared: true, rule: true, format: {Close: (d) => d.toFixed(2)}});
   root.render();
   return renderer.node();

@@ -207,7 +207,7 @@ const multiLine = {
       .transform(cm.plane, {y: {grid: true}, stroke: {legend: true}})
       .add(cm.lineY)
       .add(cm.circle, {filter: hover, r: 3.5, fill: "stroke"})
-      .add(cm.nearestX, {as: hover, by: "x"})
+      .add(cm.nearestX, {as: hover, shared: "x"})
       .add(cm.tip, {filter: hover, shared: true, rule: true});
     root.render();
     const node = mount(renderer);

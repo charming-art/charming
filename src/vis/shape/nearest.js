@@ -98,17 +98,17 @@ function keyOf(value) {
 }
 
 // The clause of the row picked, and what tells it apart from others, compared as the clause
-// matches: by default, the row, by its key if it has one, else its datum; by a channel, such as by:
-// "x", every row with the same value of it in the data, such as every series at the date hovered,
-// from the accessor of the channel that cm.encode recorded.
-export function clauseOf({region, point: {i}}, by) {
+// matches: by default, the row, by its key if it has one, else its datum; with the value of a
+// channel shared, such as shared: "x", every row with the same value of it in the data, such as
+// every series at the date hovered, from the accessor of the channel that cm.encode recorded.
+export function clauseOf({region, point: {i}}, shared) {
   const {group, value, accessors = {}} = region;
   const datum = group[i];
-  if (by !== undefined && accessors[by]) {
-    const v = accessors[by](datum);
+  if (shared !== undefined && accessors[shared]) {
+    const v = accessors[shared](datum);
     return [
-      {value: accessors[by], values: [v]},
-      {kind: by, id: keyOf(v)},
+      {value: accessors[shared], values: [v]},
+      {kind: shared, id: keyOf(v)},
     ];
   }
   const key = value.key?.[i];
@@ -121,12 +121,12 @@ export const same = (a, b) => a === b || (a && b && a.kind === b.kind && Object.
 function interactor(weights) {
   // An interactor: it draws nothing, but listens to the pointer over the renderer, and sets the
   // clause of the row nearest it in a selection, given as as, or removes it when the pointer leaves
-  // or is too far, more than maxDistance pixels; with by, it chooses every row with the same value
-  // of a channel, such as by: "x". Its clause is that of source, the interactor by default, or a name
-  // given, such as for test's except. It searches the rows of its flow in cm.plane, and in facets, those
-  // of the cell under the pointer.
+  // or is too far, more than maxDistance pixels; with shared, it chooses every row that shares the
+  // value of a channel with it, such as shared: "x", as cm.tip's shared describes them. Its clause is
+  // that of source, the interactor by default, or a name given, such as for test's except. It
+  // searches the rows of its flow in cm.plane, and in facets, those of the cell under the pointer.
   function nearest(flow, value, {frame, group, index, accessors, options = {}} = {}) {
-    const {as: selection, by, maxDistance = 40, source = flow._parent} = options;
+    const {as: selection, shared, maxDistance = 40, source = flow._parent} = options;
     if (!selection) return;
     const node = flow._parent;
     const renderer = flow.renderer();
@@ -141,7 +141,7 @@ function interactor(weights) {
     );
     // The clause is set only when the row picked changes, as setting it draws the flow again.
     const set = (picked) => {
-      const [clause, id] = picked ? clauseOf(picked, by) : [null, undefined];
+      const [clause, id] = picked ? clauseOf(picked, shared) : [null, undefined];
       if (same(id, entry.last)) return;
       entry.last = id;
       selection.set(source, clause);

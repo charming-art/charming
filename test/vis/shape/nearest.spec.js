@@ -91,7 +91,7 @@ test("cm.nearestX selects a row by its key, if it has one", () => {
   assert.strictEqual(selection.test({key: "b", datum: {}}), true);
 });
 
-test("cm.nearestX with by selects every row with the value of that channel of the row nearest the pointer", () => {
+test("cm.nearestX with shared selects every row that shares the value of that channel with the row nearest the pointer", () => {
   const day = (d) => new Date(Date.UTC(2020, 0, d));
   const data = [
     {date: day(1), y: 1, s: "a"},
@@ -108,7 +108,7 @@ test("cm.nearestX with by selects every row with the value of that channel of th
     .transform(cm.encode, {x: "date", y: "y", stroke: "s"})
     .transform(cm.plane, {margin: 0, x: {axis: null}, y: {axis: null}})
     .add(shape, {filter: selection})
-    .add(cm.nearestX, {as: selection, by: "x"});
+    .add(cm.nearestX, {as: selection, shared: "x"});
   root.render();
   move(renderer.node(), 90, 50);
   assert.deepStrictEqual(drawn.at(-1), [data[1], data[3]]);
@@ -165,7 +165,7 @@ test("cm.nearestX of a chart built again drops what the old one selected", () =>
   assert.strictEqual(selection.test({datum: points[1]}), false);
 });
 
-test("cm.nearestX with by selects the row nearest the pointer itself, if that channel was encoded again as a constant", () => {
+test("cm.nearestX with shared selects the row nearest the pointer itself, if that channel was encoded again as a constant", () => {
   const data = [
     {x: 1, y: 1, s: "a"},
     {x: 9, y: 1, s: "a"},
@@ -180,7 +180,7 @@ test("cm.nearestX with by selects the row nearest the pointer itself, if that ch
     .transform(cm.encode, {fill: "red"})
     .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
     .add(shape, {filter: selection})
-    .add(cm.nearestX, {as: selection, by: "fill"});
+    .add(cm.nearestX, {as: selection, shared: "fill"});
   root.render();
   move(renderer.node(), 90, 90);
   assert.deepStrictEqual(drawn.at(-1), [data[1]]);
@@ -263,7 +263,7 @@ test("cm.nearestX sets the clause of source, which test may except", () => {
   assert.strictEqual(selection.test({datum: points[1]}, {except: "hover"}), false);
 });
 
-test("cm.nearestX with by tells apart values that are objects, as the selection does", () => {
+test("cm.nearestX with shared tells apart values that are objects, as the selection does", () => {
   const a = {name: "a"};
   const b = {name: "b"};
   const data = [
@@ -277,7 +277,7 @@ test("cm.nearestX with by tells apart values that are objects, as the selection 
     .data(data)
     .transform(cm.encode, {x: "x", y: "y", fill: "c"})
     .transform(cm.plane, {margin: 0, x: {domain: [0, 10], axis: null}, y: {domain: [0, 10], axis: null}})
-    .add(cm.nearestX, {as: selection, by: "fill"});
+    .add(cm.nearestX, {as: selection, shared: "fill"});
   root.render();
   move(renderer.node(), 10, 90);
   move(renderer.node(), 90, 90);
@@ -396,7 +396,7 @@ test("cm.nearest in cm.polar picks the stacked wedge under the pointer, rather t
   assert.deepStrictEqual(drawn.at(-1), ["out"]);
 });
 
-test("cm.nearestX in cm.polar with by selects every row at the angle nearest the pointer", () => {
+test("cm.nearestX in cm.polar with shared selects every row at the angle nearest the pointer", () => {
   // Two radial lines at the angles of t from 0 to 4, a full turn: t 1 is at 3 o'clock.
   const data = [0, 1, 2, 3].flatMap((t) => [
     {t, v: 5, s: "a"},
@@ -411,7 +411,7 @@ test("cm.nearestX in cm.polar with by selects every row at the angle nearest the
     .transform(cm.encode, {x: "t", y: "v", stroke: "s"})
     .transform(cm.polar, {margin: 0, x: {domain: [0, 4]}, y: {domain: [0, 10], type: "linear"}})
     .add(shape, {filter: selection})
-    .add(cm.nearestX, {as: selection, by: "x"});
+    .add(cm.nearestX, {as: selection, shared: "x"});
   root.render();
   move(renderer.node(), 170, 105);
   assert.deepStrictEqual(drawn.at(-1), [data[2], data[3]]);

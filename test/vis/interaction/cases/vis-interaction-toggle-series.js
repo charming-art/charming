@@ -15,7 +15,7 @@ export async function visInteractionToggleSeries() {
     .transform(cm.stackX, {order: ages})
     .transform(cm.plane, {y: {tickFormat: "s"}, fill: {legend: true}})
     .add(cm.rect, {fillOpacity: chosen.match(1, 0.25)})
-    .add(cm.toggle, {as: chosen, by: "fill"});
+    .add(cm.toggle, {as: chosen, shared: "fill"});
   root.render();
   return renderer.node();
 }

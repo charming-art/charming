@@ -1,7 +1,7 @@
 import * as cm from "../../../../src/index.js";
 import {population} from "./population.js";
 
-// Stacked columns with a shared tip: cm.nearestX with by: "x" selects the whole column of the state
+// Stacked columns with a shared tip: cm.nearestX with shared: "x" selects the whole column of the state
 // nearest the pointer, the other columns fade by hover.match, and one tip lists its ages, in the
 // order of the color scale.
 export async function visInteractionStackedBars() {
@@ -16,7 +16,7 @@ export async function visInteractionStackedBars() {
     .transform(cm.stackY, {order: ages})
     .transform(cm.plane, {y: {tickFormat: "s"}, fill: {legend: true}})
     .add(cm.rect, {fillOpacity: hover.match(1, 0.3)})
-    .add(cm.nearestX, {as: hover, by: "x"})
+    .add(cm.nearestX, {as: hover, shared: "x"})
     .add(cm.tip, {filter: hover, shared: true, anchor: "middle"});
   root.render();
   return renderer.node();

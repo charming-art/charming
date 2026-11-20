@@ -3,8 +3,8 @@ import {register} from "../interaction/registry.js";
 import {originOf} from "../transform/scales.js";
 import {clauseOf, nearestOf, regionOf, same} from "./nearest.js";
 
-// The clause of the rows picked: those of their keys, else of their datums, or with by, those of
-// the values of the channel, such as the series clicked.
+// The clause of the rows picked: those of their keys, else of their datums, or with shared, those
+// of the values of the channel, such as the series clicked.
 function clauseOfPicks(picks) {
   if (!picks.length) return null;
   const [{clause}] = picks;
@@ -17,12 +17,12 @@ function clauseOfPicks(picks) {
 // the interactor by default, or a name given, such as for test's except: a click on a row, within
 // maxDistance pixels of it, selects it alone, or with shift, adds it to the rows selected, or
 // removes it if it's one of them; a click on the row selected alone, or on nothing, or a double-click
-// anywhere, clears them. With
-// by, it selects every row with the same value of a channel, such as by: "fill" for a series. Like
+// anywhere, clears them. With shared, it selects every row that shares the value of a channel with
+// the row clicked, such as shared: "fill" for a series. Like
 // cm.nearest, it picks the rows by their boxes, or in cm.polar, their wedges, and in facets, those
 // of the cell clicked.
 export const toggle = mark((flow, value, {frame, group, index, accessors, options = {}} = {}) => {
-  const {as: selection, by, maxDistance = 4, source = flow._parent} = options;
+  const {as: selection, shared, maxDistance = 4, source = flow._parent} = options;
   if (!selection) return;
   const node = flow._parent;
   const renderer = flow.renderer();
@@ -45,7 +45,7 @@ export const toggle = mark((flow, value, {frame, group, index, accessors, option
   entry.click = (point, {shift}) => {
     const picked = nearestOf(point, entry.regions, [1, 1], maxDistance);
     if (!picked) return false;
-    const [clause, id] = clauseOf(picked, by);
+    const [clause, id] = clauseOf(picked, shared);
     const picks = current();
     const has = picks.some((pick) => same(pick.id, id));
     if (shift) set(has ? picks.filter((pick) => !same(pick.id, id)) : [...picks, {clause, id}]);
