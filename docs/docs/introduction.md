@@ -1,6 +1,6 @@
 # What is Charming?
 
-Charming is a JavaScript library for visualization. Its one model: data flows through transforms into shapes, and flows nest.
+Charming is a JavaScript library for drawing from data, generative art and visualization alike. Its one model: data flows through transforms into shapes, and flows nest. The core draws anything; the vis layer builds charts on it.
 
 ```js
 root
