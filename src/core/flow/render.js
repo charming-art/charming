@@ -1,3 +1,4 @@
+import {measuring} from "../textWidth.js";
 import {Flow} from "./index.js";
 import {indexGroup} from "./indices.js";
 import {concrete, discard, flush, release, replay, reset, tracking} from "./step.js";
@@ -424,7 +425,13 @@ function renderRoot(renderer, children, context, time) {
   }
 }
 
+// Draws the tree with the text measured by its renderer, if it measures text, such as for the
+// margins and the legends of charts.
 function drawTree(context, again) {
+  return measuring(context.renderer, () => drawTreeWith(context, again));
+}
+
+function drawTreeWith(context, again) {
   const {root, renderer} = context;
   const children = root._children;
   offsetsOf = new WeakMap();

@@ -1,6 +1,6 @@
 # Transitions
 
-With the **transition** option of [_cm_.flow](/docs/core/flow#cm-flow), each render animates from what the renderer shows to what the flow draws: the shapes that match update, and the others enter, exit, split or merge. Only the [SVG](/docs/renderers/svg) and [Canvas](/docs/renderers/canvas) renderers support transitions; the others throw an error.
+With the **transition** option of [_cm_.flow](/docs/core/flow#cm-flow), each render animates from what the renderer shows to what the flow draws: the shapes that match update, and the others enter, exit, split or merge. The [SVG](/docs/renderers/svg), [Canvas](/docs/renderers/canvas) and [terminal](/docs/renderers/terminal) renderers support transitions; a renderer that doesn't throws an error.
 
 ```js eval t=example
 const letters = "ABCDEFGHIJKL".split("");

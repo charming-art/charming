@@ -159,7 +159,7 @@ document.body.append(renderer.node());
 
 ## _cm_.point {#cm-point}
 
-Draws dots at **x** and **y** (default `0`), 1 pixel in radius, colored by **stroke** (default black), with **strokeWidth**. On the terminal, a point is one cell, and **stroke0**, **stroke1** and **stroke2** set its character, foreground and background; see [cells](/docs/renderers/terminal#cells).
+Draws dots at **x** and **y** (default `0`), 1 pixel in radius, colored by **stroke** (default black), with **strokeWidth**. On the terminal, a point is one cell, and its **stroke** can be a cell, such as `"cell(@, black, yellow)"`; see [cells](/docs/renderers/terminal#cells).
 
 ```js
 root.data(points).append(cm.point, {x: (d) => d[0], y: (d) => d[1]});
@@ -227,7 +227,7 @@ root.append(cm.clear, {fill: "black"});
 
 ## Clip insets
 
-The channels **clipTop**, **clipRight**, **clipBottom** and **clipLeft** cut a fraction of a primitive's own box from each side, from `0` (default) to `1`: `clipRight: 0.5` shows its left half, and `clipTop: 1` hides it. A text's box is estimated from its characters; a path isn't clipped. In [transitions](/docs/core/transitions), they interpolate, so that `enter: {clipTop: 1}` wipes a bar in from the bottom. Only renderers that clip, SVG and Canvas, draw them.
+The channels **clipTop**, **clipRight**, **clipBottom** and **clipLeft** cut a fraction of a primitive's own box from each side, from `0` (default) to `1`: `clipRight: 0.5` shows its left half, and `clipTop: 1` hides it. A text's box is estimated from its characters; a path isn't clipped. In [transitions](/docs/core/transitions), they interpolate, so that `enter: {clipTop: 1}` wipes a bar in from the bottom. Only renderers that clip, SVG, Canvas and the terminal, draw them.
 
 ```js eval t=example
 const renderer = cm.svg({width: 320, height: 140});
@@ -261,4 +261,4 @@ root.data(d3.range(10)).append(cm.circle, {x: (d) => d * 20, y: 20, r: 5, filter
 
 ## Clipping
 
-The **clip** option of any primitive clips it to the clip of its context, such as the frame of [_cm_.plane](/docs/vis/coordinates), with what's appended to it. It defaults to the context's, such as `cm.plane({clip: true})`: `clip: false` draws one shape outside the frame, and `clip: true` clips one shape in a plane that doesn't. Custom shapes aren't clipped as a whole; the primitives they make are. Only SVG and Canvas clip.
+The **clip** option of any primitive clips it to the clip of its context, such as the frame of [_cm_.plane](/docs/vis/coordinates), with what's appended to it. It defaults to the context's, such as `cm.plane({clip: true})`: `clip: false` draws one shape outside the frame, and `clip: true` clips one shape in a plane that doesn't. Custom shapes aren't clipped as a whole; the primitives they make are. Only SVG, Canvas and the terminal clip.

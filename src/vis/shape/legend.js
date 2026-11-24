@@ -1,3 +1,4 @@
+import {graphemes, lineHeight, room} from "../../core/textWidth.js";
 import {InternSet} from "d3-array";
 import {mark} from "../../core/shape/define.js";
 import {circle} from "../../core/shape/circle.js";
@@ -14,7 +15,8 @@ import {selectionOf} from "../selection.js";
 // The scales that have legends, in order: colors, then radii, then opacities.
 const keys = ["fill", "stroke", "r", "fillOpacity", "strokeOpacity"];
 
-const lineHeight = 14;
+// A line of a legend: 14 pixels, or a line of text of the renderer, such as a row of the terminal.
+const line = () => lineHeight(14);
 const swatchSize = 10;
 const rampHeight = 10;
 
@@ -28,7 +30,8 @@ function fit(value, width) {
   const string = `${value}`;
   // A text that fits exactly, as measured for a margin, isn't shortened by a rounding error.
   if (widthOf(string) <= width + 1e-6) return string;
-  const characters = Array.from(string);
+  // Shortened by characters as seen, so that an emoji keeps its skin tone, and a flag stays whole.
+  const characters = graphemes(string);
   let n = characters.length;
   while (n > 0 && widthOf(`${characters.slice(0, n).join("")}…`) > width) n--;
   return `${characters.slice(0, n).join("")}…`;
@@ -58,7 +61,7 @@ function drawSwatches(flow, x0, y0, {key, scale, label, items, format, options})
   if (live) {
     for (const {d, x, y} of items) {
       const [left, top] = [x0 + x, y0 + y];
-      live.boxes.push({key, d, left, right: left + swatchSize + 4 + widthOf(format(d)), top, bottom: top + lineHeight});
+      live.boxes.push({key, d, left, right: left + swatchSize + 4 + widthOf(format(d)), top, bottom: top + line()});
     }
   }
   flow.data(items).append(rect, {
@@ -88,8 +91,8 @@ function swatches(key, scale, options, maxWidth, maxHeight = Infinity) {
   const {domain} = scale;
   const formatValue = typeof options.tickFormat === "function" ? options.tickFormat : (d) => `${d}`;
   const label = labelOf(scale, options, maxWidth);
-  const top = label == null ? 0 : lineHeight;
-  const fitting = Math.max(1, Math.floor((maxHeight - top) / lineHeight));
+  const top = label == null ? 0 : line();
+  const fitting = Math.max(1, Math.floor((maxHeight - top) / line()));
   const columns = Math.max(1, Math.ceil(domain.length / fitting));
   const rows = Math.max(1, Math.ceil(domain.length / columns));
   // The columns are as wide as their labels; if they're wider than the room, they share it, each
@@ -107,12 +110,12 @@ function swatches(key, scale, options, maxWidth, maxHeight = Infinity) {
   let x = 0;
   for (let i = 0; i < domain.length; i += rows) {
     const column = domain.slice(i, i + rows);
-    column.forEach((d, j) => items.push({d, x, y: top + j * lineHeight}));
+    column.forEach((d, j) => items.push({d, x, y: top + j * line()}));
     x += swatchSize + 4 + Math.max(...column.map((d) => widthOf(format(d)))) + 12;
   }
   return {
     width: Math.max(titleWidth(label), x - 12, 0),
-    height: top + Math.min(rows, domain.length) * lineHeight,
+    height: top + Math.min(rows, domain.length) * line(),
     draw(flow, x0, y0) {
       drawSwatches(flow, x0, y0, {key, scale, label, items, format, options});
     },
@@ -149,7 +152,7 @@ function ramp(key, scale, options, maxWidth) {
   const [d0, d1] = [scale.domain[0], scale.domain[scale.domain.length - 1]];
   const opacity = key.endsWith("Opacity");
   const label = labelOf(scale, options, maxWidth);
-  const top = label == null ? 0 : lineHeight;
+  const top = label == null ? 0 : line();
   const width = Math.max(0, Math.min(options.width ?? 240, maxWidth));
   const count = typeof options.ticks === "number" ? options.ticks : Math.max(2, width / 50);
   const ticks = ticksOf(s, options, count);
@@ -161,7 +164,7 @@ function ramp(key, scale, options, maxWidth) {
   const alignOf = (d) => (at(d) <= 0.5 ? "start" : at(d) >= width - 0.5 ? "end" : "center");
   return {
     width: Math.max(titleWidth(label), width),
-    height: top + rampHeight + 4 + lineHeight,
+    height: top + rampHeight + 4 + line(),
     draw(flow, x0, y0) {
       if (label != null) flow.datum(label).append(text, {...title, text: label, x: x0, y: y0});
       flow.data(slices).append(rect, {
@@ -193,7 +196,7 @@ function ramp(key, scale, options, maxWidth) {
 function sizes(key, scale, options, maxWidth) {
   const s = scaleOf(scale);
   const label = labelOf(scale, options, maxWidth);
-  const top = label == null ? 0 : lineHeight;
+  const top = label == null ? 0 : line();
   const count = typeof options.ticks === "number" ? options.ticks : 3;
   const ticks = ticksOf(s, options, count).filter((d) => s(d) > 0);
   const format = formatOf(s, options, count);
@@ -216,7 +219,7 @@ function sizes(key, scale, options, maxWidth) {
   }
   // The row is as tall as the largest circle, with its stroke, or a line of text.
   const radius = Math.max(0, ...items.map(({r}) => r));
-  const row = Math.max(2 * radius + 2, lineHeight);
+  const row = Math.max(2 * radius + 2, line());
   return {
     width: Math.max(titleWidth(label), width),
     height: top + row,
@@ -251,7 +254,7 @@ function swatchRow(key, scale, options, maxWidth) {
   const formatValue = typeof options.tickFormat === "function" ? options.tickFormat : (d) => `${d}`;
   const format = (d) => fit(formatValue(d), maxWidth - swatchSize - 4);
   const label = labelOf(scale, options, maxWidth);
-  const top = label == null ? 0 : lineHeight;
+  const top = label == null ? 0 : line();
   const widths = domain.map((d) => swatchSize + 4 + widthOf(format(d)));
   // The swatches side by side, wrapping past a width.
   const wrap = (limit) => {
@@ -260,7 +263,7 @@ function swatchRow(key, scale, options, maxWidth) {
     domain.forEach((d, i) => {
       const w = widths[i];
       if (x > 0 && x + w > limit) [x, row] = [0, row + 1];
-      items.push({d, x, y: top + row * lineHeight});
+      items.push({d, x, y: top + row * line()});
       width = Math.max(width, x + w);
       x += w + 12;
     });
@@ -281,7 +284,7 @@ function swatchRow(key, scale, options, maxWidth) {
   }
   return {
     width: Math.max(titleWidth(label), width),
-    height: top + rows * lineHeight,
+    height: top + rows * line(),
     draw(flow, x0, y0) {
       drawSwatches(flow, x0, y0, {key, scale, label, items, format, options});
     },
@@ -296,7 +299,7 @@ function rampY(key, scale, options, maxWidth) {
   const [d0, d1] = [scale.domain[0], scale.domain[scale.domain.length - 1]];
   const opacity = key.endsWith("Opacity");
   const label = labelOf(scale, options, maxWidth);
-  const top = label == null ? 0 : lineHeight + 4;
+  const top = label == null ? 0 : line() + 4;
   const height = Math.max(0, options.height ?? 120);
   const count = typeof options.ticks === "number" ? options.ticks : Math.max(2, height / 35);
   const ticks = ticksOf(s, options, count);
@@ -337,7 +340,7 @@ function rampY(key, scale, options, maxWidth) {
 function sizesY(key, scale, options, maxWidth) {
   const s = scaleOf(scale);
   const label = labelOf(scale, options, maxWidth);
-  const top = label == null ? 0 : lineHeight;
+  const top = label == null ? 0 : line();
   const count = typeof options.ticks === "number" ? options.ticks : 3;
   const ticks = ticksOf(s, options, count).filter((d) => s(d) > 0);
   const format = formatOf(s, options, count);
@@ -346,7 +349,7 @@ function sizesY(key, scale, options, maxWidth) {
   let y = 0;
   for (const d of ticks) {
     const r = s(d);
-    const h = Math.max(2 * r, lineHeight);
+    const h = Math.max(2 * r, line());
     items.push({d, r, y: y + h / 2});
     y += h + 4;
   }
@@ -415,11 +418,11 @@ function topBlocks(entries, scales, maxWidth) {
 }
 
 // The height of the legends at the top of a chart, for its default top margin: they start 3px from
-// the top, and leave a gap over what's under them.
+// the top, or a step of the renderer's resolution, and leave a gap over what's under them.
 function legendsHeight(scales, legends, maxWidth) {
   const entries = keys.filter((key) => key in legends).map((key) => [key, legends[key]]);
   const [, height] = rowsOf(topBlocks(entries, scales, maxWidth), maxWidth);
-  return height ? 3 + height + legendGap : 0;
+  return height ? room(3, "y") + height + legendGap : 0;
 }
 
 // The width of the legends on the right of a chart, for its right margin: their columns, one legend
@@ -504,7 +507,7 @@ function drawLegend(flow, value, {scales = {}, frame, guides, index = 0, accesso
   const [ox, oy] = at?.origin ?? [0, 0];
   const right = polar ? frame.cx + frame.outerRadius : (frame?.right ?? width);
   const left = at ? at.left : (frame?.left ?? 3);
-  const top = at ? at.top : 3;
+  const top = at ? at.top : room(3, "y");
   const x0 = at ? at.x : (guides?.legendX ?? right + 12);
   const y0 = at ? at.y0 : polar ? frame.cy - frame.outerRadius : (frame?.top ?? 3);
   const y1 = at ? at.y1 : polar ? frame.cy + frame.outerRadius : (frame?.bottom ?? height);

@@ -366,6 +366,14 @@ test("cm.legend shortens swatch labels that are wider than the margin", () => {
   assert.ok(+label.getAttribute("x") + widthOf(label.textContent) <= 400 + 1e-6);
 });
 
+test("cm.legend shortens labels by characters as seen, keeping an emoji's skin tone", () => {
+  for (const n of [9, 10, 11, 12]) {
+    const node = margin([{v: 1, k: "👍🏽".repeat(20)}], {fill: (d) => d.k}, 10 * n);
+    const label = Array.from(node.querySelectorAll("text")).find((t) => t.textContent.startsWith("👍"));
+    assert.strictEqual(label.textContent.replaceAll("👍🏽", ""), "…");
+  }
+});
+
 test("cm.plane draws the legends of the scales given legend true, with their options", () => {
   const chart = (plane, add = (flow) => flow) => {
     const renderer = cm.svg({width: 400, height: 200});

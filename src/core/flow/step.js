@@ -1,3 +1,4 @@
+import {measuring} from "../textWidth.js";
 import {own} from "../node.js";
 
 // A step of a flow: what a builder records, such as the transform of flow.transform, to run once
@@ -241,13 +242,14 @@ function shift(context) {
 }
 
 // Runs a step. A step built with the flow records its reads afresh; one built as another runs reads
-// on behalf of that one.
+// on behalf of that one. It measures text with the renderer of its flow, if it measures text, such
+// as for the margins of a chart, whenever it runs.
 function runStep(s) {
   const {context, tracked} = s;
   s.state = "running";
   context.depth++;
   try {
-    s.value = tracked ? tracking(s, s.run) : s.run();
+    s.value = measuring(context.renderer, () => (tracked ? tracking(s, s.run) : s.run()));
     s.state = "done";
   } catch (error) {
     s.value = error;

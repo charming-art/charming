@@ -145,7 +145,11 @@ test("cm.spreadY with chunk groups the rows of each band, chunk at a time, in se
     value.y1,
     [0, 0, 0, 1, 0].map((s) => slot(s) + slot.bandwidth()),
   );
-  assert.deepStrictEqual(hints.y, {domain: [0, 1], chunk: 2});
+  // The slots are recorded as bands are, for a renderer to snap, not as a band, so the axis has no
+  // categories.
+  const slots = {domain: [0, 1], paddingInner: 0.1, paddingOuter: 0.1, align: 0.5};
+  assert.deepStrictEqual(hints.y, {domain: [0, 1], chunk: 2, slots});
+  assert.strictEqual(hints.y.band, undefined);
   assert.ok(hints.x.band);
 });
 

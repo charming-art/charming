@@ -3,7 +3,7 @@ import {scaleOf} from "../transform/scales.js";
 // The helpers shared by the axes of cm.plane and cm.polar.
 
 import {font} from "../font.js";
-import {textWidth} from "../../core/textWidth.js";
+import {lineHeight, textWidth} from "../../core/textWidth.js";
 
 export {font};
 
@@ -18,8 +18,19 @@ export const titleGap = 6;
 
 // The room of the title of an axis past what the axis draws, its gap and a line of text; and half a
 // tick label, which may reach past the end of an axis, or stands for one without tick labels.
-export const titleRoom = titleGap + font.fontSize;
-export const halfLabel = font.fontSize / 2;
+// The height of a line of text of the axes: the font size, or a line of text of the renderer, if it
+// lays lines out, such as a row of the terminal, so that margins fit text as it's drawn.
+export function textHeight() {
+  return lineHeight(font.fontSize);
+}
+
+export function titleRoom() {
+  return titleGap + textHeight();
+}
+
+export function halfLabel() {
+  return textHeight() / 2;
+}
 
 // How far an axis reaches from the plot, across it: its tick marks, then, if any of its labels
 // shows, the padding and the size of the labels across the axis, rotated by radians, with the pad
@@ -28,7 +39,7 @@ export const halfLabel = font.fontSize / 2;
 export function reachOf(labels, {tickSize, tickPadding, radians, pad, across}) {
   const shown = labels.filter((label) => `${label ?? ""}` !== "");
   if (!shown.length) return tickSize;
-  const size = Math.max(...shown.map((label) => across(widthOf(label), font.fontSize, radians)));
+  const size = Math.max(...shown.map((label) => across(widthOf(label), textHeight(), radians)));
   return tickSize + tickPadding + pad + size;
 }
 

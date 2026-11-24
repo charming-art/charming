@@ -11,10 +11,21 @@ function isNone(value) {
   return /^none$/i.test(value);
 }
 
-// Whether a value is a CSS color, including none and currentColor.
+// The functions that write paints d3-color doesn't read, which a renderer reads, registered with
+// paintFunction, such as the terminal's cell(…). Other strings that look like calls, such as the
+// field "GDP(USD)", aren't colors; neither are CSS's newer color functions, such as oklch(…), which
+// renderers can't yet turn into RGB.
+const paintFunctions = new Set();
+
+export function paintFunction(name) {
+  paintFunctions.add(name.toLowerCase());
+}
+
+// Whether a value is a color, including none and currentColor, or a paint function.
 export function isColor(value) {
   value = `${value}`.toLowerCase().trim();
-  return value === "none" || value === "currentcolor" || d3Color(value) !== null;
+  if (value === "none" || value === "currentcolor" || d3Color(value) !== null) return true;
+  return paintFunctions.has(/^([a-z][\w-]*)\(.*\)$/s.exec(value)?.[1]);
 }
 
 export function rgba(value) {

@@ -32,7 +32,7 @@ const barX =
       x1: (d) => scaleX(d),
       y: 0,
       y1: -height - 1,
-      stroke: {ch: ":"},
+      stroke: "cell(:)",
     });
 
     axis.datum(0).append(cm.link, {
@@ -40,7 +40,7 @@ const barX =
       x1: width,
       y: 0,
       y1: 0,
-      stroke: {ch: "-"},
+      stroke: "cell(-)",
     });
 
     axis.append(cm.text, {
@@ -56,7 +56,7 @@ const barX =
       y: Y.map((y) => y * step),
       width: X.map(scaleX),
       height: step - 1,
-      fill: (_, i) => ({ch: "#", fg: colors[i % colors.length]}),
+      fill: (_, i) => `cell(#, ${colors[i % colors.length]})`,
     });
   };
 
@@ -90,10 +90,11 @@ export function terminalBar() {
         );
 
       // Annotation.
-      root.append(cm.figlet, {
+      root.append(cm.text, {
         x: marginX + plotWidth,
         y: marginY + plotHeight,
         text: "2023",
+        fontFamily: "figlet",
         textBaseline: "bottom",
         textAlign: "end",
       });

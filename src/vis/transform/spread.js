@@ -108,11 +108,14 @@ function spreadSlots(context, padding, chunk, [key, key1, other]) {
   const V1 = S.map((s, i) => V0[i] + size(i) * scale.bandwidth());
   const newValue = {...value, [key]: V0, [key1]: V1};
   // Chunks aren't categories, so a new spread of chunks records no band: on y, they're stacked up
-  // from the baseline like values. A nested spread keeps the band of its parents for the axes.
+  // from the baseline like values. Its slots are recorded instead, laid out as bands are, so that
+  // a renderer that draws in coarse steps can snap them. A nested spread keeps the band of its
+  // parents for the axes.
   const name = hints[key]?.scale;
+  const slots = {domain: range(k), ...padding};
   const newHints = nested
     ? hints
-    : {...hints, [key]: {...(name !== undefined && {scale: name}), domain: [0, 1], chunk}};
+    : {...hints, [key]: {...(name !== undefined && {scale: name}), domain: [0, 1], chunk, slots}};
   return {...context, value: newValue, hints: newHints};
 }
 

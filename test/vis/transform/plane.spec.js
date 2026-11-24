@@ -214,11 +214,15 @@ test("cm.plane keeps colors that are already colors, like an identity scale", ()
   ];
   const {fill} = encoded(data, {x: "genre", y: 1, fill: "color"});
   assert.deepStrictEqual(fill, ["steelblue", "orange"]);
-  const {stroke} = encoded(data, {x: "genre", y: 1, stroke: (d) => ({ch: "#", fg: d.color})});
-  assert.deepStrictEqual(stroke, [
-    {ch: "#", fg: "steelblue"},
-    {ch: "#", fg: "orange"},
-  ]);
+  // So are paints written like CSS functions, such as the cells of the terminal renderer.
+  const {stroke} = encoded(data, {x: "genre", y: 1, stroke: (d) => `cell(#, ${d.color})`});
+  assert.deepStrictEqual(stroke, ["cell(#, steelblue)", "cell(#, orange)"]);
+});
+
+test("cm.plane scales a field named like a call, such as GDP(USD)", () => {
+  const data = [{"GDP(USD)": "high"}, {"GDP(USD)": "low"}];
+  const {fill} = encoded(data, {x: "GDP(USD)", y: 1, fill: "GDP(USD)"});
+  assert.deepStrictEqual(fill, ["#5470c6", "#91cc75"]);
 });
 
 test("cm.plane colors equal dates with the same color", () => {

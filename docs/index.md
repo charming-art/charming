@@ -651,7 +651,7 @@ document.body.append(sunflower.node(), columns.node());
 
 The renderers:
 - **SVG and Canvas** draw charts, with transitions and interaction. Vega has SVG and Canvas renderers too.
-- **Terminal** draws [characters in cells](/examples/terminal-bars).
+- **Terminal** draws [characters in cells](/docs/renderers/terminal), and [charts](/examples/terminal-chart) in pixels, with [transitions](/examples/terminal-bar-chart-race).
 
 Charming began as a creative-coding library, and its terminal renderer comes from [Charming.py](https://github.com/charming-art/charming-py), for ASCII art.
 

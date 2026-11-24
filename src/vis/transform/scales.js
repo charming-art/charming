@@ -87,11 +87,8 @@ export function isNumeric(values) {
   return typeof values?.find((d) => d != null) === "number";
 }
 
-// Like Plot, values that are already colors aren't scaled, and neither are objects such as
-// the cells of the terminal renderer, {ch, fg}.
+// Like Plot, values that are already colors aren't scaled.
 function isIdentity(values) {
-  const v = values.find((d) => d != null);
-  if (typeof v === "object" && !(v instanceof Date)) return true;
   return values.every((d) => d == null || (typeof d === "string" && isColor(d)));
 }
 

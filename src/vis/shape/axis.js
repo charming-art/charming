@@ -17,6 +17,7 @@ import {
   scaleOf,
   ticksOf,
   titleGap,
+  textHeight,
   titleRoom,
   widthOf,
 } from "./axisUtils.js";
@@ -88,7 +89,7 @@ function extent(record, options, side, axis) {
   for (const d of ticks) {
     const label = `${format(d) ?? ""}`;
     if (label === "") continue;
-    const [x0, x1, y0, y1] = boxOf(widthOf(label), font.fontSize, radians, rotate.textAlign, rotate.textBaseline);
+    const [x0, x1, y0, y1] = boxOf(widthOf(label), textHeight(), radians, rotate.textAlign, rotate.textBaseline);
     const [a, b] = isX ? [x0, x1] : [y0, y1];
     start = Math.max(start, lo - (P(d) + a));
     end = Math.max(end, P(d) + b - hi);
@@ -106,8 +107,11 @@ export function extentY(y, options = {}, side = "left") {
 
 // Whether the title of an axis of y is turned to read along it: at its middle, or at its top under
 // a legend at the top of the chart, which leaves the top to the legend.
-export function turnedY(labelAnchor, topLegend) {
-  return labelAnchor === "center" || (labelAnchor === "top" && topLegend);
+// Whether the title of y is turned to read along its axis: at its middle, or at its top under a
+// legend at the top of the chart. On a renderer that can't turn text, upright, such as the terminal,
+// whose characters stand in cells, it's level, at the top unless at the bottom.
+export function turnedY(labelAnchor, topLegend, upright = false) {
+  return !upright && (labelAnchor === "center" || (labelAnchor === "top" && topLegend));
 }
 
 // What the axes of a chart draw past its frame at the top and on the right, by the guides of its
@@ -123,15 +127,15 @@ export function outerReach(scales, guides, frame) {
   const anchorsY = (y && guides?.y?.anchors) || [];
   const reachX = anchorsX.includes("top") ? extentX(x, guides.x, "top").reach : 0;
   let top = reachX;
-  if (anchorsX[0] === "top" && titled(x, "x", guides.x)) top += titleRoom;
+  if (anchorsX[0] === "top" && titled(x, "x", guides.x)) top += titleRoom();
   let right = anchorsY.includes("right") ? extentY(y, guides.y, "right").reach : 0;
   if (anchorsY.length) {
     const {labelAnchor = scaleOf(y).ticks ? "top" : "center"} = guides.y;
-    const turned = turnedY(labelAnchor, hasTopLegend(guides, scales));
-    if (turned && anchorsY[0] === "right" && titled(y, "y", guides.y, true)) right += titleRoom;
-    if (!turned && labelAnchor === "top" && titled(y, "y", guides.y)) {
-      const past = reachX || halfLabel;
-      top = Math.max(top, past + titleRoom);
+    const turned = turnedY(labelAnchor, hasTopLegend(guides, scales), guides.y.upright);
+    if (turned && anchorsY[0] === "right" && titled(y, "y", guides.y, true)) right += titleRoom();
+    if (!turned && labelAnchor !== "bottom" && titled(y, "y", guides.y)) {
+      const past = reachX || halfLabel();
+      top = Math.max(top, past + titleRoom());
     }
   }
   return {top, right};
@@ -306,7 +310,7 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
   // leaves the top to the legend.
   const labelAnchor =
     maybeKeyword(options.labelAnchor, "labelAnchor", ["top", "center", "bottom"]) ?? (scale.ticks ? "top" : "center");
-  const turn = turnedY(labelAnchor, hasTopLegend(guides, scales));
+  const turn = turnedY(labelAnchor, hasTopLegend(guides, scales), flow.renderer()._props.upright);
   const label = labelOf(y, scale, "y", options, turn);
   if (label == null || frame?.nested) return;
   if (!turn) {
@@ -314,7 +318,7 @@ export const axisY = mark((flow, value, {scales = {}, frame, titles, guides, opt
     // past it, or past the tick labels of an axis of x on that side, in the row of its title.
     const isBottom = labelAnchor === "bottom";
     const side = isBottom ? "bottom" : "top";
-    const past = x && guides?.x?.anchors?.includes(side) ? extentX(x, guides.x, side).reach : halfLabel;
+    const past = x && guides?.x?.anchors?.includes(side) ? extentX(x, guides.x, side).reach : halfLabel();
     flow.datum(label).append(text, {
       ...font,
       ...tint,

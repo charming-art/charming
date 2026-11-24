@@ -2,7 +2,7 @@ import {CELL_SIZE} from "./constant.js";
 
 export function terminal$toString() {
   let string = "";
-  const {width: cols, height: rows, mode} = this._props;
+  const {cols, rows, mode} = this._props;
   const buffer = this._buffer;
   for (let j = 0; j < rows; j++) {
     if (j !== 0) string += "\n";

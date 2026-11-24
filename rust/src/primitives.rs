@@ -1,8 +1,5 @@
 extern crate wasm_bindgen;
-use crate::{
-    backend::Backend,
-    globals::{Shape, Vertex},
-};
+use crate::{backend::Backend, globals::Shape};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -12,74 +9,57 @@ impl Backend {
     }
 
     pub fn point(&mut self, x: f64, y: f64) {
-        let v: Vertex = Vertex {
-            color: self.stroke_color,
-            x,
-            y,
-        };
-        self.shapes.push(Shape {
-            vertices: vec![v],
-            matrix: self.mode_view,
-            is_closed: false,
-            has_fill: false,
-            has_stroke: self.has_stroke,
-            fill_color: self.fill_color,
-        });
+        self.push_shape(vec![x], vec![y], false, false);
     }
+
     pub fn line(&mut self, x: f64, y: f64, x1: f64, y1: f64) {
-        let v: Vertex = Vertex {
-            color: self.stroke_color,
-            x,
-            y,
-        };
-        let v1: Vertex = Vertex {
-            color: self.stroke_color,
-            x: x1,
-            y: y1,
-        };
-        self.shapes.push(Shape {
-            vertices: vec![v, v1],
-            matrix: self.mode_view,
-            is_closed: false,
-            has_fill: false,
-            has_stroke: self.has_stroke,
-            fill_color: self.fill_color,
-        })
+        self.push_shape(vec![x, x1], vec![y, y1], false, false);
     }
+
+    // A rect covers the cells whose centers it contains: x: 1, width: 3 covers columns 1 to 3.
     pub fn rect(&mut self, x: f64, y: f64, width: f64, height: f64) {
         if width == 0.0 || height == 0.0 {
             return;
         }
-        let dx: f64 = width - 1.0;
-        let dy: f64 = height - 1.0;
-        let v: Vertex = Vertex {
-            color: self.stroke_color,
-            x,
-            y,
+        let (x0, x1) = (x.min(x + width), x.max(x + width));
+        let (y0, y1) = (y.min(y + height), y.max(y + height));
+        self.push_shape(vec![x0, x1, x1, x0], vec![y0, y0, y1, y1], true, true);
+    }
+
+    // A polygon or a polyline: rings of points separated by NaN, such as a donut's outer and
+    // inner rings, filled even-odd.
+    pub fn polygon(&mut self, xs: &[f64], ys: &[f64], closed: bool) {
+        if xs.is_empty() {
+            return;
+        }
+        self.push_shape(xs.to_vec(), ys.to_vec(), closed, closed);
+    }
+}
+
+impl Backend {
+    fn push_shape(&mut self, xs: Vec<f64>, ys: Vec<f64>, is_closed: bool, can_fill: bool) {
+        let stroke = if self.has_stroke {
+            Some(self.stroke_color)
+        } else {
+            None
         };
-        let v1: Vertex = Vertex {
-            color: self.stroke_color,
-            x: x + dx,
-            y,
+        let fill = if can_fill && self.has_fill {
+            Some(self.fill_color)
+        } else {
+            None
         };
-        let v2: Vertex = Vertex {
-            color: self.stroke_color,
-            x: x + dx,
-            y: y + dy,
-        };
-        let v3: Vertex = Vertex {
-            color: self.stroke_color,
-            x,
-            y: y + dy,
-        };
+        if stroke.is_none() && fill.is_none() {
+            return;
+        }
         self.shapes.push(Shape {
-            vertices: vec![v, v1, v2, v3],
+            xs,
+            ys,
             matrix: self.mode_view,
-            is_closed: true,
-            has_fill: self.has_fill,
-            has_stroke: self.has_stroke,
-            fill_color: self.fill_color,
-        })
+            is_closed,
+            stroke,
+            fill,
+            clips: self.clips.clone(),
+        });
     }
 }
 
@@ -92,8 +72,8 @@ mod tests {
     fn should_add_point() {
         let mut backend: Backend = Backend::new(10, 10);
         backend.point(0.0, 0.0);
-        assert_eq!(backend.shapes[0].vertices[0].x, 0.0);
-        assert_eq!(backend.shapes[0].vertices[0].y, 0.0);
+        assert_eq!(backend.shapes[0].xs[0], 0.0);
+        assert_eq!(backend.shapes[0].ys[0], 0.0);
     }
 
     #[test]
@@ -105,5 +85,13 @@ mod tests {
         assert_eq!(backend.shapes.len(), 0);
         assert_eq!(backend.mode_view[2], 2.0);
         assert_eq!(backend.mode_view[5], 3.0);
+    }
+
+    #[test]
+    fn should_skip_shapes_without_stroke_or_fill() {
+        let mut backend: Backend = Backend::new(10, 10);
+        backend.no_stroke();
+        backend.polygon(&[0.0, 5.0, 5.0], &[0.0, 0.0, 5.0], true);
+        assert_eq!(backend.shapes.len(), 0);
     }
 }

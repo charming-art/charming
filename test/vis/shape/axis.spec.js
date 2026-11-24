@@ -2,6 +2,7 @@ import assert from "node:assert";
 import * as d3 from "d3";
 import {test, vi} from "vitest";
 import * as cm from "../../../src/index.js";
+import {turnedY} from "../../../src/vis/shape/axis.js";
 import {widthOf} from "../../../src/vis/shape/axisUtils.js";
 import {assertInDelta} from "../../helpers.js";
 
@@ -876,4 +877,16 @@ test("the axes of cm.polar throw for an anchor they don't have: inner or outer f
   assert.throws(() => chart({x: {anchor: "oute"}}), /invalid anchor: oute/);
   assert.throws(() => chart({y: {anchor: "left"}}), /invalid anchor: left/);
   chart({x: {anchor: "Inner"}});
+});
+
+test("turnedY(labelAnchor, topLegend) turns a title of y at its middle, or at its top under a legend", () => {
+  assert.strictEqual(turnedY("center", false), true);
+  assert.strictEqual(turnedY("top", true), true);
+  assert.strictEqual(turnedY("top", false), false);
+  assert.strictEqual(turnedY("bottom", true), false);
+});
+
+test("turnedY(labelAnchor, topLegend, upright) keeps the title level on a renderer that can't turn text", () => {
+  assert.strictEqual(turnedY("center", false, true), false);
+  assert.strictEqual(turnedY("top", true, true), false);
 });

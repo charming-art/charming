@@ -14,10 +14,52 @@ const widths = {
 
 const pictographic = /\p{Extended_Pictographic}/u;
 
-// The width of a text at a font size, estimated like Plot's from the widths of its characters, so
-// that it's the same in every environment, such as for the margins of axes and the box of a text.
+const segmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter() : null;
+
+// The characters of a string as seen, such as an emoji with its skin tone, or a flag, rather than
+// its code points.
+export function graphemes(string) {
+  if (segmenter) return Array.from(segmenter.segment(string), (d) => d.segment);
+  return Array.from(string);
+}
+
+// The renderer of the flow being drawn, if it measures text itself, such as the terminal, whose
+// characters are a cell each: then text is measured as it draws it.
+let measurer = null;
+
+// Draws with text measured by the renderer, if it measures text, and room of its resolution, if it
+// has one, while draw runs.
+export function measuring(renderer, draw) {
+  const previous = measurer;
+  measurer = renderer ?? null;
+  try {
+    return draw();
+  } finally {
+    measurer = previous;
+  }
+}
+
+// The width of a text at a font size: as the renderer being drawn measures it, if it does, else
+// estimated like Plot's from the widths of its characters, so that it's the same in every
+// environment, such as for the margins of axes and the box of a text.
 export function textWidth(value, fontSize) {
+  if (typeof measurer?.textWidth === "function") return measurer.textWidth(`${value}`, fontSize);
   let sum = 0;
   for (const c of `${value}`) sum += widths[c] ?? (pictographic.test(c) ? 120 : widths.e);
   return (sum * fontSize) / 100;
+}
+
+// The height of a line of text: as the renderer being drawn lays its text out, if it does, such as
+// a row of the terminal, else the height given, so that lines of text, such as those of a legend,
+// are the rows the renderer draws.
+export function lineHeight(height) {
+  return typeof measurer?.lineHeight === "function" ? measurer.lineHeight(height) : height;
+}
+
+// Room of px pixels along an axis, "x" or "y", such as the gap between an axis and the edge of a
+// chart, or a step of the resolution of the renderer being drawn, if it's larger, such as a cell of
+// the terminal, so that the room shows.
+export function room(px, axis) {
+  const step = measurer?._props?.resolution?.[axis === "x" ? 0 : 1];
+  return step > px ? step : px;
 }

@@ -1,14 +1,13 @@
-import {cfb} from "./cfb.js";
-import {strokeOf} from "./color.js";
+import {paint} from "./paint.js";
 
-export function terminal$rect({x, y, width, height, fill, ...rest}) {
-  const stroke = strokeOf(rest);
-
-  if (!stroke) this._backend.noStroke();
-  else this._backend.stroke(...cfb(stroke));
-
-  if (!fill) this._backend.noFill();
-  else this._backend.fill(...cfb(fill));
-
-  this._backend.rect(x, y, width, height);
+export function terminal$rect({x, y, width, height, rotate, anchor, ...options}) {
+  const backend = this._backend;
+  if (!paint(this, options)) return;
+  if (anchor === "center") ((x -= width / 2), (y -= height / 2));
+  if (!rotate) return backend.rect(x, y, width, height);
+  backend.pushMatrix();
+  backend.translate(x + width / 2, y + height / 2);
+  backend.rotate(rotate);
+  backend.rect(-width / 2, -height / 2, width, height);
+  backend.popMatrix();
 }

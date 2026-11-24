@@ -289,14 +289,17 @@ test("a render during a transition starts from the marks as they are shown", () 
   assert.deepStrictEqual(rects(renderer), [[0, 150, 20, 50]]);
 });
 
-test("transitions draw on Canvas too, and other renderers throw an error", () => {
+test("transitions draw on Canvas and the terminal too, and renderers that can't erase throw an error", () => {
   const canvas = cm.canvas({width: 100, height: 100, dpi: 1});
   const root = cm.flow({transition: true}).renderer(canvas);
   root.data([0]).append(cm.rect, {x: 0, y: 0, width: 10, height: 10});
   assert.doesNotThrow(() => root.render());
   const terminal = cm.flow({transition: true}).renderer(cm.terminal({cols: 10, rows: 10}));
-  terminal.data([0]).append(cm.rect, {x: 0, y: 0, width: 1, height: 1});
-  assert.throws(() => terminal.render(), /doesn't support transitions/);
+  terminal.data([0]).append(cm.rect, {x: 0, y: 0, width: 1, height: 1, fill: "cell(#)"});
+  assert.doesNotThrow(() => terminal.render());
+  const plain = cm.flow({transition: true}).renderer({node() {}, rect() {}});
+  plain.data([0]).append(cm.rect, {x: 0, y: 0, width: 1, height: 1});
+  assert.throws(() => plain.render(), /doesn't support transitions/);
 });
 
 test("transitions on SVG update the same elements from frame to frame", () => {

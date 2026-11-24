@@ -111,7 +111,7 @@ In addition to high performance, Charming makes **ASCII art** accessible to arti
       .append(cm.point, {
         x: (_, i) => i,
         y: 0,
-        stroke: (heat) => (heat === 0 ? null : {ch: randomChar(), bg: d3.interpolateCool(heat / rows)}),
+        stroke: (heat) => (heat === 0 ? null : `cell(${randomChar()}, , ${d3.interpolateCool(heat / rows)})`),
       });
 
     root.render();
@@ -167,7 +167,7 @@ function draw() {
     .append(cm.point, {
       x: (_, i) => i,
       y: 0,
-      stroke: (heat) => (heat === 0 ? null : {ch: randomChar(), bg: d3.interpolateCool(heat / rows)}),
+      stroke: (heat) => (heat === 0 ? null : `cell(${randomChar()}, , ${d3.interpolateCool(heat / rows)})`),
     });
 
   root.render();

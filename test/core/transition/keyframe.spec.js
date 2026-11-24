@@ -208,7 +208,8 @@ test("a render with transitions off stops a sequence of keyframes", async () => 
 
 test("a sequence whose playback fails to start doesn't leave the flow stuck", async () => {
   const renderer = cm.svg({width: 200, height: 200});
-  const root = cm.flow({transition: {duration: 160, ease: "linear"}}).renderer(cm.terminal({cols: 10, rows: 10}));
+  // A renderer that can't erase, so the sequence fails to start.
+  const root = cm.flow({transition: {duration: 160, ease: "linear"}}).renderer({node() {}, rect() {}});
   root
     .data([0, 100])
     .append(cm.keyframe)

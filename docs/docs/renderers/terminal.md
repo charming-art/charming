@@ -12,7 +12,7 @@ root
   .append(cm.point, {
     x: (t) => 10 * Math.cos(t) * Math.cos(t * 3),
     y: (t) => 10 * Math.sin(t) * Math.cos(t * 3),
-    stroke: {ch: "🌟", wide: true},
+    stroke: "cell(🌟)",
   });
 
 root.render();
@@ -23,11 +23,13 @@ document.body.append(renderer.node());
 
 Returns a renderer that draws a terminal. Options:
 
+- **units** — the units of the shapes: `"cells"` (default), where `x: 1` is the second column, for ASCII art, or `"pixels"`, for [charts](#charts).
 - **cols**, **rows** — the size of the grid in cells. If not specified, they're computed from **width** and **height**.
-- **width**, **height** — the size in pixels used to compute the grid (default `640` and `480`).
+- **width**, **height** — the size, in pixels, from which the grid is computed (default `640` and `480`): by the size of a character as shown in cell units, or by **cellWidth** and **cellHeight** in pixel units.
+- **cellWidth**, **cellHeight** — in pixel units, the size of a cell in pixels (default `6` and `12`), that of a 10px character, the size the [vis layer](/docs/vis/encode) measures text at.
 - **mode** — `"single"` (default) or `"double"`. In double mode, each cell is two characters wide, so wide characters such as emoji and CJK line up. A normal character is drawn twice to fill the cell.
 - **fontFamily** — the font of the cells (default `"courier-new, courier, monospace"`).
-- **fontSize** — the font size in pixels (default `15`).
+- **fontSize** — the font size in pixels, how large the cells are shown (default `15`).
 - **fontWeight** — the font weight (default `"normal"`).
 
 ```js
@@ -36,60 +38,59 @@ const renderer = cm.terminal({cols: 80, rows: 24});
 document.body.append(renderer.node());
 ```
 
-Positions and sizes are in cells: `x: 1` is the second column. [_cm_.fit](/docs/core/transforms#cm-fit) maps to the grid. The terminal doesn't clip or support [transitions](/docs/core/transitions).
+In cell units, [_cm_.fit](/docs/core/transforms#cm-fit) maps to the grid. A shape covers the cells whose centers it contains, so a rect at `x: 1` with `width: 3` covers columns 1 to 3. A shape smaller than a cell, such as the dot of a scatterplot, is drawn in one cell, and a shape thinner than one, such as a narrow bar, by its edges.
 
-The terminal renderer draws [point](/docs/core/shapes#cm-point), [link](/docs/core/shapes#cm-link), [rect](/docs/core/shapes#cm-rect), [text](/docs/core/shapes#cm-text), [figlet](#cm-figlet), [clear](/docs/core/shapes#cm-clear) and [g](/docs/core/shapes#cm-g).
+The terminal renderer draws every shape: [point](/docs/core/shapes#cm-point), [link](/docs/core/shapes#cm-link), [rect](/docs/core/shapes#cm-rect), [circle](/docs/core/shapes#cm-circle), [triangle](/docs/core/shapes#cm-triangle), [polygon](/docs/core/shapes#cm-polygon), [path](/docs/core/shapes#cm-path), [text](/docs/core/shapes#cm-text), in [figlet fonts](#figlet) too, [clear](/docs/core/shapes#cm-clear) and [g](/docs/core/shapes#cm-g), and the shapes of the vis layer, such as arcs, areas and lines. It clips, and plays [transitions](/docs/core/transitions). A stroke is one cell wide.
 
 _renderer_.node() returns the canvas element of the grid, and _renderer_.toString() returns the grid as a string, a line per row, with `·` for empty cells.
 
 ## Cells
 
-A cell is an object with these fields:
+A paint, a **fill** or a **stroke**, is a color or a cell. A cell is a string, `cell(ch, fg, bg)`:
 
-- **ch** — the character (default `" "`).
-- **fg** — the color of the character (default `"#fff"`).
-- **bg** — the background color of the cell (default none).
-- **wide** — whether the character is double-width, such as an emoji or a CJK character (default `false`). Use it with `mode: "double"`.
+- **ch** — the character, read as it is, so that `cell(,, red)` is a red comma. In double mode, a cell can hold two, such as `cell(ab)`. Wide characters, such as emoji and CJK characters, are detected.
+- **fg** — the color of the character (default the terminal's foreground, white).
+- **bg** — the background color of the cell (default none, keeping the background under it).
 
-Cells are used where colors are used with other renderers: **stroke** for points, links and rect outlines, and **fill** for rects. A point's **stroke0**, **stroke1** and **stroke2** set its character, foreground and background separately.
+A color paints like a cell made for the shape:
+
+- a **fill** color is the background of blank cells, so that a bar is a block of color;
+- a **stroke** color draws characters that follow the shape: `-`, `|`, `/` and `\` along a line, by its slope, `-`, `|` and `+` around an outline, `o` for a dot and `*` for a point;
+- a text's **fill** is the color of its characters.
+
+An opacity blends a color into the background, since a cell can't be see-through, so that a grid is faint.
 
 ```js eval t=example
 const renderer = cm.terminal({cols: 40, rows: 10});
 const root = cm.flow().renderer(renderer);
 
-root.append(cm.rect, {x: 1, y: 1, width: 12, height: 6, fill: {ch: "#", fg: "orange"}});
-root.append(cm.rect, {x: 15, y: 1, width: 12, height: 6, stroke: {ch: "+", fg: "steelblue"}});
-root.append(cm.link, {x: 29, y: 1, x1: 38, y1: 6, stroke: {ch: "*", fg: "seagreen"}});
-root.append(cm.point, {x: 1, y: 8, stroke0: "@", stroke1: "black", stroke2: "yellow"});
+root.append(cm.rect, {x: 1, y: 1, width: 12, height: 6, fill: "cell(#, orange)"});
+root.append(cm.rect, {x: 15, y: 1, width: 12, height: 6, stroke: "steelblue"});
+root.append(cm.link, {x: 29, y: 1, x1: 38, y1: 6, stroke: "cell(*, seagreen)"});
+root.append(cm.circle, {x: 33, y: 7, r: 2, fill: "tomato"});
+root.append(cm.point, {x: 1, y: 8, stroke: "cell(@, black, yellow)"});
 
 root.render();
 document.body.append(renderer.node());
 ```
 
-On the terminal, [text](/docs/core/shapes#cm-text) draws one character per cell. Its **fill** is the color of the characters.
+On the terminal, [text](/docs/core/shapes#cm-text) draws one character per cell. Its **fill** is the color of the characters, or a cell. In pixel units, it's placed in the cells next to its position, and text turned a quarter, such as the label of a y-axis, reads down a column.
 
-## _cm_.figlet {#cm-figlet}
+## Figlet fonts {#figlet}
 
-Appends text drawn as an ASCII-art banner with [figlet](https://github.com/patorjk/figlet.js). It's a shape for the terminal renderer only. It supports:
-
-- **text** — the text.
-- **x**, **y** — the position, in cells.
-- **fill** — the color of the characters.
-- **textAlign** — `"start"` (default), `"center"` or `"end"`.
-- **textBaseline** — `"top"` (default), `"middle"` or `"bottom"`.
-- **fontFamily** — the figlet font: `"standard"` (default) or `"ghost"`.
+Text in a figlet font is drawn as an ASCII-art banner with [figlet](https://github.com/patorjk/figlet.js): its **fontFamily** is `"figlet"`, in the standard font, or `"figlet ghost"`. It's a font like any other, so any shape or mark that draws text can use it, such as [_cm_.text](/docs/core/shapes#cm-text) or an annotation, `cm.annotate(cm.text)`; other renderers draw the text as it is.
 
 ```js eval t=example
 const renderer = cm.terminal({cols: 60, rows: 11});
 const root = cm.flow().renderer(renderer);
 
-root.append(cm.figlet, {
+root.append(cm.text, {
   text: "hello",
   x: 30,
   y: 5,
   textAlign: "center",
   textBaseline: "middle",
-  fontFamily: "ghost",
+  fontFamily: "figlet ghost",
   fill: () => (x, y, width) => `hsl(${(x / width) * 360}, 90%, 65%)`,
 });
 
@@ -97,11 +98,34 @@ root.render();
 document.body.append(renderer.node());
 ```
 
-The **fill** of text and figlet can be a function, called for each character with its column (_x_), row (_y_), and the _width_ and _height_ of the text. It colors the characters individually, for example as a gradient. Because [options that are functions](/docs/core/flow#flow-append) are evaluated per datum, the function is returned from an accessor: `fill: () => (x, y, width) => color`. A [d3-scale-chromatic](https://d3js.org/d3-scale-chromatic) interpolator works well: `fill: () => (x, y, width) => d3.interpolateSinebow(x / width)`.
+The **fill** of text can be a function, called for each character with its column (_x_), row (_y_), and the _width_ and _height_ of the text. It colors the characters individually, for example as a gradient. Because [options that are functions](/docs/core/flow#flow-append) are evaluated per datum, the function is returned from an accessor: `fill: () => (x, y, width) => color`. A [d3-scale-chromatic](https://d3js.org/d3-scale-chromatic) interpolator works well: `fill: () => (x, y, width) => d3.interpolateSinebow(x / width)`.
+
+## Charts
+
+In pixel units, the [vis layer](/docs/vis/encode) draws on the terminal as on any renderer: a 640 by 400 chart is a grid of about 106 by 33 cells. Its positions are snapped to whole cells, so that bands, points and ticks repeat evenly: every bar has the same width, and grid lines are the same number of rows apart. To fit, a chart may be a little narrower or shorter than its frame, or grow by up to 2 cells into its margins. Here, the stacked bars are blocks of color, the axes are lines of characters, and the legend's swatches are cells.
+
+```js eval t=example
+const seafood = await d3.csv("/data/seafood.csv", d3.autoType);
+const renderer = cm.terminal({width: 640, height: 400, units: "pixels"});
+const root = cm.flow().renderer(renderer);
+
+root
+  .data(seafood)
+  .transform(cm.encode, {x: "lake", y: "count", fill: "species"})
+  .transform(cm.spreadX)
+  .transform(cm.stackY)
+  .transform(cm.plane, {fill: {legend: true}})
+  .add(cm.rect);
+
+root.render();
+document.body.append(renderer.node());
+```
+
+A cell is a paint like any color, so a chart can draw with characters: `fill: "cell(#, steelblue)"`. See the [terminal chart](/examples/terminal-chart) example.
 
 ## Animating
 
-Draw frames as with any [renderer](/docs/renderers/canvas#animating). Here is a fire of characters:
+Draw frames as with any [renderer](/docs/renderers/canvas#animating), or with [transitions](/docs/core/transitions): a transition moves shapes cell by cell, colors blend, and cells change at the end. Here is a fire of characters:
 
 ```js eval t=example
 const cols = 70;
@@ -137,7 +161,7 @@ function draw() {
     .append(cm.point, {
       x: (_, i) => i,
       y: 0,
-      stroke: (heat) => (heat === 0 ? null : {ch: randomChar(), bg: d3.interpolateCool(heat / rows)}),
+      stroke: (heat) => (heat === 0 ? null : `cell(${randomChar()}, , ${d3.interpolateCool(heat / rows)})`),
     });
 
   root.render();

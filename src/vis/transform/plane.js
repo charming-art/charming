@@ -38,6 +38,8 @@ import {
   withSeries,
 } from "./scales.js";
 import {edgeRecord, layoutOf, report, sizesOf, warpRecord} from "./layout.js";
+import {snapRange} from "./snap.js";
+import {room as roomOf} from "../../core/textWidth.js";
 
 // The channels of the two positions: x and x1, and y and y1.
 const keysX = ["x", "x1"];
@@ -122,12 +124,12 @@ function middle(value, keys, [start, end]) {
 
 // What a chart draws past its plot on each side, for its margins, given the records of the
 // positions of each context: its axes, as cm.axisX and cm.axisY draw them, on the sides of their
-// guides, and their titles, on the first side of each axis. Past an axis of x is its title, titleRoom;
-// beside an axis of y, its title turned, titleRoom, or level, in a row over or under the plot, of half
+// guides, and their titles, on the first side of each axis. Past an axis of x is its title, titleRoom();
+// beside an axis of y, its title turned, titleRoom(), or level, in a row over or under the plot, of half
 // a label, else the tick labels of an axis of x on that side, 6 and 10, shared with its title. The
 // tick labels at the ends of an axis may also reach past the plot along it, such as half the last
 // label of x past its right. Under a legend at the top, the title of y at the top is turned.
-function measureSides(data, options, keysX, keysY, has, recordsOf, colors, stacks) {
+function measureSides(data, options, keysX, keysY, has, recordsOf, colors, stacks, upright) {
   const reach = {top: 0, right: 0, bottom: 0, left: 0};
   // The axes of y on each side, by the name of their scale, which stack outward on it.
   const reachY = {left: new Map(), right: new Map()};
@@ -166,15 +168,15 @@ function measureSides(data, options, keysX, keysY, has, recordsOf, colors, stack
     }
     if (hasY) {
       const labelAnchor = labelAnchorY(y, recordY, stacks);
-      const turned = turnedY(labelAnchor, topLegend);
+      const turned = turnedY(labelAnchor, topLegend, upright);
       y.anchors.forEach((side, i) => {
         const {reach: r, start, end} = extentY(recordY, y, side);
         const titled = i === 0 && recordY.label != null;
-        const own = r + (titled && turned ? titleRoom : 0);
+        const own = r + (titled && turned ? titleRoom() : 0);
         reachY[side].set(nameY, Math.max(reachY[side].get(nameY) ?? 0, own));
         over.top = Math.max(over.top, start);
         over.bottom = Math.max(over.bottom, end);
-        if (titled && !turned) level[labelAnchor] = true;
+        if (titled && !turned) level[labelAnchor === "bottom" ? "bottom" : "top"] = true;
       });
       // A turned title longer than its axis reaches past its ends: from the middle, both ways, or
       // from the top, under the bottom.
@@ -204,8 +206,8 @@ function measureSides(data, options, keysX, keysY, has, recordsOf, colors, stack
   // On the right, the legends start past the farther of the axes and the ends of the labels of x.
   const extent = {left: Math.max(reach.left, over.left), right: Math.max(reach.right, over.right), offsets};
   for (const side of ["top", "bottom"]) {
-    const row = rows[side] || level[side] ? titleRoom : 0;
-    const past = reach[side] || (level[side] ? halfLabel : 0);
+    const row = rows[side] || level[side] ? titleRoom() : 0;
+    const past = reach[side] || (level[side] ? halfLabel() : 0);
     extent[side] = Math.max(over[side], past + row);
   }
   return extent;
@@ -337,6 +339,8 @@ export function plane(
   if (!data) throw new Error("No channels: call flow.transform(cm.encode, channels) before cm.plane.");
   const renderer = flow.renderer();
   if (!renderer) throw new Error("No renderer: call flow.renderer(renderer) before cm.plane.");
+  // The smallest steps the renderer draws in x and y, if it draws in coarse steps.
+  const [snapX, snapY] = renderer._props.resolution ?? [];
   checkScaleNames(data, reservedOfPlane, "cm.plane");
   options = withScaleTypes(options, positionNames(data, keysX, keysY));
   const nested = isNested(flow);
@@ -425,8 +429,8 @@ export function plane(
     const byX = byXOf?.(context);
     const ownKeysX = keysOf(value, hints, keysX, "x");
     const ownKeysY = keysOf(value, hints, keysY, "y");
-    const rangeX = [frame.left, frame.right];
-    const rangeY = [frame.top, frame.bottom];
+    let rangeX = [frame.left, frame.right];
+    let rangeY = [frame.top, frame.bottom];
     const nameX = scaleName(hints, keysX, "x");
     const nameY = scaleName(hints, keysY, "y");
     const hintX = axisHint(hints, keysX);
@@ -438,6 +442,10 @@ export function plane(
       sharedX.get(nameX) || positionScale(value, ownKeysX, {...hintX, ...positionOptions([hintX], options[nameX])});
     const y =
       sharedY.get(nameY) || positionScale(value, ownKeysY, {...hintY, ...positionOptions([hintY], options[nameY])});
+    // On a renderer that draws in coarse steps, such as the cells of a terminal, the ranges are
+    // snapped to them, so that bands, points and ticks repeat in whole steps.
+    rangeX = snapRange(rangeX, x, hintX, snapX, {axis: "x", ticks: options[nameX]?.ticks});
+    rangeY = snapRange(rangeY, y, hintY, snapY, {axis: "y", ticks: options[nameY]?.ticks});
     const recordX = callable(labeled(positionRecord(x, rangeX, hintX), hintX), options[nameX]);
     const recordY = callable(labeled(positionRecord(y, rangeY, hintY), hintY), options[nameY]);
     return {
@@ -554,7 +562,13 @@ export function plane(
     // margins, they're measured again until they hold, up to three times. The legends at the top
     // and on the right add to margin, unless marginTop or marginRight is given itself.
     const given = {top: marginTop, right: marginRight, bottom: marginBottom, left: marginLeft};
-    const floors = {top: hasY ? 10 : 0, right: 20, bottom: 20, left: 20};
+    // A floor is a step of the renderer's resolution at least, such as a row of the terminal.
+    const floors = {
+      top: hasY ? roomOf(10, "y") : 0,
+      right: roomOf(20, "x"),
+      bottom: roomOf(20, "y"),
+      left: roomOf(20, "x"),
+    };
     const {auto, height: rendererHeight} = renderer._props;
     if (!fitWidth) width ??= auto?.width ? 640 : renderer._props.width;
     // Without a height, the cells of charts nested in its rows, in bands of y or in one row, are as
@@ -587,9 +601,13 @@ export function plane(
     stacks = stacksOf(data, options, keysX, keysY, has, namesOf);
     const measure = (margins) => {
       const frame = frameAt(margins);
-      return measureSides(data, options, keysX, keysY, has, (context) => recordsOf(context, frame), colors, stacks);
+      const records = (context) => recordsOf(context, frame);
+      return measureSides(data, options, keysX, keysY, has, records, colors, stacks, renderer._props.upright);
     };
-    const fit = (side, extent) => Math.max(floors[side], extent ? extent + 3 : 0);
+    // The 3px past what's drawn is a step of the renderer's resolution, if it's larger, such as a
+    // cell of the terminal, so that it shows.
+    const pad = (side) => roomOf(3, side === "left" || side === "right" ? "x" : "y");
+    const fit = (side, extent) => Math.max(floors[side], extent ? extent + pad(side) : 0);
     let room = measure(margins);
     for (let pass = 0; pass < 3; pass++) {
       const frame = frameAt(margins);
@@ -663,6 +681,7 @@ export function plane(
       sidesOfPlane,
       nested ? {x: [], y: []} : {x: ["bottom"], y: ["left"]},
     );
+    if (renderer._props.upright) guides.y.upright = true;
     if (legendX !== undefined) guides.legendX = legendX;
     if (j === legendAt?.index) guides.legendAt = legendAt;
     // An axis of y stacked with others on its side is offset past those before it, its title turned.
