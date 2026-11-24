@@ -69,7 +69,6 @@ export default defineConfig({
           items: [
             {text: "SVG", link: "/docs/renderers/svg"},
             {text: "Canvas", link: "/docs/renderers/canvas"},
-            {text: "WebGL", link: "/docs/renderers/webgl"},
             {text: "Terminal", link: "/docs/renderers/terminal"},
           ],
         },

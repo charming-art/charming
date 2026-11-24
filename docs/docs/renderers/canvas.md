@@ -1,6 +1,6 @@
 # Canvas
 
-The **Canvas** renderer draws shapes with the [Canvas 2D API](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API). It draws every [shape](/docs/core/shapes), one by one, [clips](/docs/core/shapes#clipping), and supports [transitions](/docs/core/transitions). It suits animations and thousands of shapes per frame; for tens of thousands, use [WebGL](/docs/renderers/webgl), and for ASCII art, the [Terminal](/docs/renderers/terminal).
+The **Canvas** renderer draws shapes with the [Canvas 2D API](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API). It draws every [shape](/docs/core/shapes), one by one, [clips](/docs/core/shapes#clipping), and supports [transitions](/docs/core/transitions). It suits animations and thousands of shapes per frame; for ASCII art, use the [Terminal](/docs/renderers/terminal).
 
 ```js eval t=example
 const renderer = cm.canvas({width: 640, height: 200});

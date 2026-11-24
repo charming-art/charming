@@ -56,10 +56,9 @@ export const sections = [
   {
     name: "Renderers",
     id: "renderers",
-    description: "The same flow on SVG, Canvas, WebGL and the terminal.",
+    description: "The same flow on SVG, Canvas and the terminal.",
     examples: [
       {slug: "canvas-tip", title: "Lines on Canvas"},
-      {slug: "webgl-circles", title: "Circles on WebGL"},
       {slug: "terminal-bars", title: "Bars in the Terminal"},
       {slug: "terminal-clover", title: "Clover in the Terminal"},
     ],

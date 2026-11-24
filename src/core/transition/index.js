@@ -30,7 +30,7 @@ export function animate(state, renderer, next, options, onend) {
     state.sequence = null;
     state.token = null;
   }
-  if (!renderer.erase) throw new Error("Transitions only support the SVG and Canvas renderers for now.");
+  if (!renderer.erase) throw new Error("This renderer doesn't support transitions.");
   const start = Date.now();
   const prev = state.shown?.(start);
   state.stop?.();

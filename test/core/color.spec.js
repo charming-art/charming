@@ -1,11 +1,10 @@
 import assert from "node:assert";
 import {test} from "vitest";
-import {colorBytes, normalizeColor, normalizeColorString} from "../../src/core/color.js";
+import {normalizeColor, normalizeColorString} from "../../src/core/color.js";
 
 test("normalizeColor(color) returns transparent for none", () => {
   assert.deepStrictEqual(normalizeColor("none"), [0, 0, 0, 0]);
   assert.deepStrictEqual(normalizeColor("None", 0.5), [0, 0, 0, 0]);
-  assert.deepStrictEqual(colorBytes("none"), [0, 0, 0, 0]);
 });
 
 test("normalizeColor(color) returns black for currentColor", () => {

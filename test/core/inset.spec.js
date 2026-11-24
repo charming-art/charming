@@ -74,7 +74,7 @@ test("clip insets are given per row, and don't clip shapes without a box, such a
   assert.strictEqual(path.querySelectorAll("clipPath").length, 0);
 });
 
-test("clip insets keep the batches of a renderer that only draws batches, such as WebGL", () => {
+test("clip insets keep the batches of a renderer that only draws batches", () => {
   const calls = [];
   const renderer = {rects: (I) => calls.push(I)};
   const value = {x: [0], y: [0], width: [10], height: [10], clipTop: [0.5]};

@@ -29,7 +29,7 @@ root
 - [Marks](/docs/vis/marks) and [guides](/docs/vis/guides) draw.
 - [Interaction](/docs/vis/interaction) sets selections.
 
-**Renderers** draw the shapes: [SVG](/docs/renderers/svg), [Canvas](/docs/renderers/canvas), [WebGL](/docs/renderers/webgl) and the [terminal](/docs/renderers/terminal).
+**Renderers** draw the shapes: [SVG](/docs/renderers/svg), [Canvas](/docs/renderers/canvas) and the [terminal](/docs/renderers/terminal).
 
 ## The ideas
 

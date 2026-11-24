@@ -296,7 +296,7 @@ test("transitions draw on Canvas too, and other renderers throw an error", () =>
   assert.doesNotThrow(() => root.render());
   const terminal = cm.flow({transition: true}).renderer(cm.terminal({cols: 10, rows: 10}));
   terminal.data([0]).append(cm.rect, {x: 0, y: 0, width: 1, height: 1});
-  assert.throws(() => terminal.render(), /only support the SVG and Canvas renderers/);
+  assert.throws(() => terminal.render(), /doesn't support transitions/);
 });
 
 test("transitions on SVG update the same elements from frame to frame", () => {

@@ -612,7 +612,7 @@ Selections and their predicates come from Vega-Lite, and clauses resolved by int
 
 More: [brushable scatterplot matrix](/examples/brushable-scatterplot-matrix), [focus + context](/examples/focus-context), [legend filter](/examples/legend-filter).
 
-## 8. One flow, four renderers
+## 8. One flow, three renderers
 
 The flow doesn't know how it's drawn. The sunflower of §2 and the column chart of §3, on a canvas, only swap the renderer:
 
@@ -651,7 +651,6 @@ document.body.append(sunflower.node(), columns.node());
 
 The renderers:
 - **SVG and Canvas** draw charts, with transitions and interaction. Vega has SVG and Canvas renderers too.
-- **WebGL** draws [many shapes at once](/examples/webgl-circles), and can compute attributes on the GPU with `cm.glsl`.
 - **Terminal** draws [characters in cells](/examples/terminal-bars).
 
 Charming began as a creative-coding library, and its terminal renderer comes from [Charming.py](https://github.com/charming-art/charming-py), for ASCII art.
@@ -662,7 +661,7 @@ Lines of source code, excluding tests, comments and generated files:
 
 | Library | Lines of code |
 | --- | --- |
-| Charming: core, vis and the four renderers | ~9.9k |
+| Charming: core, vis and the three renderers | ~9.4k |
 | Observable Plot | ~13.0k |
 | Vega-Lite + Vega | ~25.1k + ~27.8k |
 

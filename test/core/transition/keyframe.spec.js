@@ -213,7 +213,7 @@ test("a sequence whose playback fails to start doesn't leave the flow stuck", as
     .data([0, 100])
     .append(cm.keyframe)
     .append(cm.rect, {x: (d) => d, y: 0, width: 10, height: 10});
-  assert.throws(() => root.render(), /only support the SVG and Canvas renderers/);
+  assert.throws(() => root.render(), /doesn't support transitions/);
   // The same flow, on an SVG renderer, renders and finishes.
   root.renderer(renderer);
   root.append(cm.rect, {x: 0, y: 0, width: 10, height: 10});
