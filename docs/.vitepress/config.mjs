@@ -10,11 +10,6 @@ export default defineConfig({
   extends: config,
   // Hidden for now: the toolkit and the old essay.
   srcExclude: ["docs/toolkit/**", "docs/why-charming.md"],
-  vite: {
-    ssr: {
-      noExternal: ["points-on-path"],
-    },
-  },
   head: [["link", {rel: "icon", type: "image/png", href: "/logo.png"}]],
   appearance: false,
   themeConfig: {
