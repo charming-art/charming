@@ -1,5 +1,6 @@
 import "./install-canvas-mock.js";
 import {readFile} from "node:fs/promises";
+import {pathToFileURL} from "node:url";
 import beautify from "js-beautify";
 import {test, expect, vi} from "vitest";
 
@@ -44,6 +45,19 @@ function format(node) {
   return [cleanWhitespace(node), "html"];
 }
 
+// Numbers to 12 significant digits, so that a snapshot made on one platform matches on another,
+// whose Math.sin or Math.cos may differ in the last bit, such as an ARM Mac and x86 Linux.
+function rounded(string) {
+  return string.replace(/-?\d+\.\d+(?:e[-+]?\d+)?/g, (d) => `${+(+d).toPrecision(12)}`);
+}
+
+// Whether a snapshot that's a string, such as an SVG document, matches its file up to rounding.
+async function matchesRounded(value, url) {
+  if (typeof value !== "string") return false;
+  const stored = await readFile(url, "utf8").catch(() => null);
+  return stored !== null && rounded(stored) === rounded(value);
+}
+
 // Snapshots are written to ./output/ next to the calling spec file.
 export function snapshot(cases) {
   const hasOnly = Object.values(cases).some((fn) => fn.only);
@@ -51,7 +65,10 @@ export function snapshot(cases) {
   for (const [name, fn] of Object.entries(filtered)) {
     test(`${name} should match snapshot`, async () => {
       const [value, ext] = format(await fn());
-      await expect(value).toMatchFileSnapshot(`./output/${name}.${ext}`);
+      const path = `./output/${name}.${ext}`;
+      // The path is next to the spec file, as toMatchFileSnapshot resolves it.
+      if (await matchesRounded(value, new URL(path, pathToFileURL(expect.getState().testPath)))) return;
+      await expect(value).toMatchFileSnapshot(path);
     });
   }
 }
