@@ -3,10 +3,10 @@
 ## Installing
 
 ::: warning
-The API on this site is the research version of Charming and isn't released yet. The `charmingjs` package on npm is an older version, without the vis layer.
+Charming 0.2 is a new API, and it may still change before 1.0. Version 0.1 and earlier, the creative-coding API of the old site, isn't compatible with it.
 :::
 
-Once released, Charming installs from npm:
+Charming installs from npm:
 
 ::: code-group
 

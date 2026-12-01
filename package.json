@@ -1,7 +1,7 @@
 {
   "name": "charmingjs",
-  "version": "0.1.0",
-  "description": "The JavaScript library for generative art, with a data-driven rendering pipeline on SVG, Canvas and the terminal",
+  "version": "0.2.0",
+  "description": "Draw anything from data, with one flow: for generative art and for visualization, on SVG, Canvas and the terminal",
   "author": {
     "name": "Bairui SU",
     "url": "https://charmingjs.org/"

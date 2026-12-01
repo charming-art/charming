@@ -1,28 +1,43 @@
 # Charming
 
-> _Think of Charming as Lodash for graphics, or D3 for computational art._
+**Draw anything from data, with one flow: for generative art and for visualization.**
 
-**Charming**, short for _Charming Computing_, is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) data-driven language for creative coding and ASCII art with high performance. It has a declarative, concise, yet expressive API inspired by [G2.js](https://github.com/antvis/G2), [D3.js](https://github.com/d3) and [P5.js](https://p5js.org/).
+**Charming** is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) JavaScript library built on one idea: a _flow_. Data goes through transforms into shapes, and a flow can start again in each row of another, so flows nest into a tree. Its core draws anything from data: dots, waves, fire, a sunflower. Its vis layer adds scales, axes, legends and layouts as transforms of the same flow, so a chart is as short as in a grammar of graphics, and stays as open as [D3](https://d3js.org/). The same flow draws on SVG, Canvas and the terminal, animates with transitions, and responds to signals.
 
-<a href="https://charmingjs.org/examples/"><img src="./img/charming-examples.png"  alt="examples"></a>
+<a href="https://charmingjs.org/examples/"><img src="./img/charming-examples.png" alt="Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid"></a>
+
+```js
+import * as cm from "charmingjs";
+
+const renderer = cm.svg({width: 640, height: 400});
+const root = cm.flow().renderer(renderer);
+
+root
+  .data(alphabet) // one row per letter
+  .transform(cm.encode, {x: "letter", y: "frequency"}) // channels from fields
+  .transform(cm.spreadX) // a band per letter
+  .transform(cm.plane) // scales, margins and axes
+  .add(cm.rect); // a bar per row
+
+root.render();
+document.body.append(renderer.node());
+```
 
 ## Links
 
-- [What is Charming?](https://charmingjs.org/) - A brief introduction to Charming
-- [Why Charming?](https://charmingjs.org/why-charming) - The inspiration and motivation behind Charming
-- [Get Started](https://charmingjs.org/get-started) - Installation instructions and quick examples
-- [Examples](https://charmingjs.org/examples/) - Explore a collection of Charming examples
-- [Gallery](https://charmingjs.org/gallery/) - Explore a collection of Charming projects
-- [API Index](https://charmingjs.org/api-index) - All the APIs, with links to their docs
-- [GitHub](https://github.com/charming-art/charming) - Source code and issues
+- [Introduction](https://charmingjs.org/): the flow, one property at a time
+- [Get Started](https://charmingjs.org/docs/get-started): installing, and a first chart
+- [Examples](https://charmingjs.org/examples/): charts, animations, interaction and the terminal
+- [Docs](https://charmingjs.org/docs/introduction): the core, the vis layer, the renderers and the toolkit
+- [Issues](https://github.com/charming-art/charming/issues): bugs, questions and ideas are welcome
 
-## Features
+## Installing
 
-Charming is built on the observation that both visualization and generative art are, to some extent, data-driven.
+```sh
+npm install charmingjs
+```
 
-Therefore, it provides a novel [flow-based](https://charmingjs.org/flow) API for processing data, appending and transforming shapes. Additionally, a [terminal renderer](https://charmingjs.org/examples/ascii-fire) for ASCII art, embedded in JavaScript, utilizes a software rasterizer written in Rust and compiled to WASM, aiming to achieve high performance. Charming also puts strong emphasis on being extensible, composable and beginner-friendly.
-
-My hope with Charming is that you spend less time wrangling the machinery of programming and more time "using computing to tell stories". Or put more simply: **With Charming, you'll express more, and more easily.**
+Charming 0.2 is a new API, and it may still change before 1.0. Version 0.1 and earlier, the creative-coding API of the old site, isn't compatible with it.
 
 ## License
 
