@@ -8,7 +8,7 @@ Two tools shaped how I program: [Processing](https://processing.org/), which mak
 
 The rest of this page builds the flow up one property at a time. Each section starts with the core, drawing without the vis layer, then shows what the vis layer makes of it, and compares it with the closest prior work. The [examples](/examples/) show more.
 
-## 1. Flow is data-driven
+## Flow is data-driven
 
 A flow takes data and appends a shape for each row. Here the rows are the seeds of a sunflower, the numbers 0 to 599, and each option of the circle is a function of its row. The seeds are placed with the golden angle, already in pixels:
 
@@ -42,7 +42,7 @@ d3.select(svg)
 
 The difference is when it runs. D3 sets the attributes at once. A flow records the steps, and runs them when it renders, so it can run them again, and on any renderer: the rest of this page follows from that.
 
-## 2. Flow is transformable
+## Flow is transformable
 
 Above, the drawing mixes what a seed is with where it goes on the screen: `320 +`, `9 *`, `1 + i / 120`. A transform separates them. [`cm.bind`](/docs/core/transforms#cm-bind) says what each channel of a seed is, in its own units. [`cm.fit`](/docs/core/transforms#cm-fit) maps the positions to the canvas, and [`cm.scale`](/docs/core/transforms#cm-scale) maps the size and the color:
 
@@ -69,7 +69,7 @@ document.body.append(renderer.node());
 
 A transform is a function of a flow's rows and channels, and returns new ones. Nothing in the chain is special: `cm.fit` is about fifty lines of code, and yours would sit in the same place. The shapes appended after the transforms draw the channels they bound.
 
-## 3. Flow is extensible
+## Flow is extensible
 
 Because transforms are open, the vis layer is just more of them. Here a chart starts. A column chart of fish caught in six lakes: [`cm.encode`](/docs/vis/encode) binds fields, `cm.groupX` sums the catch per lake, [`cm.spreadX`](/docs/vis/data-transforms) gives each lake a band, and [`cm.plane`](/docs/vis/coordinates) makes the scales and axes. The rect fills the space it's given:
 
@@ -185,7 +185,7 @@ document.body.append(renderer.node());
 
 GoFish's spread and stack are where these operators come from. What Charming adds is that they are transforms of a flow, like `cm.fit`, so the same chain also nests, animates and reacts, as the next sections show.
 
-## 4. Flow is nested
+## Flow is nested
 
 [`cm.g`](/docs/core/shapes#cm-g) appends a group to each row, and `.data(fn)` after it starts a flow in each group, with data computed from its row. In the core, a garden: each row is a plant, its group is translated to its place, and its flow draws its own seeds:
 
@@ -334,7 +334,7 @@ Prior work composes with more operators:
 
 What nesting adds beyond them is that the nested tree is also what animates and reacts.
 
-## 5. Flow is composable
+## Flow is composable
 
 The charts above are short, but each still spells out its encoding and layout. A grammar packs these into marks, such as Plot's `barY`. In Charming, a high-level mark is a flow packed into a shape with [`cm.mark`](/docs/core/extensions#cm-mark). Below, `barY` is a whole bar chart: its data, encoding, layout and axes. A chart is then one call, as in Plot. And it doesn't close the flow: its other options go to its rects, and the rule appended to it is drawn in its chart, in its scales:
 
@@ -409,7 +409,7 @@ In a grammar, an abstraction is a wall. Plot's `barY` does what its options name
 
 So high-level libraries can be built on Charming without hiding it. **A charming-plot is possible:** Plot's API, with `barY`, `lineY`, `dot`, `ruleY` and `plot({marks})`, as marks over the vis layer. It would cover the charts that need nothing more, and keep the flow one step below for the ones that do. A domain library, of networks, maps or generative patterns, would work the same way.
 
-## 6. Flow is animated
+## Flow is animated
 
 A flow can render again. With the **transition** option, each render animates from what's shown to what the flow draws now: shapes that match by **key** move, and the others enter and exit. In the core, a button picks a new angle for the sunflower, and the seeds move to their new places, with no transition code:
 
@@ -501,7 +501,7 @@ document.body.append(button, renderer.node());
 
 More: [bar chart race](/examples/bar-chart-race), [bubble sort](/examples/bubble-sort), [shape morph](/examples/shape-morph).
 
-## 7. Flow is reactive
+## Flow is reactive
 
 Above, a click built the flow again and rendered it. A [signal](/docs/core/signals) does without both. A flow reads a signal's value as it runs; when the value changes, only the steps that read it run again, and the flow is drawn again on the next frame. In the core, a slider sets the angle of the sunflower:
 
@@ -606,7 +606,7 @@ Selections and their predicates come from Vega-Lite, and clauses resolved by int
 
 More: [brushable scatterplot matrix](/examples/brushable-scatterplot-matrix), [focus + context](/examples/focus-context), [legend filter](/examples/legend-filter).
 
-## 8. One flow, three renderers
+## One flow, three renderers
 
 The flow doesn't know how it's drawn. The sunflower of §2 and the column chart of §3, on a canvas, only swap the renderer:
 
@@ -649,7 +649,7 @@ The renderers:
 
 Charming began as a creative-coding library, and its terminal renderer comes from [Charming.py](https://github.com/charming-art/charming-py), for ASCII art.
 
-## 9. Small, and fast enough
+## Small, and fast enough
 
 Lines of source code, excluding tests, comments and generated files:
 
@@ -678,7 +678,7 @@ The cost of re-running a flow stays interactive. Below are the median millisecon
 
 Charming redraws only the shapes that changed, but it re-runs every step that read the selection. Vega's dataflow updates only the changed tuples, which wins on larger data (§10).
 
-## 10. Limits and open questions
+## Limits and open questions
 
 **Limits:**
 - **Large data:** Charming re-runs the steps of a flow, not individual tuples. Vega's incremental dataflow is about 10× faster on the crossfilter with 10× the data. Large data probably belongs in a query engine like Mosaic, rather than in incremental transforms.
