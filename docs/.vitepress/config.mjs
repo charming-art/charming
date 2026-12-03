@@ -8,14 +8,14 @@ export default defineConfig({
   description: "A nested flow for data-driven drawing, animation and interaction",
   cleanUrls: true,
   extends: config,
-  // Hidden for now: the toolkit and the old essay.
-  srcExclude: ["docs/toolkit/**", "docs/why-charming.md"],
+  // Hidden for now: the toolkit.
+  srcExclude: ["docs/toolkit/**"],
   head: [["link", {rel: "icon", type: "image/png", href: "/logo.png"}]],
   appearance: false,
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      {text: "Intro", link: "/"},
+      {text: "Home", link: "/"},
       {text: "Examples", link: "/examples/", activeMatch: "^/examples/"},
       {text: "Docs", link: "/docs/introduction", activeMatch: "^/docs/"},
     ],
@@ -33,7 +33,9 @@ export default defineConfig({
           text: "Introduction",
           items: [
             {text: "What is Charming?", link: "/docs/introduction"},
+            {text: "Why Charming?", link: "/docs/why-charming"},
             {text: "Get Started", link: "/docs/get-started"},
+            {text: "API Index", link: "/docs/api-index"},
           ],
         },
         {

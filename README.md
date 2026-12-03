@@ -44,7 +44,7 @@ document.body.append(renderer.node());
 
 ## Learn more
 
-- [Introduction](https://charmingjs.org/): the flow, one property at a time
+- [Why Charming?](https://charmingjs.org/docs/why-charming): the flow, one property at a time
 - [Examples](https://charmingjs.org/examples/): charts, animations, interaction and the terminal
 - [Docs](https://charmingjs.org/docs/introduction): the core, the vis layer, the renderers and the toolkit
 - [Issues](https://github.com/charming-art/charming/issues): bugs, questions and ideas are welcome
