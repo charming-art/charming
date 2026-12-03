@@ -22,3 +22,10 @@ test("flow.renderer(renderer) is shared by all flows derived from the same root"
   assert.strictEqual(root.renderer(), renderer);
   assert.strictEqual(root.data([3]).renderer(), renderer);
 });
+
+test("flow.renderer throws for what isn't a renderer, such as cm.svg not called", () => {
+  assert.throws(() => cm.flow().renderer(cm.svg), /invalid renderer/);
+  assert.throws(() => cm.flow().renderer("svg"), /invalid renderer: svg/);
+  // null leaves the flow without one.
+  cm.flow().renderer(null);
+});

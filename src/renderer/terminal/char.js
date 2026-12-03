@@ -1,7 +1,7 @@
 import {CELL_SIZE, TEXT_BASELINE} from "./constant.js";
 
 export function terminal$char(char, i, j, fg, bg, wide = false) {
-  const {width: cols, mode, cellWidth, cellHeight, fontWeight, fontSize, fontFamily} = this._props;
+  const {cols, mode, glyphWidth: cellWidth, glyphHeight: cellHeight, fontWeight, fontSize, fontFamily} = this._props;
 
   const x = cellWidth * i;
   const y = cellHeight * j;

@@ -8,3 +8,16 @@ export {terminalPointWide} from "./terminal-point-wide.js";
 export {terminalPoint} from "./terminal-point.js";
 export {terminalShapes} from "./terminal-shapes.js";
 export {terminalText} from "./terminal-text.js";
+export {terminalPrimitives} from "./terminal-primitives.js";
+export {
+  terminalVisArea,
+  terminalVisBar,
+  terminalVisColumns,
+  terminalVisLetters,
+  terminalVisLine,
+  terminalVisPie,
+  terminalVisScatter,
+  terminalVisStackedArea,
+  terminalVisStackedBars,
+  terminalVisWaffle,
+} from "./terminal-vis.js";

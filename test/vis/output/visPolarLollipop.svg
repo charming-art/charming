@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <line x1="320" y1="40" x2="320" y2="264" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="371.62104067802323" y1="110.56520515464703" x2="333.4016772001032" y2="265.6272582241411" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="412.9563421252593" y1="142.88648767929274" x2="346.02449763445105" y2="270.4144625634202" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="444.923078763284" y1="178.99099361646478" x2="357.1348688614845" y2="278.08339810241836" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="467.1869907270631" y1="218.40415581088178" x2="366.08709649004476" y2="288.18837418305526" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="483.6453620625912" y1="257.93750046247703" x2="372.36090959038324" y2="300.142126325618" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="486.35493631319116" y1="299.8008537140395" x2="375.59169694949105" y2="313.2499459057019" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="482.27593603316234" y1="339.70386598239526" x2="375.59169694949105" y2="326.7500540942981" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="471.08072244430366" y1="377.2973602713038" x2="372.36090959038324" y2="339.857873674382" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="427.81231184893636" y1="394.417465716005" x2="366.08709649004476" y2="351.81162581694474" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="404.20394370559575" y1="415.0466043027985" x2="357.1348688614845" y2="361.91660189758164" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="368.8241047574373" y1="413.0265593696816" x2="346.02449763445105" y2="369.5855374365797" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="345.0413640896906" y1="421.59680784980594" x2="333.4016772001032" y2="374.3727417758589" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="320" y1="418.4298535663675" x2="320" y2="376" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="296.63832966739994" y1="414.7820223902589" x2="306.5983227998968" y2="374.3727417758589" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="275.2244236101958" y1="405.3127330451121" x2="293.97550236554895" y2="369.5855374365798" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="259.3013582662461" y1="388.51460310168403" x2="282.8651311385155" y2="361.91660189758164" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="245.26357947552026" y1="371.5868263720223" x2="273.91290350995524" y2="351.81162581694474" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="235.83175468300703" y1="351.9208049664251" x2="267.63909040961676" y2="339.857873674382" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="238.28869610714867" y1="329.9215485703468" x2="264.40830305050895" y2="326.7500540942981" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="247.28700573777013" y1="311.17104403065116" x2="264.40830305050895" y2="313.2499459057019" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="254.9095605076247" y1="295.31445242335917" x2="267.63909040961676" y2="300.142126325618" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="271.6923631972559" y1="286.65564587255534" x2="273.91290350995524" y2="288.1883741830553" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="281.11100412569147" y1="276.1033980127829" x2="282.8651311385155" y2="278.0833981024183" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="293.19693921792725" y1="268.93103442407994" x2="293.97550236554895" y2="270.4144625634202" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <line x1="306.28601793048796" y1="264.3601875608082" x2="306.5983227998968" y2="265.6272582241411" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"></line>
+  <circle cx="320" cy="40" r="4" fill="steelblue"></circle>
+  <circle cx="371.62104067802323" cy="110.56520515464703" r="4" fill="steelblue"></circle>
+  <circle cx="412.9563421252593" cy="142.88648767929274" r="4" fill="steelblue"></circle>
+  <circle cx="444.923078763284" cy="178.99099361646478" r="4" fill="steelblue"></circle>
+  <circle cx="467.1869907270631" cy="218.40415581088178" r="4" fill="steelblue"></circle>
+  <circle cx="483.6453620625912" cy="257.93750046247703" r="4" fill="steelblue"></circle>
+  <circle cx="486.35493631319116" cy="299.8008537140395" r="4" fill="steelblue"></circle>
+  <circle cx="482.27593603316234" cy="339.70386598239526" r="4" fill="steelblue"></circle>
+  <circle cx="471.08072244430366" cy="377.2973602713038" r="4" fill="steelblue"></circle>
+  <circle cx="427.81231184893636" cy="394.417465716005" r="4" fill="steelblue"></circle>
+  <circle cx="404.20394370559575" cy="415.0466043027985" r="4" fill="steelblue"></circle>
+  <circle cx="368.8241047574373" cy="413.0265593696816" r="4" fill="steelblue"></circle>
+  <circle cx="345.0413640896906" cy="421.59680784980594" r="4" fill="steelblue"></circle>
+  <circle cx="320" cy="418.4298535663675" r="4" fill="steelblue"></circle>
+  <circle cx="296.63832966739994" cy="414.7820223902589" r="4" fill="steelblue"></circle>
+  <circle cx="275.2244236101958" cy="405.3127330451121" r="4" fill="steelblue"></circle>
+  <circle cx="259.3013582662461" cy="388.51460310168403" r="4" fill="steelblue"></circle>
+  <circle cx="245.26357947552026" cy="371.5868263720223" r="4" fill="steelblue"></circle>
+  <circle cx="235.83175468300703" cy="351.9208049664251" r="4" fill="steelblue"></circle>
+  <circle cx="238.28869610714867" cy="329.9215485703468" r="4" fill="steelblue"></circle>
+  <circle cx="247.28700573777013" cy="311.17104403065116" r="4" fill="steelblue"></circle>
+  <circle cx="254.9095605076247" cy="295.31445242335917" r="4" fill="steelblue"></circle>
+  <circle cx="271.6923631972559" cy="286.65564587255534" r="4" fill="steelblue"></circle>
+  <circle cx="281.11100412569147" cy="276.1033980127829" r="4" fill="steelblue"></circle>
+  <circle cx="293.19693921792725" cy="268.93103442407994" r="4" fill="steelblue"></circle>
+  <circle cx="306.28601793048796" cy="264.3601875608082" r="4" fill="steelblue"></circle>
+  <text x="320" y="26" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">E</text>
+  <text x="374.97145997804904" y="96.9720197106823" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">T</text>
+  <text x="419.4624665338721" y="130.4901033201478" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">A</text>
+  <text x="454.2067959786552" y="168.51184314206935" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">O</text>
+  <text x="478.7087648495743" y="210.45124935664558" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">I</text>
+  <text x="496.73558946018704" y="252.97303204388157" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">N</text>
+  <text x="500.2528605505639" y="298.11334019046495" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">S</text>
+  <text x="496.1738602705351" y="341.3913795059698" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">H</text>
+  <text x="484.1709498418995" y="382.26182868989923" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">R</text>
+  <text x="439.33408597144756" y="402.3703721702412" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">D</text>
+  <text x="413.4876609209669" y="425.525754777194" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">L</text>
+  <text x="375.33022916605006" y="425.4229437288265" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">C</text>
+  <text x="348.3917833897164" y="435.1899932937707" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">U</text>
+  <text x="320" y="432.4298535663675" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">M</text>
+  <text x="293.28791036737414" y="428.3752078342236" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">W</text>
+  <text x="268.718299201583" y="417.7091174042571" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">F</text>
+  <text x="250.01764105087497" y="398.9937535760794" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">G</text>
+  <text x="233.74180535300906" y="379.5397328262585" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">Y</text>
+  <text x="222.74152728541122" y="356.88527338502064" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">P</text>
+  <text x="224.3907718697759" y="331.6090620939213" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">B</text>
+  <text x="233.38908150039737" y="309.48353050707664" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">V</text>
+  <text x="241.81933311002888" y="290.3499840047637" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">K</text>
+  <text x="260.17058907474467" y="278.7027394183192" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">J</text>
+  <text x="271.8272869103203" y="265.6242475383875" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">X</text>
+  <text x="286.6908148093145" y="256.534650064935" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">Q</text>
+  <text x="302.93559863046215" y="250.76700211684346" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central" fill="currentColor">Z</text>
+</svg>

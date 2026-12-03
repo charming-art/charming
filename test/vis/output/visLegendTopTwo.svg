@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <text x="50.5" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">letter</text>
+  <rect x="50.5" y="18" width="10" height="10" fill="#5470c6"></rect>
+  <rect x="83.4" y="18" width="10" height="10" fill="#91cc75"></rect>
+  <rect x="116.1" y="18" width="10" height="10" fill="#fac858"></rect>
+  <rect x="149.39999999999998" y="18" width="10" height="10" fill="#ee6666"></rect>
+  <rect x="182.79999999999998" y="18" width="10" height="10" fill="#73c0de"></rect>
+  <rect x="214.89999999999998" y="18" width="10" height="10" fill="#3ba272"></rect>
+  <rect x="246.7" y="18" width="10" height="10" fill="#fc8452"></rect>
+  <rect x="280.29999999999995" y="18" width="10" height="10" fill="#9a60b4"></rect>
+  <rect x="313.79999999999995" y="18" width="10" height="10" fill="#ea7ccc"></rect>
+  <rect x="342.59999999999997" y="18" width="10" height="10" fill="#5470c6"></rect>
+  <rect x="374.09999999999997" y="18" width="10" height="10" fill="#91cc75"></rect>
+  <rect x="406.79999999999995" y="18" width="10" height="10" fill="#fac858"></rect>
+  <rect x="438.59999999999997" y="18" width="10" height="10" fill="#ee6666"></rect>
+  <rect x="50.5" y="32" width="10" height="10" fill="#73c0de"></rect>
+  <rect x="84" y="32" width="10" height="10" fill="#3ba272"></rect>
+  <rect x="117.8" y="32" width="10" height="10" fill="#fc8452"></rect>
+  <rect x="150.3" y="32" width="10" height="10" fill="#9a60b4"></rect>
+  <rect x="184.1" y="32" width="10" height="10" fill="#ea7ccc"></rect>
+  <rect x="216.8" y="32" width="10" height="10" fill="#5470c6"></rect>
+  <rect x="249.3" y="32" width="10" height="10" fill="#91cc75"></rect>
+  <rect x="281.8" y="32" width="10" height="10" fill="#fac858"></rect>
+  <rect x="315.3" y="32" width="10" height="10" fill="#ee6666"></rect>
+  <rect x="348.2" y="32" width="10" height="10" fill="#73c0de"></rect>
+  <rect x="384" y="32" width="10" height="10" fill="#3ba272"></rect>
+  <rect x="416.9" y="32" width="10" height="10" fill="#fc8452"></rect>
+  <rect x="449.59999999999997" y="32" width="10" height="10" fill="#9a60b4"></rect>
+  <text x="64.5" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">A</text>
+  <text x="97.4" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">B</text>
+  <text x="130.1" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">C</text>
+  <text x="163.39999999999998" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">D</text>
+  <text x="196.79999999999998" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">E</text>
+  <text x="228.89999999999998" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">F</text>
+  <text x="260.7" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">G</text>
+  <text x="294.29999999999995" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">H</text>
+  <text x="327.79999999999995" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">I</text>
+  <text x="356.59999999999997" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">J</text>
+  <text x="388.09999999999997" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">K</text>
+  <text x="420.79999999999995" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">L</text>
+  <text x="452.59999999999997" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">M</text>
+  <text x="64.5" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">N</text>
+  <text x="98" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">O</text>
+  <text x="131.8" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">P</text>
+  <text x="164.3" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Q</text>
+  <text x="198.1" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">R</text>
+  <text x="230.8" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">S</text>
+  <text x="263.3" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">T</text>
+  <text x="295.8" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">U</text>
+  <text x="329.3" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">V</text>
+  <text x="362.2" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">W</text>
+  <text x="398" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">X</text>
+  <text x="430.9" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Y</text>
+  <text x="463.59999999999997" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Z</text>
+  <text x="50.5" y="55" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">frequency</text>
+  <rect x="50.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.30546875"></rect>
+  <rect x="54.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.31640625"></rect>
+  <rect x="58" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.32734375"></rect>
+  <rect x="61.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.33828125"></rect>
+  <rect x="65.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.34921874999999997"></rect>
+  <rect x="69.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.36015625"></rect>
+  <rect x="73" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.37109375"></rect>
+  <rect x="76.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.38203125"></rect>
+  <rect x="80.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.39296875"></rect>
+  <rect x="84.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.40390624999999997"></rect>
+  <rect x="88" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.41484375"></rect>
+  <rect x="91.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.42578125"></rect>
+  <rect x="95.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.43671875"></rect>
+  <rect x="99.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.44765625"></rect>
+  <rect x="103" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.45859375"></rect>
+  <rect x="106.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.46953124999999996"></rect>
+  <rect x="110.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.48046875"></rect>
+  <rect x="114.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.49140625"></rect>
+  <rect x="118" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.50234375"></rect>
+  <rect x="121.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.51328125"></rect>
+  <rect x="125.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.52421875"></rect>
+  <rect x="129.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.53515625"></rect>
+  <rect x="133" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.54609375"></rect>
+  <rect x="136.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.55703125"></rect>
+  <rect x="140.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.56796875"></rect>
+  <rect x="144.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.57890625"></rect>
+  <rect x="148" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.58984375"></rect>
+  <rect x="151.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.60078125"></rect>
+  <rect x="155.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.61171875"></rect>
+  <rect x="159.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.62265625"></rect>
+  <rect x="163" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.63359375"></rect>
+  <rect x="166.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.64453125"></rect>
+  <rect x="170.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.65546875"></rect>
+  <rect x="174.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.66640625"></rect>
+  <rect x="178" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.67734375"></rect>
+  <rect x="181.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.68828125"></rect>
+  <rect x="185.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.69921875"></rect>
+  <rect x="189.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.71015625"></rect>
+  <rect x="193" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.72109375"></rect>
+  <rect x="196.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.73203125"></rect>
+  <rect x="200.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.74296875"></rect>
+  <rect x="204.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.75390625"></rect>
+  <rect x="208" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.76484375"></rect>
+  <rect x="211.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.77578125"></rect>
+  <rect x="215.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.78671875"></rect>
+  <rect x="219.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.79765625"></rect>
+  <rect x="223" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.80859375"></rect>
+  <rect x="226.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.81953125"></rect>
+  <rect x="230.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.83046875"></rect>
+  <rect x="234.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.84140625"></rect>
+  <rect x="238" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.85234375"></rect>
+  <rect x="241.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.86328125"></rect>
+  <rect x="245.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.87421875"></rect>
+  <rect x="249.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.88515625"></rect>
+  <rect x="253" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.89609375"></rect>
+  <rect x="256.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.90703125"></rect>
+  <rect x="260.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.91796875"></rect>
+  <rect x="264.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.92890625"></rect>
+  <rect x="268" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.93984375"></rect>
+  <rect x="271.75" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.95078125"></rect>
+  <rect x="275.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.96171875"></rect>
+  <rect x="279.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.97265625"></rect>
+  <rect x="283" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.98359375"></rect>
+  <rect x="286.75" y="69" width="3.75" height="10" fill="currentColor" fill-opacity="0.9945312499999999"></rect>
+  <text x="50.5" y="83" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">0.00</text>
+  <text x="88.28932451582429" y="83" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.02</text>
+  <text x="126.07864903164857" y="83" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.04</text>
+  <text x="163.86797354747284" y="83" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.06</text>
+  <text x="201.65729806329713" y="83" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.08</text>
+  <text x="239.44662257912142" y="83" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.10</text>
+  <text x="277.2359470949457" y="83" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.12</text>
+  <rect x="139.96168582375478" y="117" width="19.63793103448276" height="245" fill="#73c0de" fill-opacity="1"></rect>
+  <rect x="467.2605363984674" y="187.32514564635488" width="19.637931034482733" height="174.67485435364512" fill="#91cc75" fill-opacity="0.799071012438986"></rect>
+  <rect x="52.68199233716473" y="204.4724452842072" width="19.63793103448276" height="157.5275547157928" fill="#5470c6" fill-opacity="0.750078727759408"></rect>
+  <rect x="358.16091954022994" y="217.20272398047553" width="19.637931034482733" height="144.79727601952447" fill="#3ba272" fill-opacity="0.7137065029129271"></rect>
+  <rect x="227.24137931034483" y="227.63769485120451" width="19.63793103448276" height="134.36230514879549" fill="#ea7ccc" fill-opacity="0.6838923004251299"></rect>
+  <rect x="336.34099616858236" y="231.82325618012914" width="19.637931034482733" height="130.17674381987086" fill="#73c0de" fill-opacity="0.6719335537710596"></rect>
+  <rect x="445.44061302682" y="239.96291922531884" width="19.637931034482733" height="122.03708077468116" fill="#5470c6" fill-opacity="0.6486773736419462"></rect>
+  <rect x="205.42145593869733" y="244.45709337112268" width="19.63793103448276" height="117.54290662887732" fill="#9a60b4" fill-opacity="0.6358368760825067"></rect>
+  <rect x="423.6206896551724" y="246.52094158400251" width="19.637931034482733" height="115.47905841599749" fill="#ea7ccc" fill-opacity="0.6299401669028499"></rect>
+  <rect x="118.14176245210727" y="279.9668556132892" width="19.637931034482747" height="82.03314438671077" fill="#ee6666" fill-opacity="0.5343804125334592"></rect>
+  <rect x="292.7011494252874" y="284.3645882538183" width="19.637931034482733" height="77.63541174618172" fill="#fac858" fill-opacity="0.5218154621319477"></rect>
+  <rect x="96.32183908045977" y="308.3399464651236" width="19.63793103448276" height="53.6600535348764" fill="#fac858" fill-opacity="0.45331443867107546"></rect>
+  <rect x="489.08045977011494" y="308.80286569044245" width="19.637931034482733" height="53.197134309557555" fill="#fac858" fill-opacity="0.45199181231302155"></rect>
+  <rect x="314.5210727969349" y="315.59234766178554" width="19.637931034482733" height="46.40765233821446" fill="#ee6666" fill-opacity="0.43259329239489847"></rect>
+  <rect x="532.7203065134099" y="316.47960951031337" width="19.63793103448279" height="45.52039048968663" fill="#73c0de" fill-opacity="0.4300582585419619"></rect>
+  <rect x="161.7816091954023" y="317.8683671862699" width="19.63793103448276" height="44.13163281373011" fill="#3ba272" fill-opacity="0.4260903794678004"></rect>
+  <rect x="183.60153256704982" y="323.13407337427174" width="19.637931034482733" height="38.865926625728264" fill="#fc8452" fill-opacity="0.41104550464493783"></rect>
+  <rect x="576.3601532567051" y="323.9248937175248" width="19.637931034482676" height="38.07510628247519" fill="#fc8452" fill-opacity="0.40878601794992914"></rect>
+  <rect x="379.9808429118774" y="324.79286726499765" width="19.637931034482733" height="37.20713273500235" fill="#fc8452" fill-opacity="0.40630609352857816"></rect>
+  <rect x="74.50191570881225" y="333.2218548260117" width="19.63793103448276" height="28.77814517398832" fill="#91cc75" fill-opacity="0.38222327192568095"></rect>
+  <rect x="510.9003831417625" y="343.1360415682569" width="19.63793103448279" height="18.86395843174307" fill="#ee6666" fill-opacity="0.35389702409069435"></rect>
+  <rect x="270.88122605363986" y="347.1094315855771" width="19.637931034482733" height="14.890568414422887" fill="#91cc75" fill-opacity="0.34254448118406555"></rect>
+  <rect x="249.06130268199234" y="359.04888993859237" width="19.637931034482733" height="2.9511100614076327" fill="#5470c6" fill-opacity="0.30843174303259324"></rect>
+  <rect x="554.5402298850576" y="359.10675484175715" width="19.637931034482676" height="2.8932451582428484" fill="#3ba272" fill-opacity="0.3082664147378365"></rect>
+  <rect x="401.800766283525" y="360.16761139977956" width="19.637931034482733" height="1.8323886002204404" fill="#9a60b4" fill-opacity="0.30523539600062977"></rect>
+  <rect x="598.1800766283525" y="360.57266572193356" width="19.63793103448279" height="1.4273342780664393" fill="#9a60b4" fill-opacity="0.3040780979373327"></rect>
+  <line x1="62.50095785440611" y1="362" x2="62.50095785440611" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="84.32088122605363" y1="362" x2="84.32088122605363" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="106.14080459770113" y1="362" x2="106.14080459770113" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="127.96072796934864" y1="362" x2="127.96072796934864" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="149.78065134099614" y1="362" x2="149.78065134099614" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="171.60057471264366" y1="362" x2="171.60057471264366" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="193.42049808429118" y1="362" x2="193.42049808429118" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="215.2404214559387" y1="362" x2="215.2404214559387" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="237.06034482758622" y1="362" x2="237.06034482758622" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="258.88026819923374" y1="362" x2="258.88026819923374" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="280.70019157088126" y1="362" x2="280.70019157088126" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="302.5201149425287" y1="362" x2="302.5201149425287" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="324.34003831417624" y1="362" x2="324.34003831417624" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="346.15996168582376" y1="362" x2="346.15996168582376" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="367.9798850574713" y1="362" x2="367.9798850574713" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="389.7998084291188" y1="362" x2="389.7998084291188" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="411.6197318007663" y1="362" x2="411.6197318007663" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="433.43965517241384" y1="362" x2="433.43965517241384" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="455.25957854406136" y1="362" x2="455.25957854406136" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="477.0795019157089" y1="362" x2="477.0795019157089" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="498.8994252873564" y1="362" x2="498.8994252873564" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="520.7193486590038" y1="362" x2="520.7193486590038" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="542.5392720306513" y1="362" x2="542.5392720306513" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="564.3591954022988" y1="362" x2="564.3591954022988" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="586.1791187739464" y1="362" x2="586.1791187739464" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <line x1="607.9990421455939" y1="362" x2="607.9990421455939" y2="368" stroke="currentColor" stroke-width="1"></line>
+  <text x="62.50095785440611" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">A</text>
+  <text x="84.32088122605363" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">B</text>
+  <text x="106.14080459770113" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">C</text>
+  <text x="127.96072796934864" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">D</text>
+  <text x="149.78065134099614" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">E</text>
+  <text x="171.60057471264366" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">F</text>
+  <text x="193.42049808429118" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">G</text>
+  <text x="215.2404214559387" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">H</text>
+  <text x="237.06034482758622" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">I</text>
+  <text x="258.88026819923374" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">J</text>
+  <text x="280.70019157088126" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">K</text>
+  <text x="302.5201149425287" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">L</text>
+  <text x="324.34003831417624" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">M</text>
+  <text x="346.15996168582376" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">N</text>
+  <text x="367.9798850574713" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">O</text>
+  <text x="389.7998084291188" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">P</text>
+  <text x="411.6197318007663" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Q</text>
+  <text x="433.43965517241384" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">R</text>
+  <text x="455.25957854406136" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">S</text>
+  <text x="477.0795019157089" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">T</text>
+  <text x="498.8994252873564" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">U</text>
+  <text x="520.7193486590038" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">V</text>
+  <text x="542.5392720306513" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">W</text>
+  <text x="564.3591954022988" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">X</text>
+  <text x="586.1791187739464" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Y</text>
+  <text x="607.9990421455939" y="371" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Z</text>
+  <text x="335.25" y="387" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">letter</text>
+  <line x1="50.5" y1="362" x2="44.5" y2="362" stroke="currentColor" stroke-width="1"></line>
+  <line x1="50.5" y1="323.42339789009606" x2="44.5" y2="323.42339789009606" stroke="currentColor" stroke-width="1"></line>
+  <line x1="50.5" y1="284.8467957801921" x2="44.5" y2="284.8467957801921" stroke="currentColor" stroke-width="1"></line>
+  <line x1="50.5" y1="246.27019367028817" x2="44.5" y2="246.27019367028817" stroke="currentColor" stroke-width="1"></line>
+  <line x1="50.5" y1="207.6935915603842" x2="44.5" y2="207.6935915603842" stroke="currentColor" stroke-width="1"></line>
+  <line x1="50.5" y1="169.11698945048022" x2="44.5" y2="169.11698945048022" stroke="currentColor" stroke-width="1"></line>
+  <line x1="50.5" y1="130.54038734057627" x2="44.5" y2="130.54038734057627" stroke="currentColor" stroke-width="1"></line>
+  <text x="41.5" y="362" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.00</text>
+  <text x="41.5" y="323.42339789009606" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.02</text>
+  <text x="41.5" y="284.8467957801921" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.04</text>
+  <text x="41.5" y="246.27019367028817" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.06</text>
+  <text x="41.5" y="207.6935915603842" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.08</text>
+  <text x="41.5" y="169.11698945048022" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.10</text>
+  <text x="41.5" y="130.54038734057627" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.12</text>
+  <text x="13" y="117" transform="rotate(-90,13,117)" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="currentColor">frequency →</text>
+</svg>

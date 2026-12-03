@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <rect x="560.9" y="25" width="10" height="10" fill="tomato"></rect>
+  <rect x="560.9" y="39" width="10" height="10" fill="steelblue"></rect>
+  <rect x="560.9" y="53" width="10" height="10" fill="seagreen"></rect>
+  <text x="574.9" y="24" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Temperature</text>
+  <text x="574.9" y="38" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Precipitation</text>
+  <text x="574.9" y="52" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Wind</text>
+  <path d="M24.8,377.315L65.137,345.088L102.872,295.164L143.209,243.146L182.244,158.666L222.581,97.34L261.617,26.247L301.954,24L342.291,106.741L381.327,216.089L421.664,322.108L460.7,378" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="tomato" stroke-width="2"></path>
+  <path d="M24.8,137.79L65.137,139.469L102.872,57.184L143.209,182.685L182.244,286.412L222.581,326.756L261.617,378L301.954,311.594L342.291,265.801L381.327,116.287L421.664,24L460.7,47.697" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="steelblue" stroke-width="2"></path>
+  <path d="M24.8,245.444L65.137,24L102.872,94.699L143.209,113.723L182.244,251.782L222.581,248.135L261.617,323.159L301.954,378L342.291,305.374L381.327,313.513L421.664,127.962L460.7,81.47" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="seagreen" stroke-width="2"></path>
+  <line x1="24.8" y1="378" x2="24.8" y2="384" stroke="currentColor" stroke-width="1"></line>
+  <line x1="143.2086567164179" y1="378" x2="143.2086567164179" y2="384" stroke="currentColor" stroke-width="1"></line>
+  <line x1="261.6173134328358" y1="378" x2="261.6173134328358" y2="384" stroke="currentColor" stroke-width="1"></line>
+  <line x1="381.32716417910444" y1="378" x2="381.32716417910444" y2="384" stroke="currentColor" stroke-width="1"></line>
+  <text x="24.8" y="387" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Jan</text>
+  <text x="143.2086567164179" y="387" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Apr</text>
+  <text x="261.6173134328358" y="387" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Jul</text>
+  <text x="381.32716417910444" y="387" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Oct</text>
+  <line x1="24.8" y1="342.3259519308669" x2="18.8" y2="342.3259519308669" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="302.8120442884148" x2="18.8" y2="302.8120442884148" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="263.2981366459628" x2="18.8" y2="263.2981366459628" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="223.78422900351077" x2="18.8" y2="223.78422900351077" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="184.2703213610587" x2="18.8" y2="184.2703213610587" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="144.7564137186067" x2="18.8" y2="144.7564137186067" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="105.24250607615465" x2="18.8" y2="105.24250607615465" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="65.72859843370259" x2="18.8" y2="65.72859843370259" stroke="tomato" stroke-width="1"></line>
+  <line x1="24.8" y1="26.214690791250582" x2="18.8" y2="26.214690791250582" stroke="tomato" stroke-width="1"></line>
+  <text x="15.8" y="342.3259519308669" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">10</text>
+  <text x="15.8" y="302.8120442884148" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">12</text>
+  <text x="15.8" y="263.2981366459628" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">14</text>
+  <text x="15.8" y="223.78422900351077" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">16</text>
+  <text x="15.8" y="184.2703213610587" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">18</text>
+  <text x="15.8" y="144.7564137186067" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">20</text>
+  <text x="15.8" y="105.24250607615465" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">22</text>
+  <text x="15.8" y="65.72859843370259" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">24</text>
+  <text x="15.8" y="26.214690791250582" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="tomato">26</text>
+  <text x="3" y="13" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="tomato">↑ Temperature (°C)</text>
+  <line x1="460.7" y1="370.06583114527785" x2="466.7" y2="370.06583114527785" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="334.41956527623637" x2="466.7" y2="334.41956527623637" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="298.7732994071949" x2="466.7" y2="298.7732994071949" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="263.12703353815346" x2="466.7" y2="263.12703353815346" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="227.4807676691119" x2="466.7" y2="227.4807676691119" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="191.83450180007043" x2="466.7" y2="191.83450180007043" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="156.18823593102897" x2="466.7" y2="156.18823593102897" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="120.54197006198748" x2="466.7" y2="120.54197006198748" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="84.89570419294601" x2="466.7" y2="84.89570419294601" stroke="steelblue" stroke-width="1"></line>
+  <line x1="460.7" y1="49.24943832390454" x2="466.7" y2="49.24943832390454" stroke="steelblue" stroke-width="1"></line>
+  <text x="469.7" y="370.06583114527785" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">0.5</text>
+  <text x="469.7" y="334.41956527623637" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">1.0</text>
+  <text x="469.7" y="298.7732994071949" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">1.5</text>
+  <text x="469.7" y="263.12703353815346" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">2.0</text>
+  <text x="469.7" y="227.4807676691119" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">2.5</text>
+  <text x="469.7" y="191.83450180007043" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">3.0</text>
+  <text x="469.7" y="156.18823593102897" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">3.5</text>
+  <text x="469.7" y="120.54197006198748" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">4.0</text>
+  <text x="469.7" y="84.89570419294601" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">4.5</text>
+  <text x="469.7" y="49.24943832390454" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="steelblue">5.0</text>
+  <text x="491.8" y="201" transform="rotate(-90,491.8,201)" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="steelblue">Precipitation (in) →</text>
+  <line x1="507.8" y1="361.18931058951597" x2="513.8" y2="361.18931058951597" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="327.0167616239417" x2="513.8" y2="327.0167616239417" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="292.84421265836744" x2="513.8" y2="292.84421265836744" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="258.67166369279306" x2="513.8" y2="258.67166369279306" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="224.49911472721882" x2="513.8" y2="224.49911472721882" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="190.3265657616447" x2="513.8" y2="190.3265657616447" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="156.15401679607038" x2="513.8" y2="156.15401679607038" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="121.98146783049609" x2="513.8" y2="121.98146783049609" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="87.8089188649218" x2="513.8" y2="87.8089188649218" stroke="seagreen" stroke-width="1"></line>
+  <line x1="507.8" y1="53.636369899347486" x2="513.8" y2="53.636369899347486" stroke="seagreen" stroke-width="1"></line>
+  <text x="516.8" y="361.18931058951597" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">2.8</text>
+  <text x="516.8" y="327.0167616239417" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">2.9</text>
+  <text x="516.8" y="292.84421265836744" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.0</text>
+  <text x="516.8" y="258.67166369279306" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.1</text>
+  <text x="516.8" y="224.49911472721882" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.2</text>
+  <text x="516.8" y="190.3265657616447" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.3</text>
+  <text x="516.8" y="156.15401679607038" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.4</text>
+  <text x="516.8" y="121.98146783049609" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.5</text>
+  <text x="516.8" y="87.8089188649218" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.6</text>
+  <text x="516.8" y="53.636369899347486" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="seagreen">3.7</text>
+  <text x="538.9" y="201" transform="rotate(-90,538.9,201)" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="seagreen">Wind (m/s) →</text>
+</svg>

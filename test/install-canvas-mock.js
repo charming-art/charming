@@ -1,6 +1,6 @@
 /**
- * jsdom has no real Canvas 2D. Pretext measures text via `getMeasureContext()` which uses
- * `document.createElement("canvas").getContext("2d")`.
+ * jsdom has no real Canvas 2D, so anything that measures or draws through
+ * `document.createElement("canvas").getContext("2d")` needs a stand-in.
  *
  * Snapshot tests record draw calls on `canvas.__commandList`. `HTMLCanvasElement#toString`
  * turns that into plain lines: `scale, 1, 1` and `fillRect, 0, 0, 100, 100` (newline-separated).

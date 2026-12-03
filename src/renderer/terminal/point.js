@@ -1,9 +1,9 @@
-import {cfb} from "./cfb.js";
-import {strokeOf} from "./color.js";
+import {cellOf} from "./cell.js";
 
-export function terminal$point({x, y, ...rest}) {
-  const stroke = strokeOf(rest);
-  if (!stroke) this._backend.noStroke();
-  else this._backend.stroke(...cfb(stroke));
+export function terminal$point({x, y, stroke, strokeOpacity}) {
+  const s = cellOf(stroke, "stroke", undefined, strokeOpacity, this._props.background);
+  if (!s) return;
+  this._backend.noFill();
+  this._backend.stroke(...s);
   this._backend.point(x, y);
 }

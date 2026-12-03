@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="560" viewBox="0 0 640 560">
+  <line x1="320" y1="300.5" x2="320" y2="81" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <line x1="320" y1="300.5" x2="475.2099384704471" y2="145.29006152955282" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <line x1="320" y1="300.5" x2="539.5" y2="300.5" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <line x1="320" y1="300.5" x2="475.2099384704472" y2="455.7099384704471" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <line x1="320" y1="300.5" x2="320" y2="520" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <line x1="320" y1="300.5" x2="164.79006152955284" y2="455.70993847044724" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <line x1="320" y1="300.5" x2="100.5" y2="300.50000000000006" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <line x1="320" y1="300.5" x2="164.7900615295528" y2="145.29006152955284" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
+  <path d="M73.16666666666667,0A73.16666666666667,73.16666666666667,0,1,1,-73.16666666666667,0A73.16666666666667,73.16666666666667,0,1,1,73.16666666666667,0Z" transform="translate(320,300.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
+  <path d="M146.33333333333334,0A146.33333333333334,146.33333333333334,0,1,1,-146.33333333333334,0A146.33333333333334,146.33333333333334,0,1,1,146.33333333333334,0Z" transform="translate(320,300.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
+  <path d="M219.5,0A219.5,219.5,0,1,1,-219.5,0A219.5,219.5,0,1,1,219.5,0Z" transform="translate(320,300.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
+  <text x="40" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">name</text>
+  <rect x="40" y="18" width="10" height="10" fill="#5470c6"></rect>
+  <rect x="154.7" y="18" width="10" height="10" fill="#91cc75"></rect>
+  <rect x="225.2" y="18" width="10" height="10" fill="#fac858"></rect>
+  <text x="54" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Nokia Smartphone</text>
+  <text x="168.7" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Samsung</text>
+  <text x="239.2" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">iPhone</text>
+  <path d="M144.863,-144.863C175.404,-116.154,181.534,-48.472,181.871,0C182.21,48.676,175.552,110.231,146.587,146.587C116.405,184.472,29.022,235.125,0,219.5C-31.842,202.357,3.898,56.951,-23.878,23.878C-41.807,2.531,-81.94,19.834,-102.433,0C-131.391,-28.027,-173.347,-126.673,-155.21,-155.21C-137.508,-183.062,-50.699,-174.432,0,-172.464C49.267,-170.553,114.531,-173.374,144.863,-144.863M0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0" transform="translate(320,300.5)" fill="#fac858" fill-opacity="0.1"></path>
+  <path d="M82.779,-82.779C119.566,-46.954,215.174,-32.79,219.5,0C223.764,32.317,149.555,78.259,112.096,112.096C76.249,144.477,42.782,191.223,0,199.545C-45.586,208.414,-126.911,189.076,-155.21,155.21C-183.029,121.919,-178.374,47.268,-170.722,0C-163.757,-43.022,-144.601,-83.637,-117.96,-117.96C-89.194,-155.019,-33.367,-217.192,0,-211.661C33.646,-206.083,46.765,-117.85,82.779,-82.779M0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0" transform="translate(320,300.5)" fill="#91cc75" fill-opacity="0.1"></path>
+  <path d="M51.737,-51.737C83.038,-19.333,177.411,-29.451,188.143,0C198.591,28.672,150.667,84.959,120.719,120.719C88.91,158.7,27.988,228.37,0,219.5C-29.92,210.018,-12.456,84.234,-47.757,47.757C-81.154,13.248,-194.821,24.678,-199.989,0C-204.86,-23.26,-126.313,-59.356,-93.126,-93.126C-59.6,-127.241,-23.896,-208.312,0,-203.821C25.182,-199.089,18.891,-85.74,51.737,-51.737M0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0C0,0,0,0,0,0" transform="translate(320,300.5)" fill="#5470c6" fill-opacity="0.1"></path>
+  <path d="M144.863,-144.863C175.404,-116.154,181.534,-48.472,181.871,0C182.21,48.676,175.552,110.231,146.587,146.587C116.405,184.472,29.022,235.125,0,219.5C-31.842,202.357,3.898,56.951,-23.878,23.878C-41.807,2.531,-81.94,19.834,-102.433,0C-131.391,-28.027,-173.347,-126.673,-155.21,-155.21C-137.508,-183.062,-50.699,-174.432,0,-172.464C49.267,-170.553,114.531,-173.374,144.863,-144.863" transform="translate(320,300.5)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fac858" stroke-width="1.5"></path>
+  <path d="M82.779,-82.779C119.566,-46.954,215.174,-32.79,219.5,0C223.764,32.317,149.555,78.259,112.096,112.096C76.249,144.477,42.782,191.223,0,199.545C-45.586,208.414,-126.911,189.076,-155.21,155.21C-183.029,121.919,-178.374,47.268,-170.722,0C-163.757,-43.022,-144.601,-83.637,-117.96,-117.96C-89.194,-155.019,-33.367,-217.192,0,-211.661C33.646,-206.083,46.765,-117.85,82.779,-82.779" transform="translate(320,300.5)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#91cc75" stroke-width="1.5"></path>
+  <path d="M51.737,-51.737C83.038,-19.333,177.411,-29.451,188.143,0C198.591,28.672,150.667,84.959,120.719,120.719C88.91,158.7,27.988,228.37,0,219.5C-29.92,210.018,-12.456,84.234,-47.757,47.757C-81.154,13.248,-194.821,24.678,-199.989,0C-204.86,-23.26,-126.313,-59.356,-93.126,-93.126C-59.6,-127.241,-23.896,-208.312,0,-203.821C25.182,-199.089,18.891,-85.74,51.737,-51.737" transform="translate(320,300.5)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#5470c6" stroke-width="1.5"></path>
+  <circle cx="320" cy="128.03571428571428" r="3" fill="#fac858"></circle>
+  <circle cx="320" cy="88.83928571428572" r="3" fill="#91cc75"></circle>
+  <circle cx="320" cy="96.67857142857144" r="3" fill="#5470c6"></circle>
+  <circle cx="464.862609239084" cy="155.63739076091593" r="3" fill="#fac858"></circle>
+  <circle cx="402.7786338509052" cy="217.72136614909482" r="3" fill="#91cc75"></circle>
+  <circle cx="371.7366461568157" cy="248.76335384318426" r="3" fill="#5470c6"></circle>
+  <circle cx="501.87142857142857" cy="300.5" r="3" fill="#fac858"></circle>
+  <circle cx="539.5" cy="300.5" r="3" fill="#91cc75"></circle>
+  <circle cx="508.14285714285717" cy="300.5" r="3" fill="#5470c6"></circle>
+  <circle cx="466.58716411097794" cy="447.0871641109779" r="3" fill="#fac858"></circle>
+  <circle cx="432.0960666731008" cy="412.5960666731007" r="3" fill="#91cc75"></circle>
+  <circle cx="440.7188410325701" cy="421.21884103257" r="3" fill="#5470c6"></circle>
+  <circle cx="320" cy="520" r="3" fill="#fac858"></circle>
+  <circle cx="320" cy="500.04545454545456" r="3" fill="#91cc75"></circle>
+  <circle cx="320" cy="520" r="3" fill="#5470c6"></circle>
+  <circle cx="296.1215479276235" cy="324.3784520723765" r="3" fill="#fac858"></circle>
+  <circle cx="164.79006152955284" cy="455.70993847044724" r="3" fill="#91cc75"></circle>
+  <circle cx="272.243095855247" cy="348.256904144753" r="3" fill="#5470c6"></circle>
+  <circle cx="217.56666666666666" cy="300.5" r="3" fill="#fac858"></circle>
+  <circle cx="149.2777777777778" cy="300.50000000000006" r="3" fill="#91cc75"></circle>
+  <circle cx="120.01111111111115" cy="300.50000000000006" r="3" fill="#5470c6"></circle>
+  <circle cx="164.7900615295528" cy="145.29006152955284" r="3" fill="#fac858"></circle>
+  <circle cx="202.04044676246014" cy="182.5404467624602" r="3" fill="#91cc75"></circle>
+  <circle cx="226.87403691773167" cy="207.3740369177317" r="3" fill="#5470c6"></circle>
+  <line x1="320" y1="81" x2="320" y2="75" stroke="currentColor" stroke-width="1"></line>
+  <line x1="475.2099384704471" y1="145.29006152955282" x2="479.45257915756645" y2="141.04742084243352" stroke="currentColor" stroke-width="1"></line>
+  <line x1="539.5" y1="300.5" x2="545.5" y2="300.5" stroke="currentColor" stroke-width="1"></line>
+  <line x1="475.2099384704472" y1="455.7099384704471" x2="479.45257915756645" y2="459.95257915756645" stroke="currentColor" stroke-width="1"></line>
+  <line x1="320" y1="520" x2="320" y2="526" stroke="currentColor" stroke-width="1"></line>
+  <line x1="164.79006152955284" y1="455.70993847044724" x2="160.54742084243355" y2="459.9525791575665" stroke="currentColor" stroke-width="1"></line>
+  <line x1="100.5" y1="300.50000000000006" x2="94.5" y2="300.50000000000006" stroke="currentColor" stroke-width="1"></line>
+  <line x1="164.7900615295528" y1="145.29006152955284" x2="160.5474208424335" y2="141.04742084243358" stroke="currentColor" stroke-width="1"></line>
+  <text x="320" y="72" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="currentColor">Battery Life</text>
+  <text x="481.5738995011261" y="138.9261004988739" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="currentColor">Brand</text>
+  <text x="548.5" y="300.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="currentColor">Contract Cost</text>
+  <text x="481.5738995011261" y="462.0738995011261" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">Design And Quality</text>
+  <text x="320" y="529" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">Have Internet Connectivity</text>
+  <text x="158.4261004988739" y="462.0738995011261" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="currentColor">Large Screen</text>
+  <text x="91.5" y="300.50000000000006" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">Price Of Device</text>
+  <text x="158.42610049887386" y="138.92610049887392" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="currentColor">To Be A Smartphone</text>
+  <line x1="320" y1="222.10714285714286" x2="324" y2="222.10714285714286" stroke="currentColor" stroke-width="1"></line>
+  <line x1="320" y1="143.71428571428572" x2="324" y2="143.71428571428572" stroke="currentColor" stroke-width="1"></line>
+  <text x="327" y="222.10714285714286" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="none" stroke="white" stroke-width="3">0.1</text>
+  <text x="327" y="143.71428571428572" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="none" stroke="white" stroke-width="3">0.2</text>
+  <text x="327" y="222.10714285714286" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="currentColor">0.1</text>
+  <text x="327" y="143.71428571428572" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="central" fill="currentColor">0.2</text>
+  <line x1="371.7366461568157" y1="248.76335384318426" x2="374.5650732815619" y2="251.59178096793045" stroke="currentColor" stroke-width="1"></line>
+  <line x1="423.4732923136314" y1="197.02670768636852" x2="426.30171943837763" y2="199.8551348111147" stroke="currentColor" stroke-width="1"></line>
+  <line x1="475.2099384704471" y1="145.29006152955282" x2="478.03836559519334" y2="148.118488654299" stroke="currentColor" stroke-width="1"></line>
+  <text x="376.6863936251215" y="253.7131013114901" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.1</text>
+  <text x="428.42303978193723" y="201.97645515467437" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.2</text>
+  <text x="480.15968593875294" y="150.23980899785866" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.3</text>
+  <text x="376.6863936251215" y="253.7131013114901" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">0.1</text>
+  <text x="428.42303978193723" y="201.97645515467437" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">0.2</text>
+  <text x="480.15968593875294" y="150.23980899785866" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-before-edge" fill="currentColor">0.3</text>
+  <line x1="382.7142857142857" y1="300.5" x2="382.7142857142857" y2="304.5" stroke="currentColor" stroke-width="1"></line>
+  <line x1="445.42857142857144" y1="300.5" x2="445.42857142857144" y2="304.5" stroke="currentColor" stroke-width="1"></line>
+  <line x1="508.14285714285717" y1="300.5" x2="508.14285714285717" y2="304.5" stroke="currentColor" stroke-width="1"></line>
+  <text x="382.7142857142857" y="307.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.1</text>
+  <text x="445.42857142857144" y="307.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.2</text>
+  <text x="508.14285714285717" y="307.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.3</text>
+  <text x="382.7142857142857" y="307.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.1</text>
+  <text x="445.42857142857144" y="307.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.2</text>
+  <text x="508.14285714285717" y="307.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-before-edge" fill="currentColor">0.3</text>
+  <line x1="363.11387179734646" y1="343.6138717973464" x2="360.28544467260025" y2="346.4422989220926" stroke="currentColor" stroke-width="1"></line>
+  <line x1="406.22774359469287" y1="386.72774359469287" x2="403.39931646994665" y2="389.5561707194391" stroke="currentColor" stroke-width="1"></line>
+  <line x1="449.34161539203933" y1="429.84161539203933" x2="446.5131882672931" y2="432.67004251678554" stroke="currentColor" stroke-width="1"></line>
+  <text x="358.16412432904065" y="348.5636192656522" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.05</text>
+  <text x="401.27799612638705" y="391.6774910629987" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.10</text>
+  <text x="444.3918679237335" y="434.79136286034515" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="none" stroke="white" stroke-width="3">0.15</text>
+  <text x="358.16412432904065" y="348.5636192656522" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="currentColor">0.05</text>
+  <text x="401.27799612638705" y="391.6774910629987" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="currentColor">0.10</text>
+  <text x="444.3918679237335" y="434.79136286034515" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-before-edge" fill="currentColor">0.15</text>
+  <line x1="320" y1="400.27272727272725" x2="316" y2="400.27272727272725" stroke="currentColor" stroke-width="1"></line>
+  <line x1="320" y1="500.04545454545456" x2="316" y2="500.04545454545456" stroke="currentColor" stroke-width="1"></line>
+  <text x="313" y="400.27272727272725" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="none" stroke="white" stroke-width="3">0.1</text>
+  <text x="313" y="500.04545454545456" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="none" stroke="white" stroke-width="3">0.2</text>
+  <text x="313" y="400.27272727272725" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.1</text>
+  <text x="313" y="500.04545454545456" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="central" fill="currentColor">0.2</text>
+  <line x1="260.3038698190588" y1="360.1961301809412" x2="257.47544269431256" y2="357.367703056195" stroke="currentColor" stroke-width="1"></line>
+  <line x1="200.60773963811755" y1="419.8922603618825" x2="197.77931251337137" y2="417.0638332371363" stroke="currentColor" stroke-width="1"></line>
+  <text x="255.35412235075293" y="355.2463827126354" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="none" stroke="white" stroke-width="3">0.05</text>
+  <text x="195.6579921698117" y="414.9425128935767" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="none" stroke="white" stroke-width="3">0.10</text>
+  <text x="255.35412235075293" y="355.2463827126354" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="currentColor">0.05</text>
+  <text x="195.6579921698117" y="414.9425128935767" font-family="system-ui, sans-serif" font-size="10" text-anchor="end" dominant-baseline="text-after-edge" fill="currentColor">0.10</text>
+  <line x1="222.44444444444446" y1="300.5" x2="222.44444444444446" y2="296.5" stroke="currentColor" stroke-width="1"></line>
+  <line x1="124.88888888888889" y1="300.50000000000006" x2="124.88888888888889" y2="296.50000000000006" stroke="currentColor" stroke-width="1"></line>
+  <text x="222.44444444444446" y="293.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="none" stroke="white" stroke-width="3">0.2</text>
+  <text x="124.88888888888889" y="293.50000000000006" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="none" stroke="white" stroke-width="3">0.4</text>
+  <text x="222.44444444444446" y="293.5" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="currentColor">0.2</text>
+  <text x="124.88888888888889" y="293.50000000000006" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="text-after-edge" fill="currentColor">0.4</text>
+  <line x1="257.9160246118211" y1="238.41602461182114" x2="260.7444517365673" y2="235.58759748707496" stroke="currentColor" stroke-width="1"></line>
+  <line x1="195.83204922364223" y1="176.3320492236423" x2="198.6604763483884" y2="173.5036220988961" stroke="currentColor" stroke-width="1"></line>
+  <text x="262.86577208012693" y="233.4662771435153" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="none" stroke="white" stroke-width="3">0.2</text>
+  <text x="200.78179669194807" y="171.38230175533644" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="none" stroke="white" stroke-width="3">0.4</text>
+  <text x="262.86577208012693" y="233.4662771435153" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="currentColor">0.2</text>
+  <text x="200.78179669194807" y="171.38230175533644" font-family="system-ui, sans-serif" font-size="10" text-anchor="start" dominant-baseline="text-after-edge" fill="currentColor">0.4</text>
+</svg>

@@ -1,7 +1,7 @@
 {
   "name": "charmingjs",
-  "version": "0.1.0",
-  "description": "The JavaScript library for generative art, with a data-driven rendering pipeline on Canvas and WebGL",
+  "version": "0.2.0",
+  "description": "Draw anything from data, with one flow: for generative art and for visualization, on SVG, Canvas and the terminal",
   "author": {
     "name": "Bairui SU",
     "url": "https://charmingjs.org/"
@@ -23,10 +23,12 @@
   "scripts": {
     "dev": "vite",
     "test:update": "vitest --update",
+    "bench": "pnpm --dir bench install --ignore-workspace --frozen-lockfile && vitest run --config bench/vitest.config.js",
+    "bench:browser": "pnpm --dir bench install --ignore-workspace --frozen-lockfile && node bench/browser/run.js",
     "test": "npm run test:js && npm run test:lint && npm run test:format",
     "test:js": "vitest",
-    "test:lint": "eslint src test",
-    "test:format": "prettier --check src test",
+    "test:lint": "eslint src test bench",
+    "test:format": "prettier --check src test bench",
     "test:rust": "cargo test --manifest-path ./rust/Cargo.toml && cargo fmt --manifest-path ./rust/Cargo.toml --check",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -40,16 +42,12 @@
     "d3": "^7.9.0",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^9.1.2",
-    "flubber": "^0.4.2",
     "genji-theme-vitepress": "^0.2.8",
     "js-beautify": "^1.15.4",
     "jsdom": "^26.1.0",
-    "matter-js": "^0.20.0",
+    "playwright-core": "1.65.1",
     "prettier": "^3.8.1",
     "rollup": "^4.60.1",
-    "roughjs": "^4.6.6",
-    "tone": "^15.1.22",
-    "toxiclibsjs": "^0.3.3",
     "vite": "^6.4.1",
     "vitepress": "^1.6.4",
     "vitest": "^3.2.4"
@@ -58,8 +56,15 @@
     "access": "public"
   },
   "dependencies": {
+    "d3-array": "^3.2.5",
     "d3-color": "^3.1.0",
+    "d3-ease": "^3.0.1",
+    "d3-format": "^3.1.0",
+    "d3-interpolate": "^3.0.1",
     "d3-path": "^3.1.0",
+    "d3-scale": "^4.0.2",
+    "d3-scale-chromatic": "^3.1.0",
+    "d3-shape": "^3.2.1",
     "figlet": "^1.12.0"
   }
 }

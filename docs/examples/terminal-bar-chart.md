@@ -1,58 +1,30 @@
-# Terminal Bar Chart
+# Bar Chart with a Banner in the Terminal
 
-A horizontal bar chart drawn with characters: a `barX` [composite shape](/shape#composite-shapes) appends the title, the grid lines, the axis and the bars, with a [figlet](/terminal#cm-figlet) banner as an annotation.
+A bar chart drawn by the vis layer on the [terminal renderer](/docs/renderers/terminal): horizontal bars of `#` cells, colored by an ordinal range of cells, an axis with its grid, and `2023` in a [figlet font](/docs/renderers/terminal#figlet), annotated in data units.
 
 ```js eval t=example
 const data = [1.9, 1.9, 1.6, 1.0, 0.4, 0.1];
-const step = 3;
-const marginX = 3;
-const marginY = 3;
-const plotWidth = 60;
-const plotHeight = step * data.length;
 const colors = ["#CC4A6A", "#6EBD41", "#D6B152", "#56ADD3", "#AC5ADA", "#7DDEBB"];
-const renderer = cm.terminal({cols: plotWidth + marginX * 2, rows: plotHeight + marginY * 2});
+
+const renderer = cm.terminal({width: 480, height: 300, units: "pixels"});
 const root = cm.flow().renderer(renderer);
 
-function barX(flow, {x: X, y: Y, width, height, title}) {
-  const scaleX = d3.scaleLinear([0, d3.max(X)], [0, width]).nice();
-  const ticks = scaleX.ticks(5);
-
-  flow.datum(0).append(cm.text, {text: title, x: width / 2, y: -1, textAlign: "center", textBaseline: "bottom"});
-
-  const axis = flow.datum(0).append(cm.group, {x: 0, y: height});
-  axis.data(ticks).append(cm.link, {x: scaleX, x1: scaleX, y: 0, y1: -height - 1, stroke: {ch: ":"}});
-  axis.append(cm.link, {x: 0, x1: width, y: 0, y1: 0, stroke: {ch: "-"}});
-  axis.data(ticks).append(cm.text, {text: (d) => d.toFixed(1), x: scaleX, y: 1, textAlign: "center"});
-
-  flow.data(X).append(cm.rect, {
-    x: 0,
-    y: (_, i) => Y[i] * step,
-    width: scaleX,
-    height: step - 1,
-    fill: (_, i) => ({ch: "#", fg: colors[i % colors.length]}),
-  });
-}
+// The title in the second row, leaving the first as room, like the margins.
+root.append(cm.text, {text: "Bar Chart, Terminal", x: 240, y: 18, textAlign: "center", textBaseline: "middle"});
 
 root
-  .append(cm.group, {x: marginX, y: marginY})
   .data(data)
-  .append(barX, {
-    x: (d) => d,
-    y: (_, i) => i,
-    width: cm.constant(plotWidth),
-    height: cm.constant(plotHeight),
-    title: cm.constant("Terminal Bar Chart"),
-  });
-
-root.append(cm.figlet, {
-  text: "2023",
-  x: marginX + plotWidth,
-  y: marginY + plotHeight,
-  textAlign: "end",
-  textBaseline: "bottom",
-});
+  .transform(cm.encode, {x: (d) => d, y: (d, i) => `${i}`, fill: (d, i) => `${i}`})
+  .transform(cm.spreadY)
+  .transform(cm.plane, {
+    marginTop: 36,
+    x: {domain: [0, 2], grid: true, label: null},
+    y: {axis: null},
+    fill: {range: colors.map((color) => `cell(#, ${color})`)},
+  })
+  .add(cm.rect)
+  .add(cm.annotate(cm.text), {x: 2, y: "5", text: "2023", fontFamily: "figlet", textAlign: "end", textBaseline: "middle"});
 
 root.render();
-
 document.body.append(renderer.node());
 ```

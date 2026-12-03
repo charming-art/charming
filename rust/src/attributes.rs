@@ -24,6 +24,10 @@ impl Backend {
     pub fn no_fill(&mut self) {
         self.has_fill = false;
     }
+    // The height of a cell over its width.
+    pub fn aspect(&mut self, aspect: f64) {
+        self.aspect = aspect;
+    }
 }
 
 #[cfg(test)]

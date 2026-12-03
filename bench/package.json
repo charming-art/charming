@@ -1,0 +1,11 @@
+{
+  "name": "charming-bench",
+  "private": true,
+  "description": "Benchmarks of redrawing, comparing Charming with Vega and Vega-Lite. Apart from the library, so that its dependencies aren't Charming's.",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "^1.65.1",
+    "vega": "^6.4.0",
+    "vega-lite": "^6.5.0"
+  }
+}

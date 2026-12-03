@@ -30,6 +30,24 @@ function getStringFromWasm0(ptr, len) {
     return decodeText(ptr, len);
 }
 
+let cachedFloat64ArrayMemory0 = null;
+
+function getFloat64ArrayMemory0() {
+    if (cachedFloat64ArrayMemory0 === null || cachedFloat64ArrayMemory0.byteLength === 0) {
+        cachedFloat64ArrayMemory0 = new Float64Array(wasm.memory.buffer);
+    }
+    return cachedFloat64ArrayMemory0;
+}
+
+let WASM_VECTOR_LEN = 0;
+
+function passArrayF64ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 8, 8) >>> 0;
+    getFloat64ArrayMemory0().set(arg, ptr / 8);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
 const BackendFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_backend_free(ptr >>> 0, 1));
@@ -56,100 +74,6 @@ export class Backend {
         wasm.__wbg_backend_free(ptr, 0);
     }
     /**
-     * @param {number} ch
-     * @param {number} ch1
-     * @param {number} fg
-     * @param {number} bg
-     */
-    stroke(ch, ch1, fg, bg) {
-        wasm.backend_stroke(this.__wbg_ptr, ch, ch1, fg, bg);
-    }
-    /**
-     * @param {number} ch
-     * @param {number} ch1
-     * @param {number} fg
-     * @param {number} bg
-     */
-    fill(ch, ch1, fg, bg) {
-        wasm.backend_fill(this.__wbg_ptr, ch, ch1, fg, bg);
-    }
-    /**
-     * @param {number} ch
-     * @param {number} ch1
-     * @param {number} fg
-     * @param {number} bg
-     */
-    background(ch, ch1, fg, bg) {
-        wasm.backend_background(this.__wbg_ptr, ch, ch1, fg, bg);
-    }
-    noStroke() {
-        wasm.backend_noStroke(this.__wbg_ptr);
-    }
-    noFill() {
-        wasm.backend_noFill(this.__wbg_ptr);
-    }
-    /**
-     * @returns {number}
-     */
-    render() {
-        const ret = wasm.backend_render(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * @param {number} x
-     * @param {number} y
-     */
-    translate(x, y) {
-        wasm.backend_translate(this.__wbg_ptr, x, y);
-    }
-    /**
-     * @param {number} x
-     * @param {number} y
-     */
-    scale(x, y) {
-        wasm.backend_scale(this.__wbg_ptr, x, y);
-    }
-    /**
-     * @param {number} rad
-     */
-    rotate(rad) {
-        wasm.backend_rotate(this.__wbg_ptr, rad);
-    }
-    pushMatrix() {
-        wasm.backend_pushMatrix(this.__wbg_ptr);
-    }
-    popMatrix() {
-        wasm.backend_popMatrix(this.__wbg_ptr);
-    }
-    /**
-     * @param {number} x
-     * @param {number} y
-     * @returns {number}
-     */
-    transform(x, y) {
-        const ret = wasm.backend_transform(this.__wbg_ptr, x, y);
-        return ret >>> 0;
-    }
-    /**
-     * @param {number} cols
-     * @param {number} rows
-     * @returns {Backend}
-     */
-    static new(cols, rows) {
-        const ret = wasm.backend_new(cols, rows);
-        return Backend.__wrap(ret);
-    }
-    clear() {
-        wasm.backend_clear(this.__wbg_ptr);
-    }
-    /**
-     * @param {number} x
-     * @param {number} y
-     */
-    point(x, y) {
-        wasm.backend_point(this.__wbg_ptr, x, y);
-    }
-    /**
      * @param {number} x
      * @param {number} y
      * @param {number} x1
@@ -166,6 +90,139 @@ export class Backend {
      */
     rect(x, y, width, height) {
         wasm.backend_rect(this.__wbg_ptr, x, y, width, height);
+    }
+    clear() {
+        wasm.backend_clear(this.__wbg_ptr);
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     */
+    point(x, y) {
+        wasm.backend_point(this.__wbg_ptr, x, y);
+    }
+    /**
+     * @param {Float64Array} xs
+     * @param {Float64Array} ys
+     * @param {boolean} closed
+     */
+    polygon(xs, ys, closed) {
+        const ptr0 = passArrayF64ToWasm0(xs, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArrayF64ToWasm0(ys, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        wasm.backend_polygon(this.__wbg_ptr, ptr0, len0, ptr1, len1, closed);
+    }
+    /**
+     * @returns {number}
+     */
+    render() {
+        const ret = wasm.backend_render(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     */
+    baseScale(x, y) {
+        wasm.backend_baseScale(this.__wbg_ptr, x, y);
+    }
+    popMatrix() {
+        wasm.backend_popMatrix(this.__wbg_ptr);
+    }
+    pushMatrix() {
+        wasm.backend_pushMatrix(this.__wbg_ptr);
+    }
+    resetMatrix() {
+        wasm.backend_resetMatrix(this.__wbg_ptr);
+    }
+    /**
+     * @param {Float64Array} xs
+     * @param {Float64Array} ys
+     */
+    clip(xs, ys) {
+        const ptr0 = passArrayF64ToWasm0(xs, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArrayF64ToWasm0(ys, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        wasm.backend_clip(this.__wbg_ptr, ptr0, len0, ptr1, len1);
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     */
+    scale(x, y) {
+        wasm.backend_scale(this.__wbg_ptr, x, y);
+    }
+    /**
+     * @param {number} rad
+     */
+    rotate(rad) {
+        wasm.backend_rotate(this.__wbg_ptr, rad);
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @returns {number}
+     */
+    transform(x, y) {
+        const ret = wasm.backend_transform(this.__wbg_ptr, x, y);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     */
+    translate(x, y) {
+        wasm.backend_translate(this.__wbg_ptr, x, y);
+    }
+    /**
+     * @param {number} ch
+     * @param {number} ch1
+     * @param {number} fg
+     * @param {number} bg
+     */
+    background(ch, ch1, fg, bg) {
+        wasm.backend_background(this.__wbg_ptr, ch, ch1, fg, bg);
+    }
+    /**
+     * @param {number} ch
+     * @param {number} ch1
+     * @param {number} fg
+     * @param {number} bg
+     */
+    fill(ch, ch1, fg, bg) {
+        wasm.backend_fill(this.__wbg_ptr, ch, ch1, fg, bg);
+    }
+    /**
+     * @param {number} aspect
+     */
+    aspect(aspect) {
+        wasm.backend_aspect(this.__wbg_ptr, aspect);
+    }
+    /**
+     * @param {number} ch
+     * @param {number} ch1
+     * @param {number} fg
+     * @param {number} bg
+     */
+    stroke(ch, ch1, fg, bg) {
+        wasm.backend_stroke(this.__wbg_ptr, ch, ch1, fg, bg);
+    }
+    noFill() {
+        wasm.backend_noFill(this.__wbg_ptr);
+    }
+    noStroke() {
+        wasm.backend_noStroke(this.__wbg_ptr);
+    }
+    /**
+     * @param {number} cols
+     * @param {number} rows
+     * @returns {Backend}
+     */
+    static new(cols, rows) {
+        const ret = wasm.backend_new(cols, rows);
+        return Backend.__wrap(ret);
     }
 }
 if (Symbol.dispose) Backend.prototype[Symbol.dispose] = Backend.prototype.free;
@@ -228,6 +285,7 @@ function __wbg_get_imports() {
 function __wbg_finalize_init(instance, module) {
     wasm = instance.exports;
     __wbg_init.__wbindgen_wasm_module = module;
+    cachedFloat64ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
 
 

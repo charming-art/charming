@@ -18,7 +18,7 @@ function decodeChar(n) {
 
 export function terminal$render() {
   const bufferPtr = this._backend.render();
-  const {width: cols, height: rows} = this._props;
+  const {cols, rows} = this._props;
   const buffer = new Uint32Array(this._memory.buffer, bufferPtr, cols * rows * CELL_SIZE);
   for (let i = 0; i < rows; i++) {
     for (let j = 0; j < cols; j++) {
