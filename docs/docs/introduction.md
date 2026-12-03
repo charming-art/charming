@@ -10,7 +10,7 @@ Charming's core module provides the flow, shapes, transforms, transitions and si
 
 [![Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid](/charming-examples.webp)](/examples/)
 
-## Learn more
+For more information, see the following links:
 
 - [Why Charming?](/docs/why-charming): the flow, one property at a time, compared with Vega-Lite, GoFish and Plot
 - [Get Started](/docs/get-started): install Charming and draw a first chart
