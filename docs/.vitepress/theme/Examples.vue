@@ -41,7 +41,7 @@ import {sections} from "../../examples/examples.js";
 .example-card img {
   aspect-ratio: 16 / 10;
   width: 100%;
-  object-fit: contain;
+  object-fit: cover;
   border: 1px solid var(--vp-c-divider);
   border-radius: 6px;
   background: white;
