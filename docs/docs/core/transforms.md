@@ -3,15 +3,27 @@
 The core transforms bind channels to the rows of a flow and map them with scales, for drawings that don't need the [vis layer](/docs/vis/encode). Each is passed to [_flow_.transform](/docs/core/flow#flow-transform), and the shapes appended after it draw the channels.
 
 ```js eval t=example
-const data = Array.from({length: 60}, (_, i) => ({x: i, y: Math.sin(i / 6) * (i + 10), r: i}));
+const data = Array.from({length: 60}, (_, i) => ({
+  x: i,
+  y: Math.sin(i / 6) * (i + 10),
+  r: i,
+}));
 const renderer = cm.svg({width: 640, height: 200});
 const root = cm.flow().renderer(renderer);
 
 root
   .data(data)
-  .transform(cm.bind, {x: (d) => d.x, y: (d) => d.y, r: (d) => d.r, fill: (d) => d.r})
+  .transform(cm.bind, {
+    x: (d) => d.x,
+    y: (d) => d.y,
+    r: (d) => d.r,
+    fill: (d) => d.r,
+  })
   .transform(cm.fit, {margin: 20, reverseY: true})
-  .transform(cm.scale, {r: {range: [2, 10]}, fill: {scale: d3.scaleSequential(d3.interpolateViridis)}})
+  .transform(cm.scale, {
+    r: {range: [2, 10]},
+    fill: {scale: d3.scaleSequential(d3.interpolateViridis)},
+  })
   .append(cm.circle, {fillOpacity: 0.7});
 
 root.render();
@@ -25,7 +37,12 @@ Used as _flow_.transform(_cm_.bind, _channels_). Evaluates _channels_ for the ro
 ```js
 root
   .data([{price: 5}, {price: 7}])
-  .transform(cm.bind, {x: (d, i) => i * 20, y: 50, width: 10, height: (d) => d.price})
+  .transform(cm.bind, {
+    x: (d, i) => i * 20,
+    y: 50,
+    width: 10,
+    height: (d) => d.price,
+  })
   .append(cm.rect, {fill: "steelblue"});
 ```
 
@@ -45,8 +62,16 @@ Missing values, `null` and `undefined`, map to `NaN` with a linear scale, and sh
 ```js
 root
   .data(data)
-  .transform(cm.bind, {x: (d) => d.x, y: (d) => d.y, r: (d) => d.value, fill: (d) => d.type})
-  .transform(cm.scale, {r: {range: [2, 10]}, fill: {range: ["steelblue", "orange"]}})
+  .transform(cm.bind, {
+    x: (d) => d.x,
+    y: (d) => d.y,
+    r: (d) => d.value,
+    fill: (d) => d.type,
+  })
+  .transform(cm.scale, {
+    r: {range: [2, 10]},
+    fill: {range: ["steelblue", "orange"]},
+  })
   .append(cm.circle);
 ```
 

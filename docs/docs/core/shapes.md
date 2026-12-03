@@ -7,12 +7,42 @@ const renderer = cm.svg({width: 640, height: 120});
 const root = cm.flow().renderer(renderer);
 
 root.append(cm.circle, {x: 60, y: 60, r: 40, fill: "steelblue"});
-root.append(cm.rect, {x: 130, y: 20, width: 80, height: 80, fill: "orange"});
-root.append(cm.triangle, {x: 240, y: 100, x1: 320, y1: 100, x2: 280, y2: 20, fill: "seagreen"});
-root.append(cm.link, {x: 350, y: 100, x1: 430, y1: 20, stroke: "black", strokeWidth: 4});
+
+root.append(cm.rect, {
+  x: 130,
+  y: 20,
+  width: 80,
+  height: 80,
+  fill: "orange",
+});
+
+root.append(cm.triangle, {
+  x: 240,
+  y: 100,
+  x1: 320,
+  y1: 100,
+  x2: 280,
+  y2: 20,
+  fill: "seagreen",
+});
+
+root.append(cm.link, {
+  x: 350,
+  y: 100,
+  x1: 430,
+  y1: 20,
+  stroke: "black",
+  strokeWidth: 4,
+});
+
 root
   .data([460, 490, 520, 550, 580, 610])
-  .append(cm.line, {x: (d) => d, y: (_, i) => (i % 2 ? 30 : 90), stroke: "crimson", strokeWidth: 2});
+  .append(cm.line, {
+    x: (d) => d,
+    y: (_, i) => (i % 2 ? 30 : 90),
+    stroke: "crimson",
+    strokeWidth: 2,
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -54,6 +84,7 @@ const renderer = cm.svg({width: 320, height: 120});
 const root = cm.flow().renderer(renderer);
 
 root.append(cm.rect, {x: 20, y: 20, x1: 140, y1: 100, fill: "orange"});
+
 root.append(cm.rect, {
   x: 240,
   y: 60,
@@ -78,7 +109,14 @@ Draws straight lines from (**x**, **y**) to (**x1**, **y1**). Channels:
 - **transformOrigin** — the point to turn around: `"start"` (default), `"center"` or `"end"`.
 
 ```js
-root.append(cm.link, {x: 0, y: 0, x1: 100, y1: 50, stroke: "steelblue", strokeCap: "round"});
+root.append(cm.link, {
+  x: 0,
+  y: 0,
+  x1: 100,
+  y1: 50,
+  stroke: "steelblue",
+  strokeCap: "round",
+});
 ```
 
 ## _cm_.line {#cm-line}
@@ -93,7 +131,12 @@ const root = cm.flow().renderer(renderer);
 
 root
   .data(d3.range(40))
-  .append(cm.line, {x: (d) => 10 + d * 7.5, y: (d) => 60 + Math.sin(d / 3) * 40, stroke: "black", strokeWidth: 2});
+  .append(cm.line, {
+    x: (d) => 10 + d * 7.5,
+    y: (d) => 60 + Math.sin(d / 3) * 40,
+    stroke: "black",
+    strokeWidth: 2,
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -104,7 +147,15 @@ document.body.append(renderer.node());
 Draws triangles through (**x**, **y**), (**x1**, **y1**) and (**x2**, **y2**). Channels: **fill**, **stroke**, **strokeWidth**, and **rotate**, the angle in radians.
 
 ```js
-root.append(cm.triangle, {x: 0, y: 0, x1: 10, y1: 0, x2: 10, y2: 10, fill: "seagreen"});
+root.append(cm.triangle, {
+  x: 0,
+  y: 0,
+  x1: 10,
+  y1: 0,
+  x2: 10,
+  y2: 10,
+  fill: "seagreen",
+});
 ```
 
 ## _cm_.polygon {#cm-polygon}
@@ -114,17 +165,21 @@ Draws polygons. Channels: **x**, **y**, the points; **fill**, **fillOpacity**, *
 If **x** and **y** are numbers, the rows of a group are the points of one polygon, colored by the first row:
 
 ```js
-root.data(d3.range(6)).append(cm.polygon, {
-  x: (i) => 160 + Math.cos((i / 6) * Math.PI * 2) * 50,
-  y: (i) => 60 + Math.sin((i / 6) * Math.PI * 2) * 50,
-  fill: "steelblue",
-});
+root
+  .data(d3.range(6))
+  .append(cm.polygon, {
+    x: (i) => 160 + Math.cos((i / 6) * Math.PI * 2) * 50,
+    y: (i) => 60 + Math.sin((i / 6) * Math.PI * 2) * 50,
+    fill: "steelblue",
+  });
 ```
 
 If they're arrays, each row is a polygon:
 
 ```js
-root.data([{x: [0, 10, 10], y: [0, 0, 10]}]).append(cm.polygon, {x: (d) => d.x, y: (d) => d.y});
+root
+  .data([{x: [0, 10, 10], y: [0, 0, 10]}])
+  .append(cm.polygon, {x: (d) => d.x, y: (d) => d.y});
 ```
 
 ## _cm_.path {#cm-path}
@@ -210,8 +265,19 @@ const root = cm.flow().renderer(renderer);
 
 root
   .data([0, 1, 2, 3])
-  .append(cm.g, {x: (d) => 40 + d * 80, y: 60, rotate: (d) => (d * Math.PI) / 8})
-  .append(cm.rect, {x: 0, y: 0, width: 40, height: 40, anchor: "center", fill: "steelblue"});
+  .append(cm.g, {
+    x: (d) => 40 + d * 80,
+    y: 60,
+    rotate: (d) => (d * Math.PI) / 8,
+  })
+  .append(cm.rect, {
+    x: 0,
+    y: 0,
+    width: 40,
+    height: 40,
+    anchor: "center",
+    fill: "steelblue",
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -234,18 +300,29 @@ const renderer = cm.svg({width: 320, height: 140});
 const root = cm.flow().renderer(renderer);
 const sides = ["clipTop", "clipRight", "clipBottom", "clipLeft"];
 
-root.data(sides).append(cm.rect, {
-  x: (_, i) => 20 + i * 75,
-  y: 10,
-  width: 60,
-  height: 100,
-  fill: "steelblue",
-  clipTop: (d) => (d === "clipTop" ? 0.5 : 0),
-  clipRight: (d) => (d === "clipRight" ? 0.5 : 0),
-  clipBottom: (d) => (d === "clipBottom" ? 0.5 : 0),
-  clipLeft: (d) => (d === "clipLeft" ? 0.5 : 0),
-});
-root.data(sides).append(cm.text, {x: (_, i) => 50 + i * 75, y: 130, text: (d) => d, textAlign: "center", fontSize: 11});
+root
+  .data(sides)
+  .append(cm.rect, {
+    x: (_, i) => 20 + i * 75,
+    y: 10,
+    width: 60,
+    height: 100,
+    fill: "steelblue",
+    clipTop: (d) => (d === "clipTop" ? 0.5 : 0),
+    clipRight: (d) => (d === "clipRight" ? 0.5 : 0),
+    clipBottom: (d) => (d === "clipBottom" ? 0.5 : 0),
+    clipLeft: (d) => (d === "clipLeft" ? 0.5 : 0),
+  });
+
+root
+  .data(sides)
+  .append(cm.text, {
+    x: (_, i) => 50 + i * 75,
+    y: 130,
+    text: (d) => d,
+    textAlign: "center",
+    fontSize: 11,
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -256,7 +333,14 @@ document.body.append(renderer.node());
 The **filter** option of any shape draws only the rows for which it's truthy: a constant, an array, a function of the row, or the name of a bound channel. The rows drawn keep their indices, so channels and [transitions](/docs/core/transitions) still match them.
 
 ```js
-root.data(d3.range(10)).append(cm.circle, {x: (d) => d * 20, y: 20, r: 5, filter: (d) => d % 2 === 0});
+root
+  .data(d3.range(10))
+  .append(cm.circle, {
+    x: (d) => d * 20,
+    y: 20,
+    r: 5,
+    filter: (d) => d % 2 === 0,
+  });
 ```
 
 ## Clipping

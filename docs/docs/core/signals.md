@@ -4,7 +4,11 @@ A **signal** holds a value that flows read, such as the size of a dataset or the
 
 ```js eval t=example
 const random = d3.randomLcg(0.42);
-const points = Array.from({length: 40}, (_, i) => ({id: i, x: random() * 100, y: random() * 100}));
+const points = Array.from({length: 40}, (_, i) => ({
+  id: i,
+  x: random() * 100,
+  y: random() * 100,
+}));
 const n = cm.signal(10);
 
 const renderer = cm.svg({width: 640, height: 400});

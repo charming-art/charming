@@ -11,9 +11,16 @@ const root = cm.flow().renderer(renderer);
 
 root
   .data(penguins.filter((d) => Number.isFinite(d.body_mass_g)))
-  .transform(cm.encode, {x: "culmen_length_mm", y: "culmen_depth_mm", fill: "species"})
+  .transform(cm.encode, {
+    x: "culmen_length_mm",
+    y: "culmen_depth_mm",
+    fill: "species",
+  })
   .transform(cm.plane, {fill: {legend: true}})
-  .add(cm.circle, {r: 3, fill: brush.match((d) => d.fill, "#ccc", (d) => d.fill)})
+  .add(cm.circle, {
+    r: 3,
+    fill: brush.match((d) => d.fill, "#ccc", (d) => d.fill),
+  })
   .add(cm.brush, {as: brush});
 
 root.render();
@@ -44,7 +51,9 @@ Returns whether the selection chooses a _row_, `{datum, key}`, such as `{datum: 
 Testing in the data function of a flow filters the data itself, so the scales and transforms see only the rows chosen:
 
 ```js
-root.data(() => days.filter((d) => brush.test({datum: d}, {except: field, empty: true})));
+root.data(() =>
+  days.filter((d) => brush.test({datum: d}, {except: field, empty: true})),
+);
 ```
 
 See [Crossfilter](/examples/crossfilter) and [Legend filter](/examples/legend-filter).

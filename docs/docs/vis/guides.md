@@ -13,7 +13,11 @@ root
   .transform(cm.encode, {x: "Date", y: "Close"})
   .transform(cm.plane, {marginRight: 40, y: {grid: true}})
   .add(cm.lineY)
-  .add(cm.axisY, {anchor: "right", label: "Close ($)", tickFormat: "$,.0f"});
+  .add(cm.axisY, {
+    anchor: "right",
+    label: "Close ($)",
+    tickFormat: "$,.0f",
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -68,7 +72,9 @@ Draws the legends of the colors, radii and opacities of the chart, under their t
 flow
   .transform(cm.plane, {fill: {legend: true}}) // implicit, at the top
   .add(cm.rect)
-  .add(cm.legend, {fill: {label: "Age", tickFormat: (d) => d.toUpperCase()}}); // replaces it
+  .add(cm.legend, {
+    fill: {label: "Age", tickFormat: (d) => d.toUpperCase()}, // replaces it
+  });
 ```
 
 A chart nested in a grid of cells draws its legends once for the grid.
@@ -89,8 +95,12 @@ In [_cm_.polar](/docs/vis/coordinates#cm-polar), a box points at the middle of i
 
 ```js eval t=example
 const symbols = ["AAPL", "AMZN", "GOOG", "IBM"];
-const tables = await Promise.all(symbols.map((s) => d3.csv(`/data/${s.toLowerCase()}.csv`, d3.autoType)));
-const data = symbols.flatMap((Symbol, i) => tables[i].map((d) => ({Symbol, ...d})));
+const tables = await Promise.all(
+  symbols.map((s) => d3.csv(`/data/${s.toLowerCase()}.csv`, d3.autoType)),
+);
+const data = symbols.flatMap((Symbol, i) =>
+  tables[i].map((d) => ({Symbol, ...d})),
+);
 const hover = cm.selection();
 
 const renderer = cm.svg({width: 640, height: 400});
@@ -102,7 +112,12 @@ root
   .transform(cm.plane, {y: {grid: true}, stroke: {legend: true}})
   .add(cm.lineY)
   .add(cm.nearestX, {as: hover, shared: "x"})
-  .add(cm.tip, {filter: hover, shared: true, rule: true, format: {Close: (d) => d.toFixed(2)}});
+  .add(cm.tip, {
+    filter: hover,
+    shared: true,
+    rule: true,
+    format: {Close: (d) => d.toFixed(2)},
+  });
 
 root.render();
 document.body.append(renderer.node());

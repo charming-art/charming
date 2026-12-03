@@ -10,11 +10,19 @@ const root = cm.flow().renderer(renderer);
 
 root
   .data(data)
-  .transform(cm.encode, {x: (d) => d.date.getUTCDate(), y: (d) => d.date.getUTCMonth() + 1, fill: "temp_max"})
+  .transform(cm.encode, {
+    x: (d) => d.date.getUTCDate(),
+    y: (d) => d.date.getUTCMonth() + 1,
+    fill: "temp_max",
+  })
   .transform(cm.group, {fill: "max"})
   .transform(cm.spreadX, {padding: 0})
   .transform(cm.spreadY, {padding: 0})
-  .transform(cm.plane, {x: {label: "Day"}, y: {label: "Month"}, fill: {scheme: "magma", legend: true}})
+  .transform(cm.plane, {
+    x: {label: "Day"},
+    y: {label: "Month"},
+    fill: {scheme: "magma", legend: true},
+  })
   .add(cm.rect, cm.inset(1));
 
 root.render();

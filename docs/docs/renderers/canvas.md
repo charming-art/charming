@@ -7,13 +7,16 @@ const renderer = cm.canvas({width: 640, height: 200});
 const root = cm.flow().renderer(renderer);
 
 root.append(cm.clear, {fill: "black"});
-root.data(d3.range(60)).append(cm.circle, {
-  x: (d) => 20 + d * 10,
-  y: (d) => 100 + Math.sin(d / 4) * 60,
-  r: (d) => 4 + Math.abs(Math.cos(d / 4)) * 8,
-  fill: "white",
-  fillOpacity: 0.8,
-});
+
+root
+  .data(d3.range(60))
+  .append(cm.circle, {
+    x: (d) => 20 + d * 10,
+    y: (d) => 100 + Math.sin(d / 4) * 60,
+    r: (d) => 4 + Math.abs(Math.cos(d / 4)) * 8,
+    fill: "white",
+    fillOpacity: 0.8,
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -53,7 +56,12 @@ let t = 0;
 requestAnimationFrame(function frame() {
   t += 0.03;
   root.append(cm.clear, {fill: "rgba(255, 255, 255, 0.2)"});
-  root.append(cm.circle, {x: 320 + Math.cos(t) * 260, y: 80 + Math.sin(t * 2) * 50, r: 20, fill: "black"});
+  root.append(cm.circle, {
+    x: 320 + Math.cos(t) * 260,
+    y: 80 + Math.sin(t * 2) * 50,
+    r: 20,
+    fill: "black",
+  });
   root.render();
   requestAnimationFrame(frame);
 });

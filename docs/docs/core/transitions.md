@@ -8,7 +8,10 @@ const renderer = cm.svg({width: 640, height: 300});
 const root = cm.flow({transition: {duration: 750}}).renderer(renderer);
 
 function frame() {
-  const data = letters.filter(() => Math.random() > 0.3).map((id) => ({id, value: 20 + Math.random() * 260}));
+  const data = letters
+    .filter(() => Math.random() > 0.3)
+    .map((id) => ({id, value: 20 + Math.random() * 260}));
+
   root
     .data(data)
     .transform(cm.bind, {
@@ -18,7 +21,12 @@ function frame() {
       height: (d) => d.value,
       key: (d) => d.id,
     })
-    .append(cm.rect, {fill: "steelblue", enter: {y: 300, height: 0}, exit: {y: 300, height: 0}});
+    .append(cm.rect, {
+      fill: "steelblue",
+      enter: {y: 300, height: 0},
+      exit: {y: 300, height: 0},
+    });
+
   root.render();
 }
 
@@ -55,20 +63,38 @@ A primitive matched by one of another type, such as a rect keyed like a circle, 
 ```js eval t=example
 const renderer = cm.svg({width: 640, height: 400});
 const root = cm.flow({transition: {duration: 1200}}).renderer(renderer);
-const points = Array.from({length: 24}, () => [40 + Math.random() * 560, 40 + Math.random() * 320]);
+const points = Array.from({length: 24}, () => [
+  40 + Math.random() * 560,
+  40 + Math.random() * 320,
+]);
 let split = false;
 
 function frame() {
   if (split) {
     root
       .data(points)
-      .transform(cm.bind, {x: ([x]) => x, y: ([, y]) => y, r: 8, groupKey: "A"})
+      .transform(cm.bind, {
+        x: ([x]) => x,
+        y: ([, y]) => y,
+        r: 8,
+        groupKey: "A",
+      })
       .append(cm.circle, {fill: "steelblue"});
   } else {
-    root.append(cm.rect, {x: 220, y: 100, width: 200, height: 260, fill: "orange", key: "A"});
+    root.append(cm.rect, {
+      x: 220,
+      y: 100,
+      width: 200,
+      height: 260,
+      fill: "orange",
+      key: "A",
+    });
   }
   root.render();
-  root.finished().then(() => setTimeout(() => ((split = !split), frame()), 600));
+  root.finished().then(() => {
+    split = !split;
+    setTimeout(frame, 600);
+  });
 }
 
 frame();
@@ -84,16 +110,18 @@ On the first render, nothing is shown yet, and shapes are drawn as they are, unl
 Each state may have its own timing, **delay**, **duration** and **ease**, such as `enter: {y: 300, delay: 200}`, else the shape's, else the flow's. Each state is a channel of its own, such as **enterY** and **enterDelay**, so it may be bound and transformed like any other, such as by [_cm_.stackEnter](/docs/vis/data-transforms).
 
 ```js
-root.data(data).append(cm.rect, {
-  x: (d) => d.x,
-  y: (d) => d.y,
-  width: 20,
-  height: (d) => d.height,
-  key: (d) => d.id,
-  appear: true,
-  enter: {y: 300, height: 0, delay: (d, i) => i * 20},
-  exit: {fillOpacity: 0, duration: 300},
-});
+root
+  .data(data)
+  .append(cm.rect, {
+    x: (d) => d.x,
+    y: (d) => d.y,
+    width: 20,
+    height: (d) => d.height,
+    key: (d) => d.id,
+    appear: true,
+    enter: {y: 300, height: 0, delay: (d, i) => i * 20},
+    exit: {fillOpacity: 0, duration: 300},
+  });
 ```
 
 ## Eases
@@ -113,12 +141,22 @@ The **direction** of the flow's transition, `"normal"` (default) or `"alternate"
 
 ```js eval t=example
 const renderer = cm.svg({width: 640, height: 120});
-const root = cm.flow({transition: {duration: 600, direction: "alternate", iterations: Infinity}}).renderer(renderer);
+const transition = {
+  duration: 600,
+  direction: "alternate",
+  iterations: Infinity,
+};
+const root = cm.flow({transition}).renderer(renderer);
 
 root
   .data([40, 600, 320])
   .append(cm.keyframe)
-  .append(cm.circle, {x: (d) => d, y: 60, r: 30, fill: (d) => (d === 320 ? "orange" : "steelblue")});
+  .append(cm.circle, {
+    x: (d) => d,
+    y: 60,
+    r: 30,
+    fill: (d) => (d === 320 ? "orange" : "steelblue"),
+  });
 
 root.render();
 document.body.append(renderer.node());

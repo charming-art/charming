@@ -90,7 +90,12 @@ root
   .transform(cm.spreadY, {sort: "-x"})
   .transform(cm.plane, {x: {percent: true, grid: true}})
   .add(cm.rect, {fill: "steelblue"})
-  .add(cm.label, {text: "frequency", format: ".1%", position: "inside-right", contrast: "steelblue"});
+  .add(cm.label, {
+    text: "frequency",
+    format: ".1%",
+    position: "inside-right",
+    contrast: "steelblue",
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -108,6 +113,16 @@ Annotations don't change the scales.
 ```js
 flow
   .add(cm.annotate(cm.link), {y: 0}) // a rule along y = 0
-  .add(cm.annotate(cm.rect), {x: 1990, x1: 2000, fill: "currentColor", fillOpacity: 0.1}) // a band
-  .add(cm.annotate(cm.text), {data: notes, x: "date", y: "value", text: "note"});
+  .add(cm.annotate(cm.rect), {
+    x: 1990,
+    x1: 2000,
+    fill: "currentColor",
+    fillOpacity: 0.1,
+  }) // a band
+  .add(cm.annotate(cm.text), {
+    data: notes,
+    x: "date",
+    y: "value",
+    text: "note",
+  });
 ```

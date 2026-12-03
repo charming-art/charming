@@ -14,7 +14,10 @@ Returns a shape drawn by the renderer itself. When the flow renders, _draw_ is c
 
 ```js
 const dot = cm.primitive((renderer, I, value) => {
-  for (const i of I) renderer.circle({x: value.x[i], y: value.y[i], r: 3, fill: value.fill?.[i]});
+  const {x, y, fill} = value;
+  for (const i of I) {
+    renderer.circle({x: x[i], y: y[i], r: 3, fill: fill?.[i]});
+  }
 });
 
 root.data(points).append(dot, {x: (d) => d[0], y: (d) => d[1]});
@@ -30,7 +33,11 @@ A function appended as it is is drawn as a _cm_.shape.
 
 ```js eval t=example
 const label = cm.shape((flow, value) => {
-  flow.append(cm.circle, {x: (i) => value.x[i], y: (i) => value.y[i], r: 3});
+  flow.append(cm.circle, {
+    x: (i) => value.x[i],
+    y: (i) => value.y[i],
+    r: 3,
+  });
   flow.append(cm.text, {
     x: (i) => value.x[i],
     y: (i) => value.y[i] - 6,
@@ -40,7 +47,8 @@ const label = cm.shape((flow, value) => {
   });
 });
 
-const alphabet = (await d3.csv("/data/alphabet.csv", d3.autoType)).slice(0, 10);
+const letters = await d3.csv("/data/alphabet.csv", d3.autoType);
+const alphabet = letters.slice(0, 10);
 const renderer = cm.svg({width: 640, height: 240});
 const root = cm.flow().renderer(renderer);
 
@@ -65,14 +73,15 @@ If _render_ returns a flow built from _flow_, its **outlet**, what's appended to
 Here, a chart of bars is a mark that brings its data and encoding, and returns its chart, so that a rule appended to it is drawn in its scales:
 
 ```js eval t=example
-const barY = cm.mark((flow, value, {group, options: {data, encode, plane, ...style}}) =>
-  flow
-    .data((i) => (typeof data === "function" ? data(group[i]) : data))
-    .transform(cm.encode, encode)
-    .transform(cm.spreadX)
-    .transform(cm.stackY)
-    .transform(cm.plane, plane)
-    .add(cm.rect, style),
+const barY = cm.mark(
+  (flow, value, {group, options: {data, encode, plane, ...style}}) =>
+    flow
+      .data((i) => (typeof data === "function" ? data(group[i]) : data))
+      .transform(cm.encode, encode)
+      .transform(cm.spreadX)
+      .transform(cm.stackY)
+      .transform(cm.plane, plane)
+      .add(cm.rect, style),
 );
 
 const alphabet = await d3.csv("/data/alphabet.csv", d3.autoType);
@@ -80,8 +89,15 @@ const renderer = cm.svg({width: 640, height: 400});
 const root = cm.flow().renderer(renderer);
 
 root
-  .append(barY, {data: alphabet, encode: {x: "letter", y: "frequency"}, plane: {y: {tickFormat: "%"}}})
-  .add(cm.annotate(cm.link), {y: d3.mean(alphabet, (d) => d.frequency), stroke: "red"});
+  .append(barY, {
+    data: alphabet,
+    encode: {x: "letter", y: "frequency"},
+    plane: {y: {tickFormat: "%"}},
+  })
+  .add(cm.annotate(cm.link), {
+    y: d3.mean(alphabet, (d) => d.frequency),
+    stroke: "red",
+  });
 
 root.render();
 document.body.append(renderer.node());

@@ -3,13 +3,19 @@
 The **SVG** renderer draws shapes as [SVG](https://developer.mozilla.org/en-US/docs/Web/SVG) elements. It draws every [shape](/docs/core/shapes), [clips](/docs/core/shapes#clipping), and supports [transitions](/docs/core/transitions), and its output can be styled, inspected and saved. It's the renderer for charts; for many shapes per frame, use [Canvas](/docs/renderers/canvas).
 
 ```js eval t=example
-const penguins = (await d3.csv("/data/penguins.csv", d3.autoType)).filter((d) => d.culmen_length_mm > 0);
+const penguins = (await d3.csv("/data/penguins.csv", d3.autoType)).filter(
+  (d) => d.culmen_length_mm > 0,
+);
 const renderer = cm.svg({width: 640, height: 400});
 const root = cm.flow().renderer(renderer);
 
 root
   .data(penguins)
-  .transform(cm.encode, {x: "culmen_length_mm", y: "culmen_depth_mm", fill: "species"})
+  .transform(cm.encode, {
+    x: "culmen_length_mm",
+    y: "culmen_depth_mm",
+    fill: "species",
+  })
   .transform(cm.plane, {fill: {legend: true}})
   .add(cm.circle, {r: 3});
 
