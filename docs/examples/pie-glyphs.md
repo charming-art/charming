@@ -9,15 +9,21 @@ const seafood = await d3.csv("/data/seafood.csv", d3.autoType);
 const renderer = cm.svg({width: 640, height: 400});
 const root = cm.flow().renderer(renderer);
 
-root
+const places = root
   .data(lakes)
   .transform(cm.encode, {x: "x", y: "y"})
   .transform(cm.plane, {margin: 40, marginLeft: 60}) // room for the pies
-  .append(cm.g)
+  .append(cm.g);
+
+places
   .data((lake) => seafood.filter((d) => d.lake === lake.lake))
   .transform(cm.encode, {x: "count", fill: "species"})
   .transform(cm.stackX)
-  .transform(cm.polar, {width: 40, height: 40, resolve: {x: "independent"}})
+  .transform(cm.polar, {
+    width: 40,
+    height: 40,
+    resolve: {x: "independent"},
+  })
   .add(cm.arc, {stroke: "white"});
 
 root.render();

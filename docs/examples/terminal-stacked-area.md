@@ -13,7 +13,10 @@ root
   .transform(cm.encode, {x: "year", y: "revenue", fill: "group"})
   .transform(cm.groupX, {y: "sum"})
   .transform(cm.stackY)
-  .transform(cm.plane, {y: {grid: true, label: "revenue (millions)"}, fill: {legend: true}})
+  .transform(cm.plane, {
+    y: {grid: true, label: "revenue (millions)"},
+    fill: {legend: true},
+  })
   .add(cm.areaY);
 
 root.render();

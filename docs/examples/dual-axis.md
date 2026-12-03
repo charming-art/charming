@@ -14,11 +14,18 @@ const [temperature, precipitation] = root
   .branch(
     (flow) =>
       flow
-        .transform(cm.encode, {x: month, y: {value: "temp_max", scale: "temperature"}, y1: "temp_min"})
+        .transform(cm.encode, {
+          x: month,
+          y: {value: "temp_max", scale: "temperature"},
+          y1: "temp_min",
+        })
         .transform(cm.groupX, {y: "mean", y1: "mean"}),
     (flow) =>
       flow
-        .transform(cm.encode, {x: month, y: {value: "precipitation", scale: "precipitation"}})
+        .transform(cm.encode, {
+          x: month,
+          y: {value: "precipitation", scale: "precipitation"},
+        })
         .transform(cm.groupX, {y: "mean"}),
   )
   .transform(cm.plane, {
@@ -26,8 +33,14 @@ const [temperature, precipitation] = root
     temperature: {label: "Avg. Temperature (°C)"},
     precipitation: {label: "Precipitation (inches)", axis: "right"},
   });
+
 temperature.add(cm.areaY, {fill: "#85C5A6", fillOpacity: 0.3});
-precipitation.add(cm.lineY, {stroke: "#85A9C5", strokeWidth: 2, curve: "monotone-x"});
+
+precipitation.add(cm.lineY, {
+  stroke: "#85A9C5",
+  strokeWidth: 2,
+  curve: "monotone-x",
+});
 
 root.render();
 document.body.append(renderer.node());

@@ -5,7 +5,9 @@ The daily temperatures at San Francisco airport, 1999–2018, by day of the year
 ```js eval t=example
 const raw = await d3.csv("/data/sfo-temperature.csv", d3.autoType);
 const days = d3
-  .groups(raw, ({DATE}) => Date.UTC(2000, DATE.getUTCMonth(), DATE.getUTCDate()))
+  .groups(raw, ({DATE}) =>
+    Date.UTC(2000, DATE.getUTCMonth(), DATE.getUTCDate()),
+  )
   .sort(([a], [b]) => d3.ascending(a, b))
   .map(([date, v]) => ({
     date: new Date(date),
@@ -42,8 +44,16 @@ root
     fillOpacity: 0.2,
     curve: "linear-closed",
   })
-  .add(cm.areaRadial, {fill: "steelblue", fillOpacity: 0.2, curve: "linear-closed"})
-  .add(cm.lineRadial, {y: "avg", stroke: "steelblue", curve: "linear-closed"});
+  .add(cm.areaRadial, {
+    fill: "steelblue",
+    fillOpacity: 0.2,
+    curve: "linear-closed",
+  })
+  .add(cm.lineRadial, {
+    y: "avg",
+    stroke: "steelblue",
+    curve: "linear-closed",
+  });
 
 root.render();
 document.body.append(renderer.node());

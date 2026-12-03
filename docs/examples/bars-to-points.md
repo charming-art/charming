@@ -6,21 +6,35 @@ A bar per gender at its mean weight, then a point per person, back and forth. Th
 const people = await d3.json("/data/people.json");
 
 const renderer = cm.svg({width: 640, height: 480});
-const root = cm.flow({transition: {duration: 1000, direction: "alternate", iterations: 4}}).renderer(renderer);
+const transition = {duration: 1000, direction: "alternate", iterations: 4};
+const root = cm.flow({transition}).renderer(renderer);
 
 function draw() {
-  root
-    .append(cm.keyframe)
+  const bars = root.append(cm.keyframe);
+
+  bars
     .data(people)
-    .transform(cm.encode, {x: "gender", y: "weight", fill: "gender", key: "gender"})
+    .transform(cm.encode, {
+      x: "gender",
+      y: "weight",
+      fill: "gender",
+      key: "gender",
+    })
     .transform(cm.groupX, {y: "mean"})
     .transform(cm.spreadX)
     .transform(cm.plane)
     .add(cm.rect);
-  root
-    .append(cm.keyframe)
+
+  const dots = root.append(cm.keyframe);
+
+  dots
     .data(people)
-    .transform(cm.encode, {x: "height", y: "weight", fill: "gender", groupKey: "gender"})
+    .transform(cm.encode, {
+      x: "height",
+      y: "weight",
+      fill: "gender",
+      groupKey: "gender",
+    })
     .transform(cm.plane)
     .add(cm.circle, {r: 3, fillOpacity: 0.7});
 }

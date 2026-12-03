@@ -12,7 +12,9 @@ const focusRoot = cm.flow().renderer(focus);
 focusRoot
   .data(() => aapl.filter((d) => brush.test({datum: d}, {empty: true})))
   .transform(cm.encode, {x: "Date", y: "Close"})
-  .transform(cm.plane, {y: {grid: true, domain: d3.extent(aapl, (d) => d.Close)}})
+  .transform(cm.plane, {
+    y: {grid: true, domain: d3.extent(aapl, (d) => d.Close)},
+  })
   .add(cm.lineY, {stroke: "steelblue"});
 
 focusRoot.render();

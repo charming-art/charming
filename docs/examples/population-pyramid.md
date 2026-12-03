@@ -22,7 +22,10 @@ root
       domain: ["ledig", "verheiratet", "geschieden", "verwitwet"],
       range: ["#69AEBE", "#F1757A", "#F2B678", "#989D9E"],
     },
-    x: {label: "← men · population (thousands) · women →", tickFormat: Math.abs},
+    x: {
+      label: "← men · population (thousands) · women →",
+      tickFormat: Math.abs,
+    },
     y: {grid: true},
   })
   .add(cm.areaX);

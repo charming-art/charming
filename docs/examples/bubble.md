@@ -4,14 +4,21 @@ Penguins by culmen length and depth, one dot per penguin, sized by body mass and
 
 ```js eval t=example
 // Two penguins without measurements are left out.
-const penguins = (await d3.csv("/data/penguins.csv", d3.autoType)).filter((d) => !isNaN(d.culmen_length_mm));
+const penguins = (await d3.csv("/data/penguins.csv", d3.autoType)).filter(
+  (d) => !isNaN(d.culmen_length_mm),
+);
 
 const renderer = cm.svg({width: 640, height: 480});
 const root = cm.flow().renderer(renderer);
 
 root
   .data(penguins)
-  .transform(cm.encode, {x: "culmen_length_mm", y: "culmen_depth_mm", r: "body_mass_g", fill: "species"})
+  .transform(cm.encode, {
+    x: "culmen_length_mm",
+    y: "culmen_depth_mm",
+    r: "body_mass_g",
+    fill: "species",
+  })
   .transform(cm.plane, {
     x: {grid: true},
     y: {grid: true},

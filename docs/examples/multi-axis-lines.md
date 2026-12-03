@@ -24,13 +24,22 @@ root
         y: {value: "precipitation", scale: "precipitation"},
         stroke: () => "Precipitation",
       }),
-    (flow) => flow.transform(cm.encode, {x: month, y: {value: "wind", scale: "wind"}, stroke: () => "Wind"}),
+    (flow) =>
+      flow.transform(cm.encode, {
+        x: month,
+        y: {value: "wind", scale: "wind"},
+        stroke: () => "Wind",
+      }),
   )
   .transform(cm.groupX, {y: "mean"})
   .transform(cm.plane, {
     x: {label: null, tickFormat: d3.utcFormat("%b")},
     temperature: {label: "Temperature (°C)", color: "tomato"},
-    precipitation: {label: "Precipitation (in)", axis: "right", color: "steelblue"},
+    precipitation: {
+      label: "Precipitation (in)",
+      axis: "right",
+      color: "steelblue",
+    },
     wind: {label: "Wind (m/s)", axis: "right", color: "seagreen"},
     stroke: {
       legend: "right",

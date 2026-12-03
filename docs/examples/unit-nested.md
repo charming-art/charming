@@ -9,26 +9,33 @@ const passengers = d3.sort(
   (d) => d.sex,
 );
 const survival = (d) => (d.survived ? "Yes" : "No");
+const n = ([, rows]) => rows.length;
 
 const renderer = cm.svg({width: 640, height: 640});
 const root = cm.flow().renderer(renderer);
 
-root
+const classes = root
   .data(d3.groups(passengers, (d) => d.pclass))
-  .transform(cm.encode, {y: ([pclass]) => pclass, n: ([, rows]) => rows.length})
+  .transform(cm.encode, {y: ([pclass]) => pclass, n})
   .transform(cm.spreadY, {padding: 0.05, flex: "n", domain: [1, 2, 3]})
   .transform(cm.plane, {y: {label: "pclass", tickSize: 0}})
-  .append(cm.g)
+  .append(cm.g);
+
+const outcomes = classes
   .data(([, rows]) => d3.groups(rows, survival))
-  .transform(cm.encode, {x: ([s]) => s, n: ([, rows]) => rows.length})
+  .transform(cm.encode, {x: ([s]) => s, n})
   .transform(cm.spreadX, {padding: 0.05, flex: "n", domain: ["Yes", "No"]})
   .transform(cm.plane, {x: {axis: "bottom"}})
-  .append(cm.g)
+  .append(cm.g);
+
+const sexes = outcomes
   .data(([, rows]) => d3.groups(rows, (d) => d.sex))
-  .transform(cm.encode, {y: ([sex]) => sex, n: ([, rows]) => rows.length})
+  .transform(cm.encode, {y: ([sex]) => sex, n})
   .transform(cm.spreadY, {padding: 0.05, flex: "n"})
   .transform(cm.plane, {y: {axis: "left"}})
-  .append(cm.g)
+  .append(cm.g);
+
+sexes
   .data(([, rows]) => rows)
   .transform(cm.encode, {fill: survival})
   .transform(cm.plane, {fill: {domain: ["Yes", "No"]}})
