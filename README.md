@@ -41,8 +41,6 @@ document.body.append(renderer.node());
 npm install charmingjs
 ```
 
-Charming 0.2 is a new API, and it may still change before 1.0. Version 0.1 and earlier, the creative-coding API of the old site, isn't compatible with it.
-
 ## License
 
 Charming is released under the [MIT License](https://github.com/charming-art/charming/blob/main/License).
