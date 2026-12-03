@@ -4,7 +4,10 @@ The highest daily maximum temperature in Seattle for each day of the year, over 
 
 ```js eval t=example
 const seattle = await d3.csv("/data/seattle-weather.csv", d3.autoType);
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const months = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
 
 const renderer = cm.svg({width: 640, height: 300});
 const root = cm.flow().renderer(renderer);

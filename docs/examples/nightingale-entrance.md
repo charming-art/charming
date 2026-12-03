@@ -19,15 +19,19 @@ function draw() {
       x: {axis: true},
       fill: {
         domain: ["Disease", "Wounds", "Other"],
-        range: ["rgb(251, 106, 74)", "rgb(107, 174, 214)", "rgb(150, 150, 150)"],
+        range: [
+          "rgb(251, 106, 74)",
+          "rgb(107, 174, 214)",
+          "rgb(150, 150, 150)",
+        ],
         legend: true,
       },
     })
     .add(cm.arc, {stroke: "white", appear: true, enter: {sweep: 0}});
 }
 
-// Draws the chart, so that its intro plays, then clears it, so that its wedges exit, and draws it
-// again, so that they enter.
+// Draws the chart, so that its intro plays, then clears it, so that its
+// wedges exit, and draws it again, so that they enter.
 function play() {
   draw();
   root.render();

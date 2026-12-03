@@ -4,7 +4,9 @@ A scatterplot of the penguins' culmens, with the histograms of length on top, bi
 
 ```js eval t=example
 const penguins = (await d3.csv("/data/penguins.csv", d3.autoType)).filter(
-  (d) => Number.isFinite(d.culmen_length_mm) && Number.isFinite(d.culmen_depth_mm),
+  (d) =>
+    Number.isFinite(d.culmen_length_mm) &&
+    Number.isFinite(d.culmen_depth_mm),
 );
 const length = {value: "culmen_length_mm", scale: "length"};
 const depth = {value: "culmen_depth_mm", scale: "depth"};
@@ -31,23 +33,49 @@ const view = (name) => (cell) => (cell.view === name ? penguins : []);
 const renderer = cm.svg({width: 400, height: 400});
 const root = cm.flow().renderer(renderer);
 
-const [scatter, top, right] = root
+const bands = root
   .data(rows)
   .transform(cm.encode, {y: "row", h: "h"})
-  .transform(cm.spreadY, {flex: "h", paddingInner: 0.05, paddingOuter: 0, domain: ["top", "main"]})
+  .transform(cm.spreadY, {
+    flex: "h",
+    paddingInner: 0.05,
+    paddingOuter: 0,
+    domain: ["top", "main"],
+  })
   .transform(cm.plane, {y: {axis: null}})
-  .append(cm.g)
+  .append(cm.g);
+
+const cells = bands
   .data((row) => row.cells)
   .transform(cm.encode, {x: "col", w: "w"})
-  .transform(cm.spreadX, {flex: "w", paddingInner: 0.05, paddingOuter: 0, domain: ["main", "side"]})
+  .transform(cm.spreadX, {
+    flex: "w",
+    paddingInner: 0.05,
+    paddingOuter: 0,
+    domain: ["main", "side"],
+  })
   .transform(cm.plane)
-  .append(cm.g)
+  .append(cm.g);
+
+const [scatter, top, right] = cells
   .branch(
-    (flow) => flow.data(view("scatter")).transform(cm.encode, {x: length, y: depth}),
-    (flow) => flow.data(view("top")).transform(cm.encode, {x: length}).transform(cm.binX, {y: "count", interval: 2}),
-    (flow) => flow.data(view("right")).transform(cm.encode, {y: depth}).transform(cm.binY, {x: "count", interval: 1}),
+    (flow) =>
+      flow
+        .data(view("scatter"))
+        .transform(cm.encode, {x: length, y: depth}),
+    (flow) =>
+      flow
+        .data(view("top"))
+        .transform(cm.encode, {x: length})
+        .transform(cm.binX, {y: "count", interval: 2}),
+    (flow) =>
+      flow
+        .data(view("right"))
+        .transform(cm.encode, {y: depth})
+        .transform(cm.binY, {x: "count", interval: 1}),
   )
   .transform(cm.plane, {length: {axis: "bottom"}, depth: {axis: "left"}});
+
 scatter.add(cm.circle, {r: 3, fill: "steelblue", fillOpacity: 0.6});
 top.add(cm.rect, {fill: "steelblue"});
 right.add(cm.rect, {fill: "steelblue"});

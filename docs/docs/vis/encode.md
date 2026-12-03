@@ -10,7 +10,11 @@ const root = cm.flow().renderer(renderer);
 
 root
   .data(penguins.filter((d) => Number.isFinite(d.body_mass_g)))
-  .transform(cm.encode, {x: "flipper_length_mm", y: "body_mass_g", stroke: "species"})
+  .transform(cm.encode, {
+    x: "flipper_length_mm",
+    y: "body_mass_g",
+    stroke: "species",
+  })
   .transform(cm.plane, {stroke: {legend: true}})
   .add(cm.circle, {r: 3, fill: "none"});
 
@@ -60,5 +64,5 @@ flow
   .transform(cm.spreadX)
   .transform(cm.plane)
   .add(cm.rect, {fill: "steelblue"}) // a constant color
-  .add(cm.label, {text: "letter", position: "top"}); // a field of the datum, and a literal
+  .add(cm.label, {text: "letter", position: "top"}); // a field, a literal
 ```

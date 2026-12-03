@@ -10,7 +10,11 @@ const root = cm.flow().renderer(renderer);
 
 root
   .data(penguins)
-  .transform(cm.encode, {x: "flipper_length_mm", y: "body_mass_g", stroke: "species"})
+  .transform(cm.encode, {
+    x: "flipper_length_mm",
+    y: "body_mass_g",
+    stroke: "species",
+  })
   .transform(cm.plane, {y: {grid: true}, stroke: {legend: true}})
   .add(cm.circle, {r: 3});
 

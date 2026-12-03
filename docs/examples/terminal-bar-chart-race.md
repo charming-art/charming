@@ -8,13 +8,15 @@ const n = 12;
 const years = d3.groups(brands, (d) => d.date.getUTCFullYear());
 
 const renderer = cm.terminal({width: 640, height: 480, units: "pixels"});
-const root = cm.flow({transition: {duration: 1000, ease: "linear"}}).renderer(renderer);
+const transition = {duration: 1000, ease: "linear"};
+const root = cm.flow({transition}).renderer(renderer);
 
 // The labels of a bar, at its end, sliding in and out from below with it.
 const label = {padding: 6, enter: {y: 500}, exit: {y: 500}};
 
 function draw() {
   const keyframes = root.data(years).append(cm.keyframe);
+
   keyframes.append(cm.text, {
     x: 620,
     y: 468,
@@ -24,9 +26,15 @@ function draw() {
     textBaseline: "bottom",
     fill: "#666",
   });
+
   keyframes
     .data(([, rows]) => d3.sort(rows, (d) => -d.value).slice(0, n))
-    .transform(cm.encode, {x: "value", y: "name", fill: "category", key: "name"})
+    .transform(cm.encode, {
+      x: "value",
+      y: "name",
+      fill: "category",
+      key: "name",
+    })
     .transform(cm.spreadY, {padding: 0.1, sort: "-x"})
     .transform(cm.plane, {
       marginTop: 30,
@@ -39,7 +47,12 @@ function draw() {
     })
     .add(cm.rect, {fillOpacity: 0.7, enter: {y: 500}, exit: {y: 500}})
     .add(cm.label, {...label, position: "inside-right", text: "name"})
-    .add(cm.label, {...label, position: "right", text: "value", format: ",d"});
+    .add(cm.label, {
+      ...label,
+      position: "right",
+      text: "value",
+      format: ",d",
+    });
 }
 
 // Plays the keyframes, then plays them again a second after they end.

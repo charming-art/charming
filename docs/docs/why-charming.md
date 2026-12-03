@@ -60,7 +60,10 @@ root
     fill: (i) => i,
   })
   .transform(cm.fit, {margin: 20})
-  .transform(cm.scale, {r: {range: [1.5, 7]}, fill: {scale: d3.scaleSequential(d3.interpolateYlOrBr)}})
+  .transform(cm.scale, {
+    r: {range: [1.5, 7]},
+    fill: {scale: d3.scaleSequential(d3.interpolateYlOrBr)},
+  })
   .append(cm.circle);
 
 root.render();
@@ -127,6 +130,7 @@ const seafood = await d3.csv("/data/seafood.csv", d3.autoType);
 function waffle(shape) {
   const renderer = cm.svg({width: 320, height: 320});
   const root = cm.flow().renderer(renderer);
+
   root
     .data(seafood)
     .transform(cm.encode, {x: "lake", y: "count", fill: "species"})
@@ -136,6 +140,7 @@ function waffle(shape) {
     .transform(cm.spreadX)
     .transform(cm.plane, {y: {axis: null}})
     .add(shape);
+
   root.render();
   return renderer.node();
 }
@@ -155,7 +160,11 @@ root
   .transform(cm.encode, {x: "lake", y: "count", fill: "species"})
   .transform(cm.spreadX, {paddingInner: 0.9, paddingOuter: 0.45, align: 0})
   .transform(cm.stackY, {order: "value"})
-  .transform(cm.polar, {innerRadius: 0.2, x: {axis: "outer"}, y: {type: "linear", axis: true}})
+  .transform(cm.polar, {
+    innerRadius: 0.2,
+    x: {axis: "outer"},
+    y: {type: "linear", axis: true},
+  })
   .add(cm.arc)
   .add(cm.areaRadial, {curve: "bump-x", fillOpacity: 0.8});
 
@@ -220,17 +229,21 @@ const seafood = await d3.csv("/data/seafood.csv", d3.autoType);
 const renderer = cm.svg({width: 640, height: 400});
 const root = cm.flow().renderer(renderer);
 
-const map = root
+const places = root
   .data(lakes)
   .transform(cm.encode, {x: "x", y: "y"})
-  .transform(cm.plane, {margin: 40, marginLeft: 60});
+  .transform(cm.plane, {margin: 40, marginLeft: 60})
+  .append(cm.g);
 
-const pie = map.append(cm.g).data((lake) => seafood.filter((d) => d.lake === lake.lake));
-
-pie
+places
+  .data((lake) => seafood.filter((d) => d.lake === lake.lake))
   .transform(cm.encode, {x: "count", fill: "species"})
   .transform(cm.stackX)
-  .transform(cm.polar, {width: 40, height: 40, resolve: {x: "independent"}})
+  .transform(cm.polar, {
+    width: 40,
+    height: 40,
+    resolve: {x: "independent"},
+  })
   .add(cm.arc, {stroke: "white"});
 
 root.render();
@@ -246,37 +259,38 @@ const passengers = d3.sort(
   (d) => d.sex,
 );
 const survival = (d) => (d.survived ? "Yes" : "No");
+const n = ([, rows]) => rows.length;
 const renderer = cm.svg({width: 640, height: 640});
 const root = cm.flow().renderer(renderer);
 
 const classes = root
   .data(d3.groups(passengers, (d) => d.pclass))
-  .transform(cm.encode, {y: ([pclass]) => pclass, n: ([, rows]) => rows.length})
+  .transform(cm.encode, {y: ([pclass]) => pclass, n})
   .transform(cm.spreadY, {padding: 0.05, flex: "n", domain: [1, 2, 3]})
-  .transform(cm.plane, {y: {label: "pclass", tickSize: 0}});
+  .transform(cm.plane, {y: {label: "pclass", tickSize: 0}})
+  .append(cm.g);
 
-const survived = classes
-  .append(cm.g)
+const outcomes = classes
   .data(([, rows]) => d3.groups(rows, survival))
-  .transform(cm.encode, {x: ([s]) => s, n: ([, rows]) => rows.length})
+  .transform(cm.encode, {x: ([s]) => s, n})
   .transform(cm.spreadX, {padding: 0.05, flex: "n", domain: ["Yes", "No"]})
-  .transform(cm.plane, {x: {axis: "bottom"}});
+  .transform(cm.plane, {x: {axis: "bottom"}})
+  .append(cm.g);
 
-const sexes = survived
-  .append(cm.g)
+const sexes = outcomes
   .data(([, rows]) => d3.groups(rows, (d) => d.sex))
-  .transform(cm.encode, {y: ([sex]) => sex, n: ([, rows]) => rows.length})
+  .transform(cm.encode, {y: ([sex]) => sex, n})
   .transform(cm.spreadY, {padding: 0.05, flex: "n"})
-  .transform(cm.plane, {y: {axis: "left"}});
+  .transform(cm.plane, {y: {axis: "left"}})
+  .append(cm.g);
 
-const people = sexes
-  .append(cm.g)
+sexes
   .data(([, rows]) => rows)
   .transform(cm.encode, {fill: survival})
   .transform(cm.plane, {fill: {domain: ["Yes", "No"]}})
-  .transform(cm.pack);
-
-people.add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"}).add(cm.circle, cm.inset("7.5%"));
+  .transform(cm.pack)
+  .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"})
+  .add(cm.circle, cm.inset("7.5%"));
 
 root.render();
 document.body.append(renderer.node());
@@ -295,11 +309,18 @@ const [temperature, precipitation] = root
   .branch(
     (flow) =>
       flow
-        .transform(cm.encode, {x: month, y: {value: "temp_max", scale: "temperature"}, y1: "temp_min"})
+        .transform(cm.encode, {
+          x: month,
+          y: {value: "temp_max", scale: "temperature"},
+          y1: "temp_min",
+        })
         .transform(cm.groupX, {y: "mean", y1: "mean"}),
     (flow) =>
       flow
-        .transform(cm.encode, {x: month, y: {value: "precipitation", scale: "precipitation"}})
+        .transform(cm.encode, {
+          x: month,
+          y: {value: "precipitation", scale: "precipitation"},
+        })
         .transform(cm.groupX, {y: "mean"}),
   )
   .transform(cm.plane, {
@@ -309,7 +330,12 @@ const [temperature, precipitation] = root
   });
 
 temperature.add(cm.areaY, {fill: "#85C5A6", fillOpacity: 0.3});
-precipitation.add(cm.lineY, {stroke: "#85A9C5", strokeWidth: 2, curve: "monotone-x"});
+
+precipitation.add(cm.lineY, {
+  stroke: "#85A9C5",
+  strokeWidth: 2,
+  curve: "monotone-x",
+});
 
 root.render();
 document.body.append(renderer.node());
@@ -324,7 +350,10 @@ Prior work composes with more operators:
     .flow(scatter({by: "lake", x: "x", y: "y"}))
     .mark(
       chart({coord: Coord.clock()})
-        .flow(join(seafood, {on: "lake"}), stack({by: "species", dir: "x", h: 20}))
+        .flow(
+          join(seafood, {on: "lake"}),
+          stack({by: "species", dir: "x", h: 20}),
+        )
         .mark(rect({w: "count", fill: "species"})),
     )
     .render(container);
@@ -341,14 +370,15 @@ The charts above are short, but each still spells out its encoding and layout. A
 ```js eval t=example
 const alphabet = await d3.csv("/data/alphabet.csv", d3.autoType);
 
-const barY = cm.mark((flow, value, {group, options: {data, encode, plane, ...style}}) =>
-  flow
-    .data((i) => (typeof data === "function" ? data(group[i]) : data))
-    .transform(cm.encode, encode)
-    .transform(cm.spreadX)
-    .transform(cm.stackY)
-    .transform(cm.plane, plane)
-    .add(cm.rect, style),
+const barY = cm.mark(
+  (flow, value, {group, options: {data, encode, plane, ...style}}) =>
+    flow
+      .data((i) => (typeof data === "function" ? data(group[i]) : data))
+      .transform(cm.encode, encode)
+      .transform(cm.spreadX)
+      .transform(cm.stackY)
+      .transform(cm.plane, plane)
+      .add(cm.rect, style),
 );
 
 const renderer = cm.svg({width: 640, height: 360});
@@ -361,7 +391,10 @@ const bars = root.append(barY, {
   fill: "steelblue",
 });
 
-bars.add(cm.annotate(cm.link), {y: d3.mean(alphabet, (d) => d.frequency), stroke: "red"});
+bars.add(cm.annotate(cm.link), {
+  y: d3.mean(alphabet, (d) => d.frequency),
+  stroke: "red",
+});
 
 root.render();
 document.body.append(renderer.node());
@@ -371,16 +404,20 @@ A mark is still a shape, so it nests like one. Appended to the bands of another 
 
 ```js eval t=example
 const sales = await d3.csv("/data/sales.csv", d3.autoType);
-const markets = d3.groups(sales, (d) => d.market).map(([market, rows]) => ({market, rows}));
 
-const barY = cm.mark((flow, value, {group, options: {data, encode, plane, ...style}}) =>
-  flow
-    .data((i) => (typeof data === "function" ? data(group[i]) : data))
-    .transform(cm.encode, encode)
-    .transform(cm.spreadX)
-    .transform(cm.stackY)
-    .transform(cm.plane, plane)
-    .add(cm.rect, style),
+const markets = d3
+  .groups(sales, (d) => d.market)
+  .map(([market, rows]) => ({market, rows}));
+
+const barY = cm.mark(
+  (flow, value, {group, options: {data, encode, plane, ...style}}) =>
+    flow
+      .data((i) => (typeof data === "function" ? data(group[i]) : data))
+      .transform(cm.encode, encode)
+      .transform(cm.spreadX)
+      .transform(cm.stackY)
+      .transform(cm.plane, plane)
+      .add(cm.rect, style),
 );
 
 const renderer = cm.svg({height: 300});
@@ -421,6 +458,7 @@ let k = 0;
 
 function draw() {
   const angle = (angles[k] * Math.PI) / 180;
+
   root
     .data(d3.range(600))
     .transform(cm.bind, {
@@ -432,6 +470,7 @@ function draw() {
     .transform(cm.fit, {margin: 20})
     .transform(cm.scale, {r: {range: [1.5, 7]}})
     .append(cm.circle, {fill: "currentColor"});
+
   root.render();
 }
 
@@ -468,19 +507,31 @@ const renderer = cm.svg({width: 640, height: 480});
 const root = cm.flow({transition: {duration: 1000}}).renderer(renderer);
 
 function draw() {
-  root
-    .append(cm.keyframe)
+  const bars = root.append(cm.keyframe);
+
+  bars
     .data(people)
-    .transform(cm.encode, {x: "gender", y: "weight", fill: "gender", key: "gender"})
+    .transform(cm.encode, {
+      x: "gender",
+      y: "weight",
+      fill: "gender",
+      key: "gender",
+    })
     .transform(cm.groupX, {y: "mean"})
     .transform(cm.spreadX)
     .transform(cm.plane)
     .add(cm.rect);
 
-  root
-    .append(cm.keyframe)
+  const dots = root.append(cm.keyframe);
+
+  dots
     .data(people)
-    .transform(cm.encode, {x: "height", y: "weight", fill: "gender", groupKey: "gender"})
+    .transform(cm.encode, {
+      x: "height",
+      y: "weight",
+      fill: "gender",
+      groupKey: "gender",
+    })
     .transform(cm.plane)
     .add(cm.circle, {r: 3, fillOpacity: 0.7});
 }
@@ -523,7 +574,12 @@ root
 
 root.render();
 
-const input = Object.assign(document.createElement("input"), {type: "range", min: 130, max: 145, step: 0.05});
+const input = Object.assign(document.createElement("input"), {
+  type: "range",
+  min: 130,
+  max: 145,
+  step: 0.05,
+});
 input.value = angle.value;
 input.oninput = () => (angle.value = +input.value);
 document.body.append(input, renderer.node());
@@ -538,8 +594,12 @@ In the vis layer, an interaction is a signal. A selection, [`cm.selection`](/doc
 
 ```js eval t=example
 const symbols = ["AAPL", "AMZN", "GOOG", "IBM"];
-const tables = await Promise.all(symbols.map((s) => d3.csv(`/data/${s.toLowerCase()}.csv`, d3.autoType)));
-const stocks = symbols.flatMap((Symbol, i) => tables[i].map((d) => ({Symbol, ...d})));
+const tables = await Promise.all(
+  symbols.map((s) => d3.csv(`/data/${s.toLowerCase()}.csv`, d3.autoType)),
+);
+const stocks = symbols.flatMap((Symbol, i) =>
+  tables[i].map((d) => ({Symbol, ...d})),
+);
 const hover = cm.selection();
 
 const renderer = cm.svg({width: 640, height: 400});
@@ -552,7 +612,12 @@ root
   .add(cm.lineY)
   .add(cm.circle, {filter: hover, r: 3.5, fill: "stroke", stroke: "white"})
   .add(cm.nearestX, {as: hover, shared: "x"})
-  .add(cm.tip, {filter: hover, shared: true, rule: true, format: {Close: (d) => d.toFixed(2)}});
+  .add(cm.tip, {
+    filter: hover,
+    shared: true,
+    rule: true,
+    format: {Close: (d) => d.toFixed(2)},
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -567,23 +632,32 @@ const brush = cm.selection({resolve: "intersect"});
 function histogram(field) {
   const renderer = cm.svg({width: 640, height: 160});
   const root = cm.flow({transition: {duration: 250}}).renderer(renderer);
+
   root
     .data(() => [
       ...days.map((d) => ({...d, layer: "all"})),
       ...days
-        .filter((d) => brush.test({datum: d}, {except: field, empty: true}))
+        .filter((d) =>
+          brush.test({datum: d}, {except: field, empty: true}),
+        )
         .map((d) => ({...d, layer: "selected"})),
     ])
     .transform(cm.encode, {x: field, fill: "layer"})
     .transform(cm.binX, {y: "count", thresholds: 20})
-    .transform(cm.plane, {y: {grid: true}, fill: {domain: ["all", "selected"], range: ["#ddd", "steelblue"]}})
+    .transform(cm.plane, {
+      y: {grid: true},
+      fill: {domain: ["all", "selected"], range: ["#ddd", "steelblue"]},
+    })
     .add(cm.rect, cm.insetX(0.5))
     .add(cm.brushX, {as: brush, source: field});
+
   root.render();
   return renderer.node();
 }
 
-document.body.append(...["precipitation", "temp_max", "wind"].map(histogram));
+document.body.append(
+  ...["precipitation", "temp_max", "wind"].map(histogram),
+);
 ```
 
 In [Vega-Lite](https://vega.github.io/vega-lite/examples/interactive_layered_crossfilter.html), the brush is a parameter, and a second layer filters by it:
@@ -593,10 +667,28 @@ In [Vega-Lite](https://vega.github.io/vega-lite/examples/interactive_layered_cro
   "repeat": {"column": ["distance", "delay", "time"]},
   "spec": {
     "layer": [
-      {"params": [{"name": "brush", "select": {"type": "interval", "encodings": ["x"]}}],
-       "mark": "bar", "encoding": {"x": {"field": {"repeat": "column"}, "bin": {"maxbins": 20}}, "y": {"aggregate": "count"}, "color": {"value": "#ddd"}}},
-      {"transform": [{"filter": {"param": "brush"}}],
-       "mark": "bar", "encoding": {"x": {"field": {"repeat": "column"}, "bin": {"maxbins": 20}}, "y": {"aggregate": "count"}}}
+      {
+        "params": [
+          {
+            "name": "brush",
+            "select": {"type": "interval", "encodings": ["x"]}
+          }
+        ],
+        "mark": "bar",
+        "encoding": {
+          "x": {"field": {"repeat": "column"}, "bin": {"maxbins": 20}},
+          "y": {"aggregate": "count"},
+          "color": {"value": "#ddd"}
+        }
+      },
+      {
+        "transform": [{"filter": {"param": "brush"}}],
+        "mark": "bar",
+        "encoding": {
+          "x": {"field": {"repeat": "column"}, "bin": {"maxbins": 20}},
+          "y": {"aggregate": "count"}
+        }
+      }
     ]
   }
 }
@@ -625,7 +717,10 @@ cm.flow()
     fill: (i) => i,
   })
   .transform(cm.fit, {margin: 10})
-  .transform(cm.scale, {r: {range: [1, 5]}, fill: {scale: d3.scaleSequential(d3.interpolateYlOrBr)}})
+  .transform(cm.scale, {
+    r: {range: [1, 5]},
+    fill: {scale: d3.scaleSequential(d3.interpolateYlOrBr)},
+  })
   .append(cm.circle)
   .render();
 

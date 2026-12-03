@@ -20,13 +20,44 @@ const renderer = cm.svg({width: 400, height: 400});
 const root = cm.flow({transition: {duration: 1000}}).renderer(renderer);
 
 const shapes = [
-  () => root.append(cm.rect, {x: 100, y: 100, width: 200, height: 200, fill: "steelblue", key: "a"}),
-  () => root.append(cm.circle, {x: 200, y: 200, r: 110, fill: "orange", key: "a"}),
-  () => root.append(cm.triangle, {x: 200, y: 70, x1: 330, y1: 310, x2: 70, y2: 310, fill: "seagreen", key: "a"}),
+  () =>
+    root.append(cm.rect, {
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 200,
+      fill: "steelblue",
+      key: "a",
+    }),
+  () =>
+    root.append(cm.circle, {
+      x: 200,
+      y: 200,
+      r: 110,
+      fill: "orange",
+      key: "a",
+    }),
+  () =>
+    root.append(cm.triangle, {
+      x: 200,
+      y: 70,
+      x1: 330,
+      y1: 310,
+      x2: 70,
+      y2: 310,
+      fill: "seagreen",
+      key: "a",
+    }),
   () => {
-    // A polygon takes its points from a function: an array option would give one value per row.
+    // A polygon takes its points from a function: an array option would
+    // give one value per row.
     const {x, y} = star(200, 210, 140, 60);
-    root.append(cm.polygon, {x: () => x, y: () => y, fill: "crimson", key: "a"});
+    root.append(cm.polygon, {
+      x: () => x,
+      y: () => y,
+      fill: "crimson",
+      key: "a",
+    });
   },
 ];
 

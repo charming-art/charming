@@ -15,9 +15,18 @@ const attributes = [
 ];
 
 const phones = [
-  {name: "iPhone", values: [0.22, 0.28, 0.29, 0.17, 0.22, 0.02, 0.21, 0.5]},
-  {name: "Samsung", values: [0.27, 0.16, 0.35, 0.13, 0.2, 0.13, 0.35, 0.38]},
-  {name: "Nokia Smartphone", values: [0.26, 0.1, 0.3, 0.14, 0.22, 0.04, 0.41, 0.3]},
+  {
+    name: "iPhone",
+    values: [0.22, 0.28, 0.29, 0.17, 0.22, 0.02, 0.21, 0.5],
+  },
+  {
+    name: "Samsung",
+    values: [0.27, 0.16, 0.35, 0.13, 0.2, 0.13, 0.35, 0.38],
+  },
+  {
+    name: "Nokia Smartphone",
+    values: [0.26, 0.1, 0.3, 0.14, 0.22, 0.04, 0.41, 0.3],
+  },
 ];
 
 const data = phones.map(({name, values}) => ({
@@ -37,7 +46,12 @@ root
     y: {by: "x", nice: true, axis: true, ticks: 3, rings: 3},
     stroke: {legend: true},
   })
-  .add(cm.areaRadial, {y1: () => 0, fillOpacity: 0.1, stroke: null, curve: "catmull-rom-closed"})
+  .add(cm.areaRadial, {
+    y1: () => 0,
+    fillOpacity: 0.1,
+    stroke: null,
+    curve: "catmull-rom-closed",
+  })
   .add(cm.lineRadial, {curve: "catmull-rom-closed"})
   .add(cm.circle, {r: 3, stroke: null});
 

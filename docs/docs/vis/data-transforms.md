@@ -36,7 +36,7 @@ A named reducer other than _count_ needs its channel, such as `{y: "sum"}` needs
 flow
   .transform(cm.encode, {x: "species"})
   .transform(cm.groupX, {y: "count"})
-  .transform(cm.spreadX)
+  .transform(cm.spreadX);
 ```
 
 ## _cm_.groupY(_[outputs]_) {#cm-groupy}
@@ -86,7 +86,10 @@ root
   .transform(cm.encode, {x: "state", y: "population", fill: "age"})
   .transform(cm.spreadX)
   .transform(cm.stackX, {order: ages}) // x has bands: grouped columns
-  .transform(cm.plane, {y: {tickFormat: "s", grid: true}, fill: {legend: true}})
+  .transform(cm.plane, {
+    y: {tickFormat: "s", grid: true},
+    fill: {legend: true},
+  })
   .add(cm.rect);
 
 root.render();
@@ -175,7 +178,9 @@ Folds fields of each row into rows of their own, like Vega-Lite's fold. With `{x
 ```js
 flow
   .transform(cm.encode, {stroke: "species"})
-  .transform(cm.fold, {x: ["culmen_length_mm", "culmen_depth_mm", "flipper_length_mm"]})
+  .transform(cm.fold, {
+    x: ["culmen_length_mm", "culmen_depth_mm", "flipper_length_mm"],
+  })
   .transform(cm.plane, {y: {by: "x"}}) // a scale per field
   .add(cm.lineY);
 ```
@@ -189,11 +194,13 @@ Packs the rows of each group into a grid of square cells that fills its frame, l
 - _share_: if true, every grid is laid out for the largest count, so that frames of the same size get the same cells; false by default.
 
 ```js
-flow
+const classes = flow
   .transform(cm.encode, {x: ([pclass]) => pclass})
   .transform(cm.spreadX)
   .transform(cm.plane)
-  .append(cm.g)
+  .append(cm.g);
+
+classes
   .data(([, rows]) => rows)
   .transform(cm.encode, {fill: (d) => (d.survived ? "Yes" : "No")})
   .transform(cm.plane)

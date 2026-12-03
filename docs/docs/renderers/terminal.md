@@ -64,9 +64,30 @@ An opacity blends a color into the background, since a cell can't be see-through
 const renderer = cm.terminal({cols: 40, rows: 10});
 const root = cm.flow().renderer(renderer);
 
-root.append(cm.rect, {x: 1, y: 1, width: 12, height: 6, fill: "cell(#, orange)"});
-root.append(cm.rect, {x: 15, y: 1, width: 12, height: 6, stroke: "steelblue"});
-root.append(cm.link, {x: 29, y: 1, x1: 38, y1: 6, stroke: "cell(*, seagreen)"});
+root.append(cm.rect, {
+  x: 1,
+  y: 1,
+  width: 12,
+  height: 6,
+  fill: "cell(#, orange)",
+});
+
+root.append(cm.rect, {
+  x: 15,
+  y: 1,
+  width: 12,
+  height: 6,
+  stroke: "steelblue",
+});
+
+root.append(cm.link, {
+  x: 29,
+  y: 1,
+  x1: 38,
+  y1: 6,
+  stroke: "cell(*, seagreen)",
+});
+
 root.append(cm.circle, {x: 33, y: 7, r: 2, fill: "tomato"});
 root.append(cm.point, {x: 1, y: 8, stroke: "cell(@, black, yellow)"});
 
@@ -138,7 +159,8 @@ function randomChar() {
   return String.fromCharCode(32 + Math.floor(Math.random() * 95));
 }
 
-// Each cell takes the heat of the cell below it, or of its neighbor, minus a random decay.
+// Each cell takes the heat of the cell below it, or of its neighbor, minus
+// a random decay.
 function update() {
   const noise = cm.noise(0, rows);
   for (let y = 0; y < rows - 1; y++) {
@@ -154,14 +176,18 @@ function update() {
 
 function draw() {
   root.append(cm.clear, {fill: "black"});
-  root
-    .data(fire)
-    .append(cm.g, {x: 0, y: (_, i) => i})
+
+  const lines = root.data(fire).append(cm.g, {x: 0, y: (_, i) => i});
+
+  lines
     .data((row) => row)
     .append(cm.point, {
       x: (_, i) => i,
       y: 0,
-      stroke: (heat) => (heat === 0 ? null : `cell(${randomChar()}, , ${d3.interpolateCool(heat / rows)})`),
+      stroke: (heat) =>
+        heat === 0
+          ? null
+          : `cell(${randomChar()}, , ${d3.interpolateCool(heat / rows)})`,
     });
 
   root.render();

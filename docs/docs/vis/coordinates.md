@@ -24,9 +24,18 @@ const root = cm.flow().renderer(renderer);
 
 root
   .data(penguins.filter((d) => Number.isFinite(d.body_mass_g)))
-  .transform(cm.encode, {x: "culmen_length_mm", y: "body_mass_g", fill: "flipper_length_mm"})
+  .transform(cm.encode, {
+    x: "culmen_length_mm",
+    y: "body_mass_g",
+    fill: "flipper_length_mm",
+  })
   .transform(cm.plane, {
-    y: {transform: (d) => d / 1000, label: "Body mass (kg)", zero: true, grid: true},
+    y: {
+      transform: (d) => d / 1000,
+      label: "Body mass (kg)",
+      zero: true,
+      grid: true,
+    },
     fill: {scheme: "viridis", legend: "right"},
   })
   .add(cm.circle, {r: 3});
@@ -56,8 +65,16 @@ By default, a scale is shared by every group of the flow, such as facets, and by
 const [temperature, precipitation] = root
   .data(seattle)
   .branch(
-    (flow) => flow.transform(cm.encode, {x: "date", y: {value: "temp_max", scale: "temperature"}}),
-    (flow) => flow.transform(cm.encode, {x: "date", y: {value: "precipitation", scale: "precipitation"}}),
+    (flow) =>
+      flow.transform(cm.encode, {
+        x: "date",
+        y: {value: "temp_max", scale: "temperature"},
+      }),
+    (flow) =>
+      flow.transform(cm.encode, {
+        x: "date",
+        y: {value: "precipitation", scale: "precipitation"},
+      }),
   )
   .transform(cm.plane, {
     temperature: {label: "Temperature (°C)"},
@@ -107,12 +124,16 @@ const penguins = await d3.csv("/data/penguins.csv", d3.autoType);
 const renderer = cm.svg({width: 640});
 const root = cm.flow().renderer(renderer);
 
-root
-  .data(d3.groups(penguins.filter((d) => Number.isFinite(d.body_mass_g)), (d) => d.species))
+const weighed = penguins.filter((d) => Number.isFinite(d.body_mass_g));
+
+const bands = root
+  .data(d3.groups(weighed, (d) => d.species))
   .transform(cm.encode, {y: ([species]) => species})
   .transform(cm.spreadY)
   .transform(cm.plane, {y: {tickSize: 0}})
-  .append(cm.g)
+  .append(cm.g);
+
+bands
   .data(([, rows]) => rows)
   .transform(cm.encode, {x: "body_mass_g", fill: "sex"})
   .transform(cm.binX, {y: "count", thresholds: 20})

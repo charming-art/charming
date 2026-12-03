@@ -13,7 +13,11 @@ root
   .transform(cm.encode, {x: "lake", y: "count", fill: "species"})
   .transform(cm.spreadX, {paddingInner: 0.9, paddingOuter: 0.45, align: 0})
   .transform(cm.stackY, {order: "value"})
-  .transform(cm.polar, {innerRadius: 0.2, x: {axis: "outer"}, y: {type: "linear", axis: true}})
+  .transform(cm.polar, {
+    innerRadius: 0.2,
+    x: {axis: "outer"},
+    y: {type: "linear", axis: true},
+  })
   .add(cm.arc)
   .add(cm.areaRadial, {curve: "bump-x", fillOpacity: 0.8});
 

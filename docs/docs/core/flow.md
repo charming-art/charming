@@ -34,7 +34,8 @@ Returns a new **root flow**, whose only row is `0`. Set its [renderer](#flow-ren
 - **transition** — whether to animate from each render to the next: `true` for the defaults, an object of defaults such as `{duration: 500, ease: "linear"}`, or `false` (default). See [Transitions](/docs/core/transitions).
 
 ```js
-const root = cm.flow({transition: true}).renderer(cm.svg({width: 200, height: 100}));
+const renderer = cm.svg({width: 200, height: 100});
+const root = cm.flow({transition: true}).renderer(renderer);
 ```
 
 ## _flow_.renderer(_[renderer]_) {#flow-renderer}
@@ -62,15 +63,22 @@ If _data_ is a function, returns a new flow with a group of rows for each row of
 const renderer = cm.svg({width: 200, height: 120});
 const root = cm.flow().renderer(renderer);
 
-root
+const rows = root
   .data([
     [1, 0, 1, 1],
     [0, 1, 1, 0],
     [1, 1, 0, 1],
   ])
-  .append(cm.g, {x: 30, y: (_, i) => i * 30 + 30})
+  .append(cm.g, {x: 30, y: (_, i) => i * 30 + 30});
+
+rows
   .data((row) => row)
-  .append(cm.circle, {x: (_, i) => i * 46, y: 0, r: 10, fill: (d) => (d ? "black" : "#ddd")});
+  .append(cm.circle, {
+    x: (_, i) => i * 46,
+    y: 0,
+    r: 10,
+    fill: (d) => (d ? "black" : "#ddd"),
+  });
 
 root.render();
 document.body.append(renderer.node());
@@ -98,7 +106,14 @@ The bound channels are drawn too, and options override them. Other options of ev
 - **key**, **groupKey**, **enter**, **exit**, **appear**, **delay**, **duration**, **ease** — for [transitions](/docs/core/transitions).
 
 ```js
-root.data([1, 2, 3]).append(cm.circle, {x: (d) => d * 50, y: 50, r: (d) => d * 8, fill: "steelblue"});
+root
+  .data([1, 2, 3])
+  .append(cm.circle, {
+    x: (d) => d * 50,
+    y: 50,
+    r: (d) => d * 8,
+    fill: "steelblue",
+  });
 ```
 
 A joined flow must be [split](#flow-branch) before appending into it.
@@ -108,7 +123,12 @@ A joined flow must be [split](#flow-branch) before appending into it.
 Like [_flow_.append](#flow-append), but returns this flow, so that siblings share its rows and channels, such as the marks of a chart. In a [joined](#flow-branch) flow, the shape is added to every branch, such as an axis for all the layers.
 
 ```js
-root.data(data).transform(cm.encode, {x: "date", y: "close"}).transform(cm.plane).add(cm.lineY).add(cm.circle, {r: 2});
+root
+  .data(data)
+  .transform(cm.encode, {x: "date", y: "close"})
+  .transform(cm.plane)
+  .add(cm.lineY)
+  .add(cm.circle, {r: 2});
 ```
 
 ## _flow_.transform(_transform[, ...params]_) {#flow-transform}
@@ -116,7 +136,11 @@ root.data(data).transform(cm.encode, {x: "date", y: "close"}).transform(cm.plane
 Records _transform_ with _params_ and returns a new flow. When it runs, _transform_ is called with the flow, its **contexts** (or `null` before any channels are bound), and _params_, and returns the new contexts, one per group. A context holds the indices of its rows, **I**, the channels, **value**, an array per channel, the rows, **group**, and whatever earlier transforms added, such as scales.
 
 ```js
-const double = (flow, contexts) => contexts.map((c) => ({...c, value: {...c.value, r: c.value.r.map((r) => r * 2)}}));
+const double = (flow, contexts) =>
+  contexts.map((c) => ({
+    ...c,
+    value: {...c.value, r: c.value.r.map((r) => r * 2)},
+  }));
 
 root
   .data([1, 2, 3])
@@ -142,8 +166,10 @@ const root = cm.flow().renderer(renderer);
 
 const [a, b] = root
   .branch(
-    (flow) => flow.data(aapl).transform(cm.encode, {x: "Date", y: "Close"}),
-    (flow) => flow.data(goog).transform(cm.encode, {x: "Date", y: "Close"}),
+    (flow) =>
+      flow.data(aapl).transform(cm.encode, {x: "Date", y: "Close"}),
+    (flow) =>
+      flow.data(goog).transform(cm.encode, {x: "Date", y: "Close"}),
   )
   .transform(cm.plane);
 
@@ -176,7 +202,8 @@ root
 Like [_flow_.call](#flow-call), but returns what _callback_ returns, such as the flow it built, so the chain continues from it.
 
 ```js
-const scatter = (flow) => flow.transform(cm.encode, {x: "x", y: "y"}).transform(cm.plane);
+const scatter = (flow) =>
+  flow.transform(cm.encode, {x: "x", y: "y"}).transform(cm.plane);
 
 root.data(data).pipe(scatter).add(cm.circle);
 ```

@@ -13,7 +13,8 @@ const data = [
 const total = data.reduce((sum, d) => sum + d.value, 0);
 const outside = {position: "outside", padding: 10, fontWeight: "bold"};
 
-// Whether the middle of a wedge is above the center: its angle, clockwise from 12 o'clock.
+// Whether the middle of a wedge is above the center: its angle, clockwise
+// from 12 o'clock.
 const above = (d) => Math.cos((d.x + d.x1) / 2) > 0.3;
 
 const renderer = cm.svg({width: 500, height: 400});

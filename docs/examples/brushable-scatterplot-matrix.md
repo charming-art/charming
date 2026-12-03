@@ -4,13 +4,18 @@ The repeat matrix of four penguin measurements: a grid of cells, each [nesting](
 
 ```js eval t=example
 const penguins = await d3.csv("/data/penguins.csv", d3.autoType);
-const fields = ["culmen_length_mm", "culmen_depth_mm", "flipper_length_mm", "body_mass_g"];
+const fields = [
+  "culmen_length_mm",
+  "culmen_depth_mm",
+  "flipper_length_mm",
+  "body_mass_g",
+];
 const brush = cm.selection();
 
 const renderer = cm.svg({width: 800, height: 800});
 const root = cm.flow().renderer(renderer);
 
-root
+const cells = root
   .data(d3.cross(fields, fields))
   .transform(cm.encode, {x: ([fx]) => fx, y: ([, fy]) => fy})
   .transform(cm.spreadX, {domain: fields})
@@ -19,7 +24,9 @@ root
     x: {label: null, tickSize: 0},
     y: {label: null, tickSize: 0, tickRotate: -90},
   })
-  .append(cm.g)
+  .append(cm.g);
+
+cells
   .data(([fx, fy]) =>
     penguins
       .map((d, id) => ({id, x: d[fx], y: d[fy], species: d.species}))
@@ -32,7 +39,10 @@ root
     y: {axis: "left", grid: true},
   })
   .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"})
-  .add(cm.circle, {r: brush.match(3, 1.5, 1.5), fill: brush.match((d) => d.fill, "#ccc")})
+  .add(cm.circle, {
+    r: brush.match(3, 1.5, 1.5),
+    fill: brush.match((d) => d.fill, "#ccc"),
+  })
   .add(cm.brush, {as: brush});
 
 root.render();

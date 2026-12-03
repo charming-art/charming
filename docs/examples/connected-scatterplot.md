@@ -11,17 +11,34 @@ const root = cm.flow().renderer(renderer);
 
 const [line, labels] = root
   .branch(
-    (flow) => flow.data(driving).transform(cm.encode, {x: "miles", y: "gas"}),
-    (flow) => flow.data(fifth).transform(cm.encode, {x: "miles", y: "gas", side: "side"}),
+    (flow) =>
+      flow.data(driving).transform(cm.encode, {x: "miles", y: "gas"}),
+    (flow) =>
+      flow
+        .data(fifth)
+        .transform(cm.encode, {x: "miles", y: "gas", side: "side"}),
   )
   .transform(cm.plane, {
     x: {label: "Miles driven (per person-year)", grid: true},
     y: {label: "Cost of gasoline ($ per gallon)", grid: true},
   });
+
 line
   .add(cm.line, {stroke: "currentColor", strokeWidth: 2})
-  .add(cm.circle, {r: 3, fill: "white", stroke: "currentColor", strokeWidth: 1.5});
-labels.add(cm.label, {text: "year", position: "side", padding: 6, halo: true, haloWidth: 4});
+  .add(cm.circle, {
+    r: 3,
+    fill: "white",
+    stroke: "currentColor",
+    strokeWidth: 1.5,
+  });
+
+labels.add(cm.label, {
+  text: "year",
+  position: "side",
+  padding: 6,
+  halo: true,
+  haloWidth: 4,
+});
 
 root.render();
 document.body.append(renderer.node());
