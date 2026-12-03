@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {test, vi} from "vitest";
-import * as cm from "../../../src/index.js";
+import * as cm from "../src/index.js";
 
 function sample(noise, n = 500) {
   return Array.from({length: n}, (_, i) => noise(i / 37, i / 53, i / 71));

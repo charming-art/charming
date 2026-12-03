@@ -212,6 +212,49 @@ root.render();
 document.body.append(renderer.node());
 ```
 
+## _cm_.pathContext() {#cm-path-context}
+
+Returns a [d3-path](https://d3js.org/d3-path)-compatible context that records path commands as arrays instead of a string. Call the [CanvasPathMethods](https://html.spec.whatwg.org/multipage/canvas.html#canvaspath) on it (_moveTo_, _lineTo_, _quadraticCurveTo_, _bezierCurveTo_, _arc_, _arcTo_, _rect_, _closePath_), then _context_.toArray() to get the commands, the **d** of [_cm_.path](#cm-path), so a path from [d3-shape](https://d3js.org/d3-shape) or [d3-geo](https://d3js.org/d3-geo) is drawn without parsing a string. Return the commands from a function, such as `d: () => context.toArray()`, since an [array option](/docs/core/flow#flow-append) gives one value per row.
+
+```js
+const context = cm.pathContext();
+context.moveTo(0, 0);
+context.lineTo(10, 0);
+context.lineTo(10, 10);
+context.closePath();
+context.toArray(); // [["M", 0, 0], ["L", 10, 0], ["L", 10, 10], ["Z"]]
+```
+
+For example, with d3-geo:
+
+```js eval t=example
+const renderer = cm.svg({width: 320, height: 320});
+const root = cm.flow().renderer(renderer);
+const sphere = {type: "Sphere"};
+const projection = d3.geoOrthographic().fitSize([320, 320], sphere);
+const path = d3.geoPath(projection);
+
+function commands(object) {
+  const context = cm.pathContext();
+  path.context(context)(object);
+  return context.toArray();
+}
+
+root.append(cm.path, {d: () => commands(sphere), stroke: "black"});
+root.append(cm.path, {
+  d: () => commands(d3.geoGraticule10()),
+  stroke: "#ccc",
+});
+root.append(cm.path, {
+  d: () => commands(d3.geoCircle().center([20, 30]).radius(30)()),
+  fill: "steelblue",
+  fillOpacity: 0.5,
+});
+
+root.render();
+document.body.append(renderer.node());
+```
+
 ## _cm_.point {#cm-point}
 
 Draws dots at **x** and **y** (default `0`), 1 pixel in radius, colored by **stroke** (default black), with **strokeWidth**. On the terminal, a point is one cell, and its **stroke** can be a cell, such as `"cell(@, black, yellow)"`; see [cells](/docs/renderers/terminal#cells).

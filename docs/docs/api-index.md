@@ -35,6 +35,7 @@ Every function and method of Charming, by module.
 - [_cm_.triangle](/docs/core/shapes#cm-triangle) - Draws triangles through (**x**, **y**), (**x1**, **y1**) and (**x2**, **y2**).
 - [_cm_.polygon](/docs/core/shapes#cm-polygon) - Draws polygons.
 - [_cm_.path](/docs/core/shapes#cm-path) - Draws paths.
+- [_cm_.pathContext](/docs/core/shapes#cm-path-context) - Returns a d3-path-compatible context that records path commands as arrays, for the **d** of _cm_.path.
 - [_cm_.point](/docs/core/shapes#cm-point) - Draws dots, 1 pixel in radius.
 - [_cm_.text](/docs/core/shapes#cm-text) - Draws texts.
 - [_cm_.g](/docs/core/shapes#cm-g) - Groups the shapes appended to it, translated and rotated.
@@ -140,3 +141,8 @@ Every function and method of Charming, by module.
 
 - [_cm_.terminal](/docs/renderers/terminal#cm-terminal) - Returns a renderer that draws a terminal.
 
+## Toolkit
+
+### [Noise](/docs/toolkit/noise)
+
+- [_cm_.noise](/docs/toolkit/noise#cm-noise) - Returns a function for generating smooth, continuous random values, known as Perlin noise.
