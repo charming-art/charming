@@ -10,14 +10,6 @@ Charming's core module provides the flow, shapes, transforms, transitions and si
 
 <a href="https://charmingjs.org/examples/"><img src="./img/charming-examples.png" alt="Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid"></a>
 
-## Links
-
-- [Introduction](https://charmingjs.org/): the flow, one property at a time
-- [Get Started](https://charmingjs.org/docs/get-started): installing, and a first chart
-- [Examples](https://charmingjs.org/examples/): charts, animations, interaction and the terminal
-- [Docs](https://charmingjs.org/docs/introduction): the core, the vis layer, the renderers and the toolkit
-- [Issues](https://github.com/charming-art/charming/issues): bugs, questions and ideas are welcome
-
 ## Installing
 
 ```sh
@@ -49,6 +41,14 @@ root
 root.render();
 document.body.append(renderer.node());
 ```
+
+## Learn more
+
+- [Introduction](https://charmingjs.org/): the flow, one property at a time
+- [Get Started](https://charmingjs.org/docs/get-started): installing, and a first chart
+- [Examples](https://charmingjs.org/examples/): charts, animations, interaction and the terminal
+- [Docs](https://charmingjs.org/docs/introduction): the core, the vis layer, the renderers and the toolkit
+- [Issues](https://github.com/charming-art/charming/issues): bugs, questions and ideas are welcome
 
 ## License
 
