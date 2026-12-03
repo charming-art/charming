@@ -2,7 +2,7 @@
 
 > A nested flow for data-driven drawing, animation and interaction.
 
-**Charming** is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) JavaScript library for data-driven drawing, animation and interaction, such as generative art and visualization. It's built on one observation: generative art and visualization are both data-driven, the former by data generated procedurally, the latter by data collected from the real world.
+**Charming** is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) JavaScript library for data-driven drawing, animation and interaction, such as generative art and visualization. It's built on one observation: generative art and visualization are both data-driven, typically the former by data generated procedurally and the latter by data collected from the real world.
 
 Charming introduces a new flow model, inspired by [D3](https://d3js.org/)'s selections and [G2](https://github.com/antvis/G2)'s nested view tree, that transforms abstract data into visual data step by step, and nests: a flow can start again in each row of another.
 
