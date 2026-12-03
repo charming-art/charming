@@ -1,6 +1,6 @@
 # Charming
 
-**Draw anything from data, with one flow: for generative art and for visualization.**
+**A nested flow for data-driven drawing, animation and interaction.**
 
 **Charming** is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) JavaScript library built on one idea: a _flow_. Data goes through transforms into shapes, and a flow can start again in each row of another, so flows nest into a tree. Its core draws anything from data: dots, waves, fire, a sunflower. Its vis layer adds scales, axes, legends and layouts as transforms of the same flow, so a chart is as short as in a grammar of graphics, and stays as open as [D3](https://d3js.org/). The same flow draws on SVG, Canvas and the terminal, animates with transitions, and responds to signals.
 
