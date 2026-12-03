@@ -1,7 +1,7 @@
 {
   "name": "charmingjs",
   "version": "0.2.0",
-  "description": "Draw anything from data, with one flow: for generative art and for visualization, on SVG, Canvas and the terminal",
+  "description": "A nested flow for data-driven drawing, animation and interaction",
   "author": {
     "name": "Bairui SU",
     "url": "https://charmingjs.org/"
