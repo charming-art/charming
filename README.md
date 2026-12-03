@@ -10,8 +10,31 @@ Charming's core module provides the flow, shapes, transforms, transitions and si
 
 <a href="https://charmingjs.org/examples/"><img src="./img/charming-examples.png" alt="Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid"></a>
 
+## Links
+
+- [Introduction](https://charmingjs.org/): the flow, one property at a time
+- [Get Started](https://charmingjs.org/docs/get-started): installing, and a first chart
+- [Examples](https://charmingjs.org/examples/): charts, animations, interaction and the terminal
+- [Docs](https://charmingjs.org/docs/introduction): the core, the vis layer, the renderers and the toolkit
+- [Issues](https://github.com/charming-art/charming/issues): bugs, questions and ideas are welcome
+
+## Installing
+
+```sh
+npm install charmingjs
+```
+
+## Quick Start
+
+A bar chart of the frequency of letters in English: a flow from data to bars.
+
+<img src="./img/quick-start.png" alt="A bar chart of the frequency of each letter in English, from A to Z" width="640">
+
 ```js
 import * as cm from "charmingjs";
+import * as d3 from "d3";
+
+const alphabet = await d3.csv("https://charmingjs.org/data/alphabet.csv", d3.autoType);
 
 const renderer = cm.svg({width: 640, height: 400});
 const root = cm.flow().renderer(renderer);
@@ -25,20 +48,6 @@ root
 
 root.render();
 document.body.append(renderer.node());
-```
-
-## Links
-
-- [Introduction](https://charmingjs.org/): the flow, one property at a time
-- [Get Started](https://charmingjs.org/docs/get-started): installing, and a first chart
-- [Examples](https://charmingjs.org/examples/): charts, animations, interaction and the terminal
-- [Docs](https://charmingjs.org/docs/introduction): the core, the vis layer, the renderers and the toolkit
-- [Issues](https://github.com/charming-art/charming/issues): bugs, questions and ideas are welcome
-
-## Installing
-
-```sh
-npm install charmingjs
 ```
 
 ## License
