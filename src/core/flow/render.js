@@ -368,6 +368,7 @@ function renderContext(context, scheduled) {
     }
     context.rendered = true;
     context.cleared = false;
+    keep(context);
   } catch (error) {
     if (!scheduled) {
       discard(context, error);
@@ -378,6 +379,21 @@ function renderContext(context, scheduled) {
   // Once the flow is drawn, the callbacks given to know it run, such as to drop what the shapes no
   // longer drawn left.
   for (const callback of Array.from(context.drawn)) callback();
+}
+
+// The flows drawn into each renderer and its node, kept as long as they are: signals hold the steps
+// that read them weakly, so a flow drawn into an element on the page, but held by no variable, would
+// otherwise stop being drawn again once it's collected.
+const kept = new WeakMap();
+
+function keep(context) {
+  const {renderer} = context;
+  for (const key of [renderer, renderer.node?.()]) {
+    if (key === null || (typeof key !== "object" && typeof key !== "function")) continue;
+    let contexts = kept.get(key);
+    if (!contexts) kept.set(key, (contexts = new Set()));
+    contexts.add(context);
+  }
 }
 
 // Draws a flow again on the next frame, once for any number of changes to the signals it reads, if
