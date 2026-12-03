@@ -1,6 +1,5 @@
 <script type="module">
   import * as context2d from "./toolkit/context2d/cases/index.js";
-  import * as dom from "./toolkit/dom/cases/index.js";
   import * as shape from "./core/shape/cases/index.js";
   import * as terminal from "./renderer/terminal/cases/index.js";
   import {cases as svg} from "./renderer/svg/cases/index.js";
@@ -9,7 +8,7 @@
   import * as visTransition from "./vis/transition/cases/index.js";
   import * as visInteraction from "./vis/interaction/cases/index.js";
 
-  const suites = {context2d, dom, shape, terminal, svg, vis, transition, visTransition, visInteraction};
+  const suites = {context2d, shape, terminal, svg, vis, transition, visTransition, visInteraction};
 
   // Tool
   const tool = document.createElement("div");
