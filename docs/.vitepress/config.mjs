@@ -8,17 +8,17 @@ export default defineConfig({
   description: "A nested flow for data-driven drawing, animation and interaction",
   cleanUrls: true,
   extends: config,
-  // Hidden for now: the toolkit and the old essay.
-  srcExclude: ["docs/toolkit/**", "docs/why-charming.md"],
+  // Hidden for now: the toolkit.
+  srcExclude: ["docs/toolkit/**"],
   head: [["link", {rel: "icon", type: "image/png", href: "/logo.png"}]],
   appearance: false,
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      {text: "Intro", link: "/"},
-      {text: "Examples", link: "/examples/", activeMatch: "^/examples/"},
       {text: "Docs", link: "/docs/introduction", activeMatch: "^/docs/"},
+      {text: "Examples", link: "/examples/", activeMatch: "^/examples/"},
     ],
+    socialLinks: [{icon: "github", link: "https://github.com/charming-art/charming"}],
     sidebar: {
       "/examples/": [
         {text: "Examples", link: "/examples/"},
@@ -33,18 +33,20 @@ export default defineConfig({
           text: "Introduction",
           items: [
             {text: "What is Charming?", link: "/docs/introduction"},
+            {text: "Why Charming?", link: "/docs/why-charming"},
             {text: "Get Started", link: "/docs/get-started"},
+            {text: "API Index", link: "/docs/api-index"},
           ],
         },
         {
           text: "Core",
           items: [
             {text: "Flow", link: "/docs/core/flow"},
-            {text: "Shapes", link: "/docs/core/shapes"},
-            {text: "Custom Shapes", link: "/docs/core/custom-shapes"},
-            {text: "Signals", link: "/docs/core/signals"},
-            {text: "Transitions", link: "/docs/core/transitions"},
             {text: "Transforms", link: "/docs/core/transforms"},
+            {text: "Shapes", link: "/docs/core/shapes"},
+            {text: "Transitions", link: "/docs/core/transitions"},
+            {text: "Signals", link: "/docs/core/signals"},
+            {text: "Extensions", link: "/docs/core/extensions"},
           ],
         },
         {
@@ -70,6 +72,7 @@ export default defineConfig({
       ],
     },
     logo: "/logo.svg",
+    logoLink: "/docs/introduction",
     outline: "deep",
   },
 });

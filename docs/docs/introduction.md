@@ -1,41 +1,18 @@
 # What is Charming?
 
-Charming is a JavaScript library for drawing from data, generative art and visualization alike. Its one model: data flows through transforms into shapes, and flows nest. The core draws anything; the vis layer builds charts on it.
+> A nested flow for data-driven drawing, animation and interaction.
 
-```js
-root
-  .data(rows) //                           data
-  .transform(cm.encode, {x: "a", y: "b"}) // channels
-  .transform(cm.stackY) //                 data and space transforms
-  .transform(cm.plane) //                  coordinates: scales, axes, legends
-  .add(cm.rect) //                         shapes
-  .append(cm.g) //                         a flow in each row…
-  .data((d) => d.children); //             …with that row's data
-```
+**Charming** is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) JavaScript library for data-driven drawing, animation and interaction, such as generative art and visualization. It's built on one observation: generative art and visualization are both data-driven, typically the former by data generated procedurally and the latter by data collected from the real world.
 
-## The layers
+Charming introduces a new flow model, inspired by [D3](https://d3js.org/)'s selections and [G2](https://github.com/antvis/G2)'s nested view tree, that transforms abstract data into visual data step by step, and nests: a flow can start again in each row of another.
 
-**Core** (`src/core`): the flow and its shapes.
-- A [flow](/docs/core/flow) is a lazy tree of steps. Building it records them, and [rendering](/docs/core/flow) runs them.
-- [Shapes](/docs/core/shapes) are primitives such as `cm.rect`, `cm.circle`, `cm.text` and `cm.g`, plus [custom shapes](/docs/core/custom-shapes), which can be whole charts.
-- [Signals](/docs/core/signals) re-run what reads them.
-- [Transitions](/docs/core/transitions) animate one render into the next.
-- The core knows nothing about charts. [Transforms](/docs/core/transforms) such as `cm.fit` and `cm.scale` place generative art.
+Charming's core module provides the flow, shapes, transforms, transitions and signals, enough to draw anything from data. Its vis layer adds scales, axes, legends, coordinates and interactions as transforms of the same flow. Three renderers draw the result: SVG, Canvas, and the terminal for ASCII art.
 
-**Vis** (`src/vis`): charts, as transforms and shapes on the core.
-- [`cm.encode`](/docs/vis/encode) binds channels.
-- [Data transforms](/docs/vis/data-transforms) group, bin, stack, spread and fold rows.
-- [Coordinates](/docs/vis/coordinates) (`cm.plane`, `cm.polar`) resolve scales.
-- [Marks](/docs/vis/marks) and [guides](/docs/vis/guides) draw.
-- [Interaction](/docs/vis/interaction) sets selections.
+[![Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid](/charming-examples.webp)](/examples/)
 
-**Renderers** draw the shapes: [SVG](/docs/renderers/svg), [Canvas](/docs/renderers/canvas) and the [terminal](/docs/renderers/terminal).
+## Learn more
 
-## The ideas
-
-- **Composition is nesting.** A flow appended to a row is drawn in that row's frame. Bands give facets, points give glyphs, and nesting again gives mosaics. Layers are [`flow.branch`](/docs/core/flow).
-- **A chart is a mark.** [`cm.mark`](/docs/core/custom-shapes) wraps a flow as a shape, so charts compose like shapes.
-- **Animation is a diff.** With a transition, each render animates from the last: shapes match by key, enter and exit, and split or merge by group key.
-- **Interaction is data.** A selection is a value that flows read, and rendering again re-runs what read it.
-
-The [intro](/) walks through each idea with examples and compares it with Vega-Lite, GoFish and Plot.
+- [Why Charming?](/docs/why-charming): the flow, one property at a time, compared with Vega-Lite, GoFish and Plot
+- [Get Started](/docs/get-started): install Charming and draw a first chart
+- [API Index](/docs/api-index): every function and method, by module
+- [Examples](/examples/): charts, animations, interaction and the terminal

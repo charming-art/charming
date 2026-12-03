@@ -100,6 +100,7 @@ document.body.append(renderer.node());
 ```
 
 Next:
-- read [What is Charming?](/docs/introduction) for the model;
+- read [Why Charming?](/docs/why-charming) for the model;
+- browse the [API Index](/docs/api-index);
 - see the [examples](/examples/);
 - start the reference at [Flow](/docs/core/flow).

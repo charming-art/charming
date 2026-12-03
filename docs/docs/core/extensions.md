@@ -1,4 +1,4 @@
-# Custom Shapes
+# Extensions
 
 A shape is a function that [_flow_.append](/docs/core/flow#flow-append) calls. There are three kinds, each defined by a function:
 
