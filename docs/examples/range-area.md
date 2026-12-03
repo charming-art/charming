@@ -5,7 +5,11 @@ An area from low to high, points at v2 and a line at v3. The extra channels in [
 ```js eval t=example
 const rows = await d3.json("/data/range-spline-area.json");
 const data = rows.map(([x, low, high, v2, v3]) => ({
-  x: +x, low, high, v2, v3,
+  x: +x,
+  low,
+  high,
+  v2,
+  v3,
 }));
 
 const renderer = cm.svg({width: 640, height: 400});

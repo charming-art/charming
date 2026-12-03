@@ -77,9 +77,7 @@ const [scatter, top, right] = cells
   .transform(cm.plane, {length: {axis: "bottom"}, depth: {axis: "left"}});
 
 scatter.add(cm.circle, {r: 3, fill: "steelblue", fillOpacity: 0.6});
-
 top.add(cm.rect, {fill: "steelblue"});
-
 right.add(cm.rect, {fill: "steelblue"});
 
 root.render();
