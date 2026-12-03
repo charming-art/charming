@@ -8,7 +8,7 @@ Charming introduces a new flow model, inspired by [D3](https://d3js.org/)'s sele
 
 Charming's core module provides the flow, shapes, transforms, transitions and signals, enough to draw anything from data. Its vis layer adds scales, axes, legends, coordinates and interactions as transforms of the same flow. Three renderers draw the result: SVG, Canvas, and the terminal for ASCII art.
 
-[![Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid](/charming-examples.png)](/examples/)
+[![Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid](/charming-examples.webp)](/examples/)
 
 ## Learn more
 

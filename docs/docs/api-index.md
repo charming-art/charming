@@ -18,6 +18,7 @@ Every function and method of Charming, by module.
 - [_flow_.pipe](/docs/core/flow#flow-pipe) - Like _flow_.call, but returns what _callback_ returns, such as the flow it built, so the chain continues from it.
 - [_flow_.render](/docs/core/flow#flow-render) - Runs the steps of the root and draws the tree with the renderer.
 - [_flow_.clear](/docs/core/flow#flow-clear) - Drops what the root has built, so the next render draws only what's built after it.
+- [_flow_.finished](/docs/core/flow#flow-finished) - Returns a promise that resolves when the transition of the last render ends.
 
 ### [Transforms](/docs/core/transforms)
 
@@ -42,7 +43,6 @@ Every function and method of Charming, by module.
 ### [Transitions](/docs/core/transitions)
 
 - [_cm_.keyframe](/docs/core/transitions#cm-keyframe) - A shape whose rows are moments, played one after another rather than drawn at once.
-- [_flow_.finished](/docs/core/transitions#flow-finished) - Returns a promise that resolves when the transition of the last render ends.
 
 ### [Signals](/docs/core/signals)
 
