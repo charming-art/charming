@@ -11,6 +11,7 @@ export {line} from "./shape/line.js";
 export {polygon} from "./shape/polygon.js";
 export {point} from "./shape/point.js";
 export {path} from "./shape/path.js";
+export {pathContext} from "./shape/pathContext.js";
 export {text} from "./shape/text.js";
 export {mark, primitive, shape} from "./shape/define.js";
 export {bind} from "./transform/bind.js";
