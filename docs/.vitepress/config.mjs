@@ -15,10 +15,10 @@ export default defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      {text: "Home", link: "/"},
-      {text: "Examples", link: "/examples/", activeMatch: "^/examples/"},
       {text: "Docs", link: "/docs/introduction", activeMatch: "^/docs/"},
+      {text: "Examples", link: "/examples/", activeMatch: "^/examples/"},
     ],
+    socialLinks: [{icon: "github", link: "https://github.com/charming-art/charming"}],
     sidebar: {
       "/examples/": [
         {text: "Examples", link: "/examples/"},
@@ -72,6 +72,7 @@ export default defineConfig({
       ],
     },
     logo: "/logo.svg",
+    logoLink: "/docs/introduction",
     outline: "deep",
   },
 });
