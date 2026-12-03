@@ -1,6 +1,6 @@
 # Shapes
 
-The **primitives** are the shapes that renderers draw. [_flow_.append](/docs/core/flow#flow-append) draws one for each row of a flow, except [line](#cm-line) and some [polygons](#cm-polygon), which draw one for a group of rows, with each channel computed from an option. Positions are in pixels, or in cells with the [terminal renderer](/docs/renderers/terminal). To build shapes of your own, see [Custom Shapes](/docs/core/custom-shapes).
+The **primitives** are the shapes that renderers draw. [_flow_.append](/docs/core/flow#flow-append) draws one for each row of a flow, except [line](#cm-line) and some [polygons](#cm-polygon), which draw one for a group of rows, with each channel computed from an option. Positions are in pixels, or in cells with the [terminal renderer](/docs/renderers/terminal). To build shapes of your own, see [Extensions](/docs/core/extensions).
 
 ```js eval t=example
 const renderer = cm.svg({width: 640, height: 120});

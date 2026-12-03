@@ -119,7 +119,7 @@ root.render();
 document.body.append(renderer.node());
 ```
 
-Cutting each bar into units with `cm.unitY`, and spreading them again, gives a waffle. And the rect can be replaced: the same flow draws a circle in each cell, or any shape, including [your own](/docs/core/custom-shapes):
+Cutting each bar into units with `cm.unitY`, and spreading them again, gives a waffle. And the rect can be replaced: the same flow draws a circle in each cell, or any shape, including [your own](/docs/core/extensions):
 
 ```js eval t=example
 const seafood = await d3.csv("/data/seafood.csv", d3.autoType);
@@ -336,7 +336,7 @@ What nesting adds beyond them is that the nested tree is also what animates and 
 
 ## 5. Flow is composable
 
-The charts above are short, but each still spells out its encoding and layout. A grammar packs these into marks, such as Plot's `barY`. In Charming, a high-level mark is a flow packed into a shape with [`cm.mark`](/docs/core/custom-shapes#cm-mark). Below, `barY` is a whole bar chart: its data, encoding, layout and axes. A chart is then one call, as in Plot. And it doesn't close the flow: its other options go to its rects, and the rule appended to it is drawn in its chart, in its scales:
+The charts above are short, but each still spells out its encoding and layout. A grammar packs these into marks, such as Plot's `barY`. In Charming, a high-level mark is a flow packed into a shape with [`cm.mark`](/docs/core/extensions#cm-mark). Below, `barY` is a whole bar chart: its data, encoding, layout and axes. A chart is then one call, as in Plot. And it doesn't close the flow: its other options go to its rects, and the rule appended to it is drawn in its chart, in its scales:
 
 ```js eval t=example
 const alphabet = await d3.csv("/data/alphabet.csv", d3.autoType);

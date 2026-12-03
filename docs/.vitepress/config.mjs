@@ -42,11 +42,11 @@ export default defineConfig({
           text: "Core",
           items: [
             {text: "Flow", link: "/docs/core/flow"},
-            {text: "Shapes", link: "/docs/core/shapes"},
-            {text: "Custom Shapes", link: "/docs/core/custom-shapes"},
-            {text: "Signals", link: "/docs/core/signals"},
-            {text: "Transitions", link: "/docs/core/transitions"},
             {text: "Transforms", link: "/docs/core/transforms"},
+            {text: "Shapes", link: "/docs/core/shapes"},
+            {text: "Transitions", link: "/docs/core/transitions"},
+            {text: "Signals", link: "/docs/core/signals"},
+            {text: "Extensions", link: "/docs/core/extensions"},
           ],
         },
         {

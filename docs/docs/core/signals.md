@@ -48,7 +48,7 @@ A signal is read where the flow runs code as it renders, not as it's built:
 - data given as a function, such as `root.data(() => points.slice(0, n.value))`;
 - transforms, as they run;
 - options of shapes given as functions, such as `fill: (d) => (d.id === selected.value ? "red" : "gray")`, and **filter**;
-- [custom shapes](/docs/core/custom-shapes) as they expand, such as an axis, and primitives as they draw.
+- [custom shapes](/docs/core/extensions) as they expand, such as an axis, and primitives as they draw.
 
 A value read as the flow is built, such as `root.data(points.slice(0, n.value))` or the params of a transform, is read once: wrap it in a function.
 

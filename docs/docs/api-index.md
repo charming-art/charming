@@ -19,6 +19,12 @@ Every function and method of Charming, by module.
 - [_flow_.render](/docs/core/flow#flow-render) - Runs the steps of the root and draws the tree with the renderer.
 - [_flow_.clear](/docs/core/flow#flow-clear) - Drops what the root has built, so the next render draws only what's built after it.
 
+### [Transforms](/docs/core/transforms)
+
+- [_cm_.bind](/docs/core/transforms#cm-bind) - Binds channels to the rows of each group.
+- [_cm_.scale](/docs/core/transforms#cm-scale) - Maps bound channels with scales.
+- [_cm_.fit](/docs/core/transforms#cm-fit) - Maps the positions to the size of the renderer.
+
 ### [Shapes](/docs/core/shapes)
 
 - [_cm_.circle](/docs/core/shapes#cm-circle) - Draws circles.
@@ -33,27 +39,21 @@ Every function and method of Charming, by module.
 - [_cm_.g](/docs/core/shapes#cm-g) - Groups the shapes appended to it, translated and rotated.
 - [_cm_.clear](/docs/core/shapes#cm-clear) - Fills the whole renderer with **fill**, such as the background of a frame.
 
-### [Custom Shapes](/docs/core/custom-shapes)
+### [Transitions](/docs/core/transitions)
 
-- [_cm_.primitive](/docs/core/custom-shapes#cm-primitive) - Returns a shape drawn by the renderer itself.
-- [_cm_.shape](/docs/core/custom-shapes#cm-shape) - Returns a shape made of other shapes.
-- [_cm_.mark](/docs/core/custom-shapes#cm-mark) - Returns a mark, a shape that receives its options as they are rather than per row, such as a whole chart.
+- [_cm_.keyframe](/docs/core/transitions#cm-keyframe) - A shape whose rows are moments, played one after another rather than drawn at once.
+- [_flow_.finished](/docs/core/transitions#flow-finished) - Returns a promise that resolves when the transition of the last render ends.
 
 ### [Signals](/docs/core/signals)
 
 - [_cm_.signal](/docs/core/signals#cm-signal) - Returns a signal holding _value_.
 - [_signal_.value](/docs/core/signals#signal-value) - The value of the signal.
 
-### [Transitions](/docs/core/transitions)
+### [Extensions](/docs/core/extensions)
 
-- [_cm_.keyframe](/docs/core/transitions#cm-keyframe) - A shape whose rows are moments, played one after another rather than drawn at once.
-- [_flow_.finished](/docs/core/transitions#flow-finished) - Returns a promise that resolves when the transition of the last render ends.
-
-### [Transforms](/docs/core/transforms)
-
-- [_cm_.bind](/docs/core/transforms#cm-bind) - Binds channels to the rows of each group.
-- [_cm_.scale](/docs/core/transforms#cm-scale) - Maps bound channels with scales.
-- [_cm_.fit](/docs/core/transforms#cm-fit) - Maps the positions to the size of the renderer.
+- [_cm_.primitive](/docs/core/extensions#cm-primitive) - Returns a shape drawn by the renderer itself.
+- [_cm_.shape](/docs/core/extensions#cm-shape) - Returns a shape made of other shapes.
+- [_cm_.mark](/docs/core/extensions#cm-mark) - Returns a mark, a shape that receives its options as they are rather than per row, such as a whole chart.
 
 ## Vis
 
