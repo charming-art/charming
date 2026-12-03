@@ -1,13 +1,32 @@
 # Charming
 
-**Draw anything from data, with one flow: for generative art and for visualization.**
+> A nested flow for data-driven drawing, animation and interaction.
 
-**Charming** is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) JavaScript library built on one idea: a _flow_. Data goes through transforms into shapes, and a flow can start again in each row of another, so flows nest into a tree. Its core draws anything from data: dots, waves, fire, a sunflower. Its vis layer adds scales, axes, legends and layouts as transforms of the same flow, so a chart is as short as in a grammar of graphics, and stays as open as [D3](https://d3js.org/). The same flow draws on SVG, Canvas and the terminal, animates with transitions, and responds to signals.
+**Charming** is a [free](https://github.com/charming-art/charming/blob/main/License), [open-source](https://github.com/charming-art/charming) JavaScript library for data-driven drawing, animation and interaction, such as generative art and visualization. It's built on one observation: generative art and visualization are both data-driven, typically the former by data generated procedurally and the latter by data collected from the real world.
+
+Charming introduces a new flow model, inspired by [D3](https://d3js.org/)'s selections and [G2](https://github.com/antvis/G2)'s nested view tree, that transforms abstract data into visual data step by step, and nests: a flow can start again in each row of another.
+
+Charming's core module provides the flow, shapes, transforms, transitions and signals, enough to draw anything from data. Its vis layer adds scales, axes, legends, coordinates and interactions as transforms of the same flow. Three renderers draw the result: SVG, Canvas, and the terminal for ASCII art.
 
 <a href="https://charmingjs.org/examples/"><img src="./img/charming-examples.png" alt="Examples of Charming: a streamgraph, a scatterplot matrix, a rose, a Marimekko chart, pies by day, a polar ribbon, a unit chart, a heatmap, a stacked area in the terminal, parallel coordinates, a radar and a population pyramid"></a>
 
+## Installing
+
+```sh
+npm install charmingjs
+```
+
+## Quick Start
+
+A bar chart of the frequency of letters in English: a flow from data to bars.
+
+<img src="./img/quick-start.png" alt="A bar chart of the frequency of each letter in English, from A to Z" width="640">
+
 ```js
 import * as cm from "charmingjs";
+import * as d3 from "d3";
+
+const alphabet = await d3.csv("https://charmingjs.org/data/alphabet.csv", d3.autoType);
 
 const renderer = cm.svg({width: 640, height: 400});
 const root = cm.flow().renderer(renderer);
@@ -23,21 +42,12 @@ root.render();
 document.body.append(renderer.node());
 ```
 
-## Links
+## Learn more
 
 - [Introduction](https://charmingjs.org/): the flow, one property at a time
-- [Get Started](https://charmingjs.org/docs/get-started): installing, and a first chart
 - [Examples](https://charmingjs.org/examples/): charts, animations, interaction and the terminal
 - [Docs](https://charmingjs.org/docs/introduction): the core, the vis layer, the renderers and the toolkit
 - [Issues](https://github.com/charming-art/charming/issues): bugs, questions and ideas are welcome
-
-## Installing
-
-```sh
-npm install charmingjs
-```
-
-Charming 0.2 is a new API, and it may still change before 1.0. Version 0.1 and earlier, the creative-coding API of the old site, isn't compatible with it.
 
 ## License
 

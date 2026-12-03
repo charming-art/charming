@@ -1,6 +1,6 @@
 # Charming
 
-**Draw anything from data, with one flow: for generative art and for visualization.**
+> A nested flow for data-driven drawing, animation and interaction.
 
 Charming is a JavaScript library built on one idea: a _flow_. Data goes through transforms into shapes, and a flow can start again in each row of another, so flows nest into a tree. **Charming's core isn't a visualization library. It draws anything from data: dots, waves, fire, a sunflower.** The vis layer, with `cm.encode`, `cm.plane` and their transforms, builds charts on that core, as transforms and shapes like any others.
 

@@ -5,7 +5,7 @@ import {sections} from "../examples/examples.js";
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: "Charming",
-  description: "A nested, data-driven flow for composing, animating and interacting with visualizations",
+  description: "A nested flow for data-driven drawing, animation and interaction",
   cleanUrls: true,
   extends: config,
   // Hidden for now: the toolkit and the old essay.
