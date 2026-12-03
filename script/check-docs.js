@@ -27,7 +27,7 @@ const pages = [
 
 function markdown(dir) {
   return readdirSync(dir, {recursive: true})
-    .filter((d) => d.endsWith(".md") && !d.startsWith("toolkit"))
+    .filter((d) => d.endsWith(".md"))
     .filter((d) => statSync(join(dir, d)).isFile())
     .map((d) => relative(".", d).replace(/\.md$/, ""));
 }

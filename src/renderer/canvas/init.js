@@ -1,4 +1,4 @@
-import {context2d} from "../../toolkit/context2d/context2d.js";
+import {context2d} from "../context2d.js";
 
 // A width or height that isn't given is auto: a transform such as cm.plane may resize it.
 export function canvas$init({width, height, dpi}) {

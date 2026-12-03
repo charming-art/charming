@@ -1,4 +1,4 @@
-import {context2d} from "../../toolkit/context2d/context2d.js";
+import {context2d} from "../context2d.js";
 import {Backend} from "./backend/index.js";
 import {measureText} from "./measure.js";
 

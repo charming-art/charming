@@ -8,8 +8,6 @@ export default defineConfig({
   description: "A nested flow for data-driven drawing, animation and interaction",
   cleanUrls: true,
   extends: config,
-  // Hidden for now: the toolkit.
-  srcExclude: ["docs/toolkit/**"],
   head: [["link", {rel: "icon", type: "image/png", href: "/logo.png"}]],
   appearance: false,
   themeConfig: {
@@ -68,6 +66,10 @@ export default defineConfig({
             {text: "Canvas", link: "/docs/renderers/canvas"},
             {text: "Terminal", link: "/docs/renderers/terminal"},
           ],
+        },
+        {
+          text: "Toolkit",
+          items: [{text: "Noise", link: "/docs/toolkit/noise"}],
         },
       ],
     },
