@@ -381,18 +381,16 @@ function renderContext(context, scheduled) {
   for (const callback of Array.from(context.drawn)) callback();
 }
 
-// The flows drawn into each renderer and its node, kept as long as they are: signals hold the steps
-// that read them weakly, so a flow drawn into an element on the page, but held by no variable, would
-// otherwise stop being drawn again once it's collected.
+// The flow last drawn into each renderer and its node, kept as long as they are: signals hold the
+// steps that read them weakly, so a flow drawn into an element on the page, but held by no variable,
+// would otherwise stop being drawn again once it's collected. Only the last is kept, as drawing a
+// flow replaces what the renderer showed.
 const kept = new WeakMap();
 
 function keep(context) {
   const {renderer} = context;
   for (const key of [renderer, renderer.node?.()]) {
-    if (key === null || (typeof key !== "object" && typeof key !== "function")) continue;
-    let contexts = kept.get(key);
-    if (!contexts) kept.set(key, (contexts = new Set()));
-    contexts.add(context);
+    if (key !== null && (typeof key === "object" || typeof key === "function")) kept.set(key, context);
   }
 }
 
