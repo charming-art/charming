@@ -57,7 +57,7 @@ Charming builds on the work of others:
 - [G2](https://g2.antv.antgroup.com/): the nested view tree, and timing animations with transforms such as stackEnter
 - [Observable Plot](https://observablehq.com/plot/): the marks and data transforms, and its rules for titles and margins
 - [Vega](https://vega.github.io/vega/) and [Vega-Lite](https://vega.github.io/vega-lite/): the grammar of graphics for the web, and transforms such as fold
-- [GoFish](https://gofish.graphics/): layout as an operator, such as spread
+- [GoFish](https://gofish.graphics/): layout as an operator, such as spread, rather than part of a mark
 - [p5.js](https://p5js.org/): the sketches of generative art, and the noise that cm.noise is ported from
 
 ## License
