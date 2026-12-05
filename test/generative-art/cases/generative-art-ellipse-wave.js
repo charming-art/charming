@@ -15,7 +15,7 @@ export function generativeArtEllipseWaveTerminal() {
   return ellipseWave(cm.terminal({width, height: width, units: "pixels"}), {
     n: 20,
     background: "black",
-    fill: "cell(@, #EEEDEA)",
+    fill: "cell(●, #EEEDEA)",
   });
 }
 
