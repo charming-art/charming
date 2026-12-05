@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="393" height="300" viewBox="0 0 393 300">
   <g transform="translate(28.60975609756096,134)">
-    <text x="32.09024390243904" y="-131" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">segment</text>
+    <text x="32.09024390243904" y="-131" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">segment</text>
     <rect x="32.09024390243904" y="-116" width="10" height="10" fill="#5470c6"></rect>
     <rect x="126.79024390243904" y="-116" width="10" height="10" fill="#91cc75"></rect>
     <rect x="32.09024390243904" y="-102" width="10" height="10" fill="#fac858"></rect>

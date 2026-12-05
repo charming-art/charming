@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
-  <text x="578.3" y="24" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">letter</text>
+  <text x="578.3" y="24" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">letter</text>
   <rect x="578.3" y="39" width="10" height="10" fill="#5470c6"></rect>
   <rect x="578.3" y="53" width="10" height="10" fill="#91cc75"></rect>
   <rect x="578.3" y="67" width="10" height="10" fill="#fac858"></rect>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
-  <text x="546.4" y="24" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">flipper_length_mm</text>
+  <text x="546.4" y="24" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">flipper_length_mm</text>
   <rect x="546.4" y="159.125" width="10" height="2.875" fill="rgb(43, 28, 51)"></rect>
   <rect x="546.4" y="157.25" width="10" height="2.875" fill="rgb(57, 37, 94)"></rect>
   <rect x="546.4" y="155.375" width="10" height="2.875" fill="rgb(66, 47, 131)"></rect>
@@ -67,7 +67,7 @@
   <text x="560.4" y="145.72881355932202" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="central" fill="currentColor">180</text>
   <text x="560.4" y="105.05084745762711" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="central" fill="currentColor">200</text>
   <text x="560.4" y="64.3728813559322" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="central" fill="currentColor">220</text>
-  <text x="546.4" y="172" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">body_mass_g</text>
+  <text x="546.4" y="172" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">body_mass_g</text>
   <circle cx="556.1590007294853" cy="194" r="5.634361698190111" fill="none" stroke="currentColor"></circle>
   <circle cx="556.1590007294853" cy="212.96819072889596" r="7.968190728895958" fill="none" stroke="currentColor"></circle>
   <circle cx="556.1590007294853" cy="234.69538218727723" r="9.759000729485333" fill="none" stroke="currentColor"></circle>

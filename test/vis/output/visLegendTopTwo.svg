@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
-  <text x="50.5" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">letter</text>
+  <text x="50.5" y="3" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">letter</text>
   <rect x="50.5" y="18" width="10" height="10" fill="#5470c6"></rect>
   <rect x="83.4" y="18" width="10" height="10" fill="#91cc75"></rect>
   <rect x="116.1" y="18" width="10" height="10" fill="#fac858"></rect>
@@ -52,7 +52,7 @@
   <text x="398" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">X</text>
   <text x="430.9" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Y</text>
   <text x="463.59999999999997" y="31" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Z</text>
-  <text x="50.5" y="55" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">frequency</text>
+  <text x="50.5" y="55" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">frequency</text>
   <rect x="50.5" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.30546875"></rect>
   <rect x="54.25" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.31640625"></rect>
   <rect x="58" y="69" width="4.75" height="10" fill="currentColor" fill-opacity="0.32734375"></rect>

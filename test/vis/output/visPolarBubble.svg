@@ -7,7 +7,7 @@
   <path d="M200.34516129032258,0A200.34516129032258,200.34516129032258,0,1,1,-200.34516129032258,0A200.34516129032258,200.34516129032258,0,1,1,200.34516129032258,0Z" transform="translate(320,340.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
   <path d="M228.2483870967742,0A228.2483870967742,228.2483870967742,0,1,1,-228.2483870967742,0A228.2483870967742,228.2483870967742,0,1,1,228.2483870967742,0Z" transform="translate(320,340.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
   <path d="M256.1516129032258,0A256.1516129032258,256.1516129032258,0,1,1,-256.1516129032258,0A256.1516129032258,256.1516129032258,0,1,1,256.1516129032258,0Z" transform="translate(320,340.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
-  <text x="40" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">weather</text>
+  <text x="40" y="3" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">weather</text>
   <rect x="40" y="18" width="10" height="10" fill="#5470c6"></rect>
   <rect x="98.2" y="18" width="10" height="10" fill="#91cc75"></rect>
   <rect x="140.1" y="18" width="10" height="10" fill="#fac858"></rect>

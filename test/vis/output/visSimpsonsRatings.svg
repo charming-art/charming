@@ -52,7 +52,7 @@
   <line x1="40.8" y1="504.3" x2="620" y2="504.3" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
   <line x1="40.8" y1="522.58" x2="620" y2="522.58" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
   <line x1="40.8" y1="540.86" x2="620" y2="540.86" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
-  <text x="40.8" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">IMDb rating</text>
+  <text x="40.8" y="3" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">IMDb rating</text>
   <rect x="40.8" y="17" width="4.75" height="10" fill="rgb(146, 3, 85)"></rect>
   <rect x="44.55" y="17" width="4.75" height="10" fill="rgb(155, 7, 92)"></rect>
   <rect x="48.3" y="17" width="4.75" height="10" fill="rgb(163, 12, 99)"></rect>

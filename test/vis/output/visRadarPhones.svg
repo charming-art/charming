@@ -12,7 +12,7 @@
   <path d="M131.7,0A131.7,131.7,0,1,1,-131.7,0A131.7,131.7,0,1,1,131.7,0Z" transform="translate(320,300.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
   <path d="M175.60000000000002,0A175.60000000000002,175.60000000000002,0,1,1,-175.60000000000002,0A175.60000000000002,175.60000000000002,0,1,1,175.60000000000002,0Z" transform="translate(320,300.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
   <path d="M219.5,0A219.5,219.5,0,1,1,-219.5,0A219.5,219.5,0,1,1,219.5,0Z" transform="translate(320,300.5)" fill="none" stroke="currentColor" stroke-opacity="0.1"></path>
-  <text x="40" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">name</text>
+  <text x="40" y="3" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">name</text>
   <rect x="40" y="18" width="10" height="10" fill="#5470c6"></rect>
   <rect x="154.7" y="18" width="10" height="10" fill="#91cc75"></rect>
   <rect x="225.2" y="18" width="10" height="10" fill="#fac858"></rect>
