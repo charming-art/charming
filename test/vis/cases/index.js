@@ -14,6 +14,7 @@ export {visFacetRectPie} from "./vis-facet-rect-pie.js";
 export {visGenreColumn} from "./vis-genre-column.js";
 export {visGroupedBar} from "./vis-grouped-bar.js";
 export {visGroupedColumn} from "./vis-grouped-column.js";
+export {visEllipseHistogram} from "./vis-ellipse-histogram.js";
 export {visHistogram} from "./vis-histogram.js";
 export {visLabeledBars} from "./vis-labeled-bars.js";
 export {visLabeledMultiLine} from "./vis-labeled-multi-line.js";

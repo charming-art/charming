@@ -1,13 +1,14 @@
 // The points of the outline of a primitive, in the coordinates it's drawn in, and whether it's
-// closed: the corners of a rect, points along a circle, the vertices of a triangle or polygon, the
-// ends of a line, or the wedge of an arc, turned as the renderers turn them. Other primitives, such
-// as paths and texts, have no outline, so they don't morph. A primitive caught in the middle of a
-// morph keeps its points, and whether they're closed.
+// closed: the corners of a rect, points along a circle or an ellipse, the vertices of a triangle or
+// polygon, the ends of a line, or the wedge of an arc, turned as the renderers turn them. Other
+// primitives, such as paths and texts, have no outline, so they don't morph. A primitive caught in
+// the middle of a morph keeps its points, and whether they're closed.
 export function outlineOf({type, attrs, points, closed = true}) {
   if (points) return {points, closed};
   const {x = 0, y = 0, rotate} = attrs;
   if (type === "rect") return rect(attrs);
   if (type === "circle") return circle(x, y, attrs.r ?? 0);
+  if (type === "ellipse") return ellipse(x, y, attrs.rx ?? 0, attrs.ry ?? 0);
   // The renderers draw a point as a circle with a radius of 1.
   if (type === "point") return circle(x, y, 1);
   if (type === "triangle") {
@@ -49,11 +50,16 @@ function rect({x = 0, y = 0, width = 0, height = 0, rotate, anchor}) {
 }
 
 function circle(x, y, r) {
+  return ellipse(x, y, r, r);
+}
+
+// Points along an ellipse, clockwise from 12 o'clock.
+function ellipse(x, y, rx, ry) {
   const n = 64;
   const points = new Array(n);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 2 * Math.PI - Math.PI / 2;
-    points[i] = [x + r * Math.cos(a), y + r * Math.sin(a)];
+    points[i] = [x + rx * Math.cos(a), y + ry * Math.sin(a)];
   }
   return {points, closed: true};
 }

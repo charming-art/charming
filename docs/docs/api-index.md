@@ -29,6 +29,7 @@ Every function and method of Charming, by module.
 ### [Shapes](/docs/core/shapes)
 
 - [_cm_.circle](/docs/core/shapes#cm-circle) - Draws circles.
+- [_cm_.ellipse](/docs/core/shapes#cm-ellipse) - Draws ellipses.
 - [_cm_.rect](/docs/core/shapes#cm-rect) - Draws rectangles.
 - [_cm_.link](/docs/core/shapes#cm-link) - Draws straight lines from (**x**, **y**) to (**x1**, **y1**).
 - [_cm_.line](/docs/core/shapes#cm-line) - Draws one line through the points (**x**, **y**) of the rows of each group.

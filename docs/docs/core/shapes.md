@@ -68,6 +68,30 @@ Like [rect](#cm-rect), a circle can also span a box from **x** to **x1** and fro
 root.append(cm.circle, {x: 50, y: 50, r: 30, fill: "steelblue"});
 ```
 
+## _cm_.ellipse {#cm-ellipse}
+
+Draws ellipses. Channels: **x**, **y**, the center (default `0`); **rx**, **ry**, the radii along _x_ and _y_; **fill**, **fillOpacity**, **stroke**, **strokeOpacity**, **strokeWidth**.
+
+Like a [circle](#cm-circle), an ellipse can also span a box from **x** to **x1** and from **y** to **y1**: it's centered in the box, and without **rx** and **ry**, it fills it, while a circle fits its smaller side. Along a position that doesn't span, its radius is the other one. In [_cm_.polar](/docs/vis/coordinates), it fits its wedge like a circle, as its axes don't turn. Here, the bars of a histogram are ellipses:
+
+```js eval t=example
+const athletes = await d3.csv("/data/athletes.csv", d3.autoType);
+const renderer = cm.svg({width: 640, height: 400});
+const root = cm.flow().renderer(renderer);
+
+root
+  .data(athletes)
+  .transform(cm.encode, {x: "weight", fill: "sex"})
+  .transform(cm.binX, {y: "count"})
+  .transform(cm.stackY)
+  .transform(cm.plane, {y: {grid: true}})
+  .add(cm.ellipse)
+  .add(cm.annotate(cm.link), {y: 0});
+
+root.render();
+document.body.append(renderer.node());
+```
+
 ## _cm_.rect {#cm-rect}
 
 Draws rectangles. Channels:

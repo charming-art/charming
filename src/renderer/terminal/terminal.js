@@ -2,6 +2,7 @@ import {initSync} from "./backend/index.js";
 import wasm from "./backend/wasm.js";
 import {terminal$init, terminal$resize} from "./init.js";
 import {terminal$circle} from "./circle.js";
+import {terminal$ellipse} from "./ellipse.js";
 import {terminal$triangle} from "./triangle.js";
 import {terminal$polygon} from "./polygon.js";
 import {terminal$path} from "./path.js";
@@ -44,6 +45,7 @@ Object.defineProperties(Terminal.prototype, {
   rect: {value: terminal$rect},
   line: {value: terminal$line},
   circle: {value: terminal$circle},
+  ellipse: {value: terminal$ellipse},
   triangle: {value: terminal$triangle},
   polygon: {value: terminal$polygon},
   path: {value: terminal$path},

@@ -1,6 +1,7 @@
 export {terminalBar} from "./terminal-bar.js";
 export {terminalClear} from "./terminal-clear.js";
 export {terminalClover} from "./terminal-clover.js";
+export {terminalEllipse} from "./terminal-ellipse.js";
 export {terminalFiglet} from "./terminal-figlet.js";
 export {terminalGroupRotate} from "./terminal-group-rotate.js";
 export {terminalMatrix} from "./terminal-matrix.js";

@@ -1,0 +1,18 @@
+scale, 1, 1
+save
+beginPath
+fillStyle, "rgba(70,130,180,1)"
+ellipse, 100, 60, 80, 30, 0, 0, 6.283185307179586
+fill
+closePath
+restore
+save
+beginPath
+strokeStyle, "rgba(255,165,0,1)"
+lineWidth, 4
+fillStyle, "rgba(0,0,0,0)"
+ellipse, 100, 150, 30, 40, 0, 0, 6.283185307179586
+fill
+stroke
+closePath
+restore

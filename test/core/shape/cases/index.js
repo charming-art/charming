@@ -8,6 +8,7 @@ export {shapeCircleStrokeWidth} from "./shape-circle-stroke-width.js";
 export {shapeClear} from "./shape-clear.js";
 export {shapeClipInsets} from "./shape-clip-insets.js";
 export {shapeColorKeywords} from "./shape-color-keywords.js";
+export {shapeEllipse} from "./shape-ellipse.js";
 export {shapeGroupNested} from "./shape-group-nested.js";
 export {shapeLine} from "./shape-line.js";
 export {shapeLineClose} from "./shape-line-close.js";

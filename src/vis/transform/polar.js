@@ -6,6 +6,7 @@ import {titleRoom} from "../shape/axisUtils.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
 import {reservedOfPlane} from "./plane.js";
 import {circle} from "../../core/shape/circle.js";
+import {ellipse} from "../../core/shape/ellipse.js";
 import {g} from "../../core/shape/g.js";
 import {keyframe} from "../../core/shape/keyframe.js";
 import {text} from "../../core/shape/text.js";
@@ -390,8 +391,8 @@ export function polar(
 const placed = new Set([arcShape, lineRadial, areaRadial, label, g, keyframe, lineX, lineY, areaX, areaY]);
 
 // The shapes centered in the box of their rows, from x to x1 and y to y1, unless a position is given
-// in their options without its pair, like cm.circle and cm.text.
-const centered = new Set([circle, text]);
+// in their options without its pair, like cm.circle, cm.ellipse and cm.text.
+const centered = new Set([circle, ellipse, text]);
 
 // The values of a shape added to cm.polar, such as cm.circle or cm.text, at their points on the
 // screen: x and y, an angle and a radius, become the point at that angle and radius around the
@@ -442,13 +443,22 @@ function project(value, render, {frame, scales}, options = {}) {
     const R = spanY ? middle(Y, Y1) : Y;
     [projected.x, projected.y] = at(A, R);
     // A circle without r fits its wedge, as it fits its box in a plane: half the smaller of the arc
-    // at its middle radius and of its radii.
-    if (render === circle && value.r === undefined && (spanX || spanY)) {
-      projected.r = Array.from({length: n}, (_, i) => {
+    // at its middle radius and of its radii. So does an ellipse without rx or ry, as its axes don't
+    // turn with the wedge.
+    const fits =
+      (render === circle && value.r === undefined) ||
+      (render === ellipse && (value.rx === undefined || value.ry === undefined));
+    if (fits && (spanX || spanY)) {
+      const fit = Array.from({length: n}, (_, i) => {
         const w = spanX ? Math.abs(X1[i] - X[i]) * Math.abs(R?.[i] ?? 0) : Infinity;
         const h = spanY ? Math.abs(Y1[i] - Y[i]) : Infinity;
         return Math.min(w, h) / 2;
       });
+      if (render === circle) projected.r = fit;
+      else {
+        projected.rx = value.rx ?? fit;
+        projected.ry = value.ry ?? fit;
+      }
     }
     // Its box is its point, so that it's centered there, as it would be in its box.
     if (X1) projected.x1 = projected.x;
