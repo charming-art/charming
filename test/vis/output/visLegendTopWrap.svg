@@ -7,7 +7,7 @@
   <line x1="61.7" y1="174.89256198347107" x2="620" y2="174.89256198347107" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
   <line x1="61.7" y1="137.47107438016528" x2="620" y2="137.47107438016528" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
   <line x1="61.7" y1="100.0495867768595" x2="620" y2="100.0495867768595" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
-  <text x="61.7" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">industry</text>
+  <text x="61.7" y="3" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">industry</text>
   <rect x="61.7" y="18" width="10" height="10" fill="#5470c6"></rect>
   <rect x="141.10000000000002" y="18" width="10" height="10" fill="#91cc75"></rect>
   <rect x="253.39999999999998" y="18" width="10" height="10" fill="#fac858"></rect>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="471" height="360" viewBox="0 0 471 360">
   <g transform="translate(311.9677419354839,178)">
-    <text x="-267.3677419354839" y="-175" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">species</text>
+    <text x="-267.3677419354839" y="-175" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">species</text>
     <rect x="-267.3677419354839" y="-160" width="10" height="10" fill="#5470c6"></rect>
     <rect x="-211.36774193548388" y="-160" width="10" height="10" fill="#91cc75"></rect>
     <rect x="-138.56774193548387" y="-160" width="10" height="10" fill="#fac858"></rect>

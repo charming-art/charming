@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1077" height="500" viewBox="0 0 1077 500">
   <g transform="translate(480.99999999999994,18.862745098039234)">
-    <text x="532.1000000000001" y="0" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">activity</text>
+    <text x="532.1000000000001" y="0" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">activity</text>
     <rect x="532.1000000000001" y="15" width="10" height="10" fill="#5470c6"></rect>
     <rect x="532.1000000000001" y="29" width="10" height="10" fill="#91cc75"></rect>
     <rect x="532.1000000000001" y="43" width="10" height="10" fill="#fac858"></rect>

@@ -23,7 +23,7 @@ const rampHeight = 10;
 // The items of a legend are keyed apart from the keys of marks and ticks, like ticks.
 const keyOf = (key) => (d) => `legend\0${key}\0${d instanceof Date ? +d : d}`;
 
-const title = {...font, fontWeight: "bold", textBaseline: "top"};
+const title = {...font, textBaseline: "top"};
 
 // A text shortened with an ellipsis to fit a width, such as a long label in a narrow margin.
 function fit(value, width) {

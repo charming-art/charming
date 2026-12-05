@@ -12,14 +12,14 @@
   <line x1="40.6" y1="172.64954864380078" x2="620" y2="172.64954864380078" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
   <line x1="40.6" y1="126.99692976986879" x2="620" y2="126.99692976986879" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
   <line x1="40.6" y1="81.3443108959367" x2="620" y2="81.3443108959367" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"></line>
-  <text x="40.6" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">species</text>
+  <text x="40.6" y="3" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">species</text>
   <rect x="40.6" y="18" width="10" height="10" fill="#5470c6"></rect>
   <rect x="96.6" y="18" width="10" height="10" fill="#91cc75"></rect>
   <rect x="169.4" y="18" width="10" height="10" fill="#fac858"></rect>
   <text x="54.6" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Adelie</text>
   <text x="110.6" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Chinstrap</text>
   <text x="183.4" y="17" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">Gentoo</text>
-  <text x="238.6" y="3" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" dominant-baseline="text-before-edge" fill="currentColor">body_mass_g</text>
+  <text x="238.6" y="3" font-family="system-ui, sans-serif" font-size="10" dominant-baseline="text-before-edge" fill="currentColor">body_mass_g</text>
   <circle cx="244.2343616981901" cy="27.759000729485333" r="5.634361698190111" fill="none" stroke="currentColor"></circle>
   <circle cx="302.33691412527617" cy="27.759000729485333" r="7.968190728895958" fill="none" stroke="currentColor"></circle>
   <circle cx="364.96410558365744" cy="27.759000729485333" r="9.759000729485333" fill="none" stroke="currentColor"></circle>
