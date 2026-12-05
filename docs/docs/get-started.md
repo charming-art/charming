@@ -2,10 +2,6 @@
 
 ## Installing
 
-::: warning
-Charming 0.2 is a new API, and it may still change before 1.0. Version 0.1 and earlier, the creative-coding API of the old site, isn't compatible with it.
-:::
-
 Charming installs from npm:
 
 ::: code-group
