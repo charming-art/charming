@@ -72,7 +72,7 @@ root.append(cm.circle, {x: 50, y: 50, r: 30, fill: "steelblue"});
 
 Draws ellipses. Channels: **x**, **y**, the center (default `0`); **rx**, **ry**, the radii along _x_ and _y_; **fill**, **fillOpacity**, **stroke**, **strokeOpacity**, **strokeWidth**.
 
-Like a [circle](#cm-circle), an ellipse can also span a box from **x** to **x1** and from **y** to **y1**: it's centered in the box, and without **rx** and **ry**, it fills it, while a circle fits its smaller side. Along a position that doesn't span, its radius is the other one. In [_cm_.polar](/docs/vis/coordinates), it fits its wedge like a circle, as its axes don't turn. Here, the bars of a histogram are ellipses:
+Like a [circle](#cm-circle), an ellipse can also span a box from **x** to **x1** and from **y** to **y1**: it's centered in the box, and without **rx** and **ry**, it fills it, while a circle fits its smaller side. A missing radius, along a position that doesn't span, is the other one, so that an ellipse with only **rx** is a circle. In [_cm_.polar](/docs/vis/coordinates), it fits its wedge like a circle, as its axes don't turn. Here, the bars of a histogram are ellipses:
 
 ```js eval t=example
 const athletes = await d3.csv("/data/athletes.csv", d3.autoType);

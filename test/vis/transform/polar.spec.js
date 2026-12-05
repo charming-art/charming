@@ -424,6 +424,19 @@ test("cm.circle and cm.text in cm.polar are centered in the wedge of their rows,
   assert.deepStrictEqual(attrs(point, "circle", ["cx", "cy"]), [p]);
 });
 
+test("cm.ellipse in cm.polar fits its wedge like a circle, and keeps a radius given along a point", () => {
+  // A wedge from t 0 to 1 and from a radius of 40 to 80: its middle is at 45° and 60, and a circle
+  // fits it with a radius of 20, half its radii.
+  const data = [{t: 0, t1: 1, v: 4, v1: 8}];
+  const channels = {x: "t", x1: "t1", y: "v", y1: "v1"};
+  const m = [100 + 60 * Math.SQRT1_2, 100 - 60 * Math.SQRT1_2].map((v) => Math.round(v * 100) / 100);
+  const node = polarShapes(data, channels, (flow) => flow.add(cm.ellipse));
+  assert.deepStrictEqual(attrs(node, "ellipse", ["cx", "cy", "rx", "ry"]), [[...m, 20, 20]]);
+  // With y given alone and rx, ry is rx, as in a plane.
+  const point = polarShapes(data, channels, (flow) => flow.add(cm.ellipse, {y: "y", rx: 5}));
+  assert.deepStrictEqual(attrs(point, "ellipse", ["rx", "ry"]), [[5, 5]]);
+});
+
 test("cm.circle in cm.polar draws the rows that pass its filter, at their points", () => {
   const node = polarShapes(
     [

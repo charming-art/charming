@@ -456,8 +456,9 @@ function project(value, render, {frame, scales}, options = {}) {
       });
       if (render === circle) projected.r = fit;
       else {
-        projected.rx = value.rx ?? fit;
-        projected.ry = value.ry ?? fit;
+        // As in a plane, a radius along a position that doesn't span is the other one, if given.
+        projected.rx = value.rx ?? (spanX ? fit : (value.ry ?? fit));
+        projected.ry = value.ry ?? (spanY ? fit : (value.rx ?? fit));
       }
     }
     // Its box is its point, so that it's centered there, as it would be in its box.

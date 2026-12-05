@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {test} from "vitest";
+import "../../install-canvas-mock.js";
 import * as cm from "../../../src/index.js";
 
 // Renders ellipses with SVG and returns their [cx, cy, rx, ry].
@@ -46,4 +47,22 @@ test("cm.ellipse doesn't draw rows with a missing position or radius, like Plot"
     [10, 0, 2, 1],
     [30, 0, 3, 1],
   ]);
+});
+
+test("cm.ellipse with one radius is a circle", () => {
+  assert.deepStrictEqual(ellipses([1], {x: 50, y: 50, rx: 20}), [[50, 50, 20, 20]]);
+  assert.deepStrictEqual(ellipses([1], {x: 50, y: 50, ry: 10}), [[50, 50, 10, 10]]);
+});
+
+test("cm.ellipse and cm.circle draw nothing for a negative radius with canvas, rather than throwing", () => {
+  const renderer = cm.canvas({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root.append(cm.ellipse, {x: 10, y: 10, rx: -3, ry: 2});
+  root.append(cm.circle, {x: 10, y: 10, r: -3});
+  root.append(cm.ellipse, {x: 50, y: 40, rx: 30, ry: 10});
+  root.render();
+  const commands = renderer.node().toString();
+  assert.doesNotMatch(commands, /arc, /);
+  assert.match(commands, /ellipse, 50, 40, 30, 10, /);
+  assert.strictEqual(commands.match(/ellipse, /g).length, 1);
 });
