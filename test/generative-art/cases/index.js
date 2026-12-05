@@ -1,1 +1,1 @@
-export {generativeArtEllipseWave} from "./generative-art-ellipse-wave.js";
+export {generativeArtEllipseWave, generativeArtEllipseWaveTerminal} from "./generative-art-ellipse-wave.js";

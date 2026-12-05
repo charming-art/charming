@@ -1,12 +1,26 @@
 import * as cm from "../../../src/index.js";
 
+const width = 640;
+
 // A checkerboard of ellipses, squeezed toward a line that sweeps left and right, drawn with
 // cm.canvas, frame by frame, until its canvas leaves the page.
 export function generativeArtEllipseWave() {
-  const n = 40;
-  const width = 640;
+  return ellipseWave(cm.canvas({width, height: width}), {n: 40, background: "#EEEDEA", fill: "black"});
+}
+
+// The same, drawn with cm.terminal in pixel units, with half as many ellipses, so that each is a few
+// cells wide: an ellipse covers the cells whose centers it contains, and one thinner than a cell is
+// drawn in one.
+export function generativeArtEllipseWaveTerminal() {
+  return ellipseWave(cm.terminal({width, height: width, units: "pixels"}), {
+    n: 20,
+    background: "black",
+    fill: "cell(@, #EEEDEA)",
+  });
+}
+
+function ellipseWave(renderer, {n, background, fill}) {
   const size = width / n;
-  const renderer = cm.canvas({width, height: width});
   const root = cm.flow().renderer(renderer);
   const node = renderer.node();
 
@@ -32,13 +46,13 @@ export function generativeArtEllipseWave() {
       return {x: (x - x0) * s + x0, y, rx: (size / 2) * 4 * s * s, ry: size};
     });
 
-    root.append(cm.clear, {fill: "#EEEDEA"});
+    root.append(cm.clear, {fill: background});
     root.data(ellipses).append(cm.ellipse, {
       x: (d) => d.x,
       y: (d) => d.y,
       rx: (d) => d.rx,
       ry: (d) => d.ry,
-      fill: "black",
+      fill,
     });
     root.render();
 
