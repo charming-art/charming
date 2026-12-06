@@ -40,8 +40,7 @@ root
   })
   .add(cm.circle, {r: 3});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ### Size
@@ -141,8 +140,7 @@ bands
   .transform(cm.plane, {x: {axis: "bottom"}, fill: {legend: true}})
   .add(cm.rect, cm.insetX(0.5));
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 See [Nested unit chart](/examples/unit-nested), [Bars around a circle](/examples/facet-circle), [Marginal histograms](/examples/marginal-histogram) and [Scatterplot matrix](/examples/scatterplot-matrix).
@@ -175,8 +173,7 @@ root
   .add(cm.arc, {stroke: "white", padAngle: 0.01, cornerRadius: 4})
   .add(cm.label, {text: "value", fill: "white"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 See [Pie](/examples/pie), [Rose](/examples/rose) and [Radar](/examples/radar).

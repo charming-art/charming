@@ -16,6 +16,5 @@ root
   .add(cm.rect, {fill: "steelblue"})
   .add(cm.annotate(cm.link), {y: 0.04, stroke: "red"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

@@ -16,8 +16,7 @@ root
     strokeWidth: 2,
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.noise(_[lo[, hi[, options]]]_) {#cm-noise}

@@ -44,8 +44,7 @@ root
     strokeWidth: 2,
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Most primitives take these channels, as each entry lists:
@@ -88,8 +87,7 @@ root
   .add(cm.ellipse)
   .add(cm.annotate(cm.link), {y: 0});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.rect {#cm-rect}
@@ -119,8 +117,7 @@ root.append(cm.rect, {
   fill: "steelblue",
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.link {#cm-link}
@@ -162,8 +159,7 @@ root
     strokeWidth: 2,
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.triangle {#cm-triangle}
@@ -232,8 +228,7 @@ root.append(cm.path, {
   strokeWidth: 2,
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.pathContext() {#cm-path-context}
@@ -275,8 +270,7 @@ root.append(cm.path, {
   fillOpacity: 0.5,
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.point {#cm-point}
@@ -318,8 +312,7 @@ root.append(cm.text, {
   stroke: "black",
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.g {#cm-g}
@@ -346,8 +339,7 @@ root
     fill: "steelblue",
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.clear {#cm-clear}
@@ -391,8 +383,7 @@ root
     fontSize: 11,
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## Filtering

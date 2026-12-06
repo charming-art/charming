@@ -15,6 +15,5 @@ root
   .transform(cm.polar, {x: {axis: true}, y: {axis: true}})
   .add(cm.arc);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

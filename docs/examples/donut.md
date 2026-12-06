@@ -15,6 +15,5 @@ root
   .transform(cm.polar, {innerRadius: 0.5})
   .add(cm.arc, {stroke: "white"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

@@ -17,8 +17,7 @@ root
   .add(cm.areaY, {fill: "steelblue", fillOpacity: 0.2})
   .add(cm.lineY, {stroke: "steelblue"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.lineY(_[options]_) {#cm-liney}
@@ -97,8 +96,7 @@ root
     contrast: "steelblue",
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.annotate(_shape_) {#cm-annotate}

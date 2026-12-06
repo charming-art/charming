@@ -18,8 +18,7 @@ root
     fillOpacity: 0.8,
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.canvas(_[options]_) {#cm-canvas}
@@ -66,5 +65,5 @@ requestAnimationFrame(function frame() {
   requestAnimationFrame(frame);
 });
 
-document.body.append(renderer.node());
+document.body.append(root.node());
 ```

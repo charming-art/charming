@@ -76,5 +76,5 @@ function step() {
 }
 
 step();
-document.body.append(renderer.node());
+document.body.append(root.node());
 ```

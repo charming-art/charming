@@ -42,6 +42,5 @@ precipitation.add(cm.lineY, {
   curve: "monotone-x",
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

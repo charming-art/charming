@@ -23,6 +23,5 @@ root
   .transform(cm.plane, {x: {by: "y"}, stroke: {legend: true}})
   .add(cm.lineX, {strokeOpacity: 0.3});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

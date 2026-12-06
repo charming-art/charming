@@ -44,6 +44,5 @@ grid
   .transform(cm.polar, {resolve: {x: "independent"}})
   .add(cm.arc, {stroke: "white"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

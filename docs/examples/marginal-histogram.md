@@ -80,6 +80,5 @@ scatter.add(cm.circle, {r: 3, fill: "steelblue", fillOpacity: 0.6});
 top.add(cm.rect, {fill: "steelblue"});
 right.add(cm.rect, {fill: "steelblue"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

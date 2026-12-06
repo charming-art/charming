@@ -26,8 +26,7 @@ root
   })
   .append(cm.circle, {fillOpacity: 0.7});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.bind {#cm-bind}

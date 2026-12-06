@@ -44,6 +44,5 @@ root
   .add(cm.rect)
   .add(cm.legend, {fill: {as: chosen}});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

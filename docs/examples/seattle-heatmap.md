@@ -25,6 +25,5 @@ root
   .transform(cm.plane, {y: {tickFormat: (d) => months[d]}})
   .add(cm.rect, cm.inset(0.5));
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

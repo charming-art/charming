@@ -29,6 +29,5 @@ facets
   .transform(cm.plane, {width: 60, height: 60})
   .add(cm.rect);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

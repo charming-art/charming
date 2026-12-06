@@ -26,6 +26,5 @@ root
   .add(cm.rect, {fillOpacity: 0.5, stroke: "white"})
   .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

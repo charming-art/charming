@@ -15,8 +15,7 @@ root
     stroke: "cell(🌟)",
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.terminal(_[options]_) {#cm-terminal}
@@ -91,8 +90,7 @@ root.append(cm.link, {
 root.append(cm.circle, {x: 33, y: 7, r: 2, fill: "tomato"});
 root.append(cm.point, {x: 1, y: 8, stroke: "cell(@, black, yellow)"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 On the terminal, [text](/docs/core/shapes#cm-text) draws one character per cell. Its **fill** is the color of the characters, or a cell. In pixel units, it's placed in the cells next to its position, and text turned a quarter, such as the label of a y-axis, reads down a column.
@@ -115,8 +113,7 @@ root.append(cm.text, {
   fill: () => (x, y, width) => `hsl(${(x / width) * 360}, 90%, 65%)`,
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 The **fill** of text can be a function, called for each character with its column (_x_), row (_y_), and the _width_ and _height_ of the text. It colors the characters individually, for example as a gradient. Because [options that are functions](/docs/core/flow#flow-append) are evaluated per datum, the function is returned from an accessor: `fill: () => (x, y, width) => color`. A [d3-scale-chromatic](https://d3js.org/d3-scale-chromatic) interpolator works well: `fill: () => (x, y, width) => d3.interpolateSinebow(x / width)`.
@@ -138,8 +135,7 @@ root
   .transform(cm.plane, {fill: {legend: true}})
   .add(cm.rect);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 A cell is a paint like any color, so a chart can draw with characters: `fill: "cell(#, steelblue)"`. See the [terminal chart](/examples/terminal-chart) example.
@@ -198,5 +194,5 @@ setInterval(() => {
   draw();
 }, 1000 / 15);
 
-document.body.append(renderer.node());
+document.body.append(root.node());
 ```

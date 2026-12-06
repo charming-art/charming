@@ -28,6 +28,5 @@ root
   })
   .add(cm.brushY, {as: brush, by: "x"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

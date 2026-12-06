@@ -14,6 +14,5 @@ root
   .transform(cm.plane, {y: {grid: true, label: "Unemployment (%)"}})
   .add(cm.lineY);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

@@ -49,6 +49,5 @@ root
   })
   .add(cm.lineY, {strokeWidth: 2});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

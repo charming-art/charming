@@ -44,6 +44,5 @@ root
     textBaseline: "middle",
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

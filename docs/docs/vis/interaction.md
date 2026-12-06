@@ -23,8 +23,7 @@ root
   })
   .add(cm.brush, {as: brush});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Drag to brush; click to clear.
@@ -114,8 +113,7 @@ root
   .add(cm.rect, {fillOpacity: chosen.match(1, 0.25)})
   .add(cm.toggle, {as: chosen, shared: "fill"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Click a bar to select its age group across states.

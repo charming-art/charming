@@ -55,6 +55,5 @@ root
   .add(cm.lineRadial, {curve: "catmull-rom-closed"})
   .add(cm.circle, {r: 3, stroke: null});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

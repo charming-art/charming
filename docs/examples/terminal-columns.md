@@ -16,6 +16,5 @@ root
   .transform(cm.plane)
   .add(cm.rect, {fill: "cell(#, steelblue)"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
