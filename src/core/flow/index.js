@@ -9,6 +9,7 @@ import {flow$transform} from "./transform.js";
 import {flow$renderer} from "./renderer.js";
 import {flow$clear, flow$render, request} from "./render.js";
 import {flow$finished} from "./finished.js";
+import {flow$node} from "./node.js";
 import {Node} from "../node.js";
 import {concrete, force} from "./step.js";
 
@@ -57,6 +58,7 @@ Object.defineProperties(Flow.prototype, {
   datum: {value: flow$datum},
   transform: {value: flow$transform},
   renderer: {value: flow$renderer},
+  node: {value: flow$node},
   render: {value: flow$render},
   clear: {value: flow$clear},
   finished: {value: flow$finished},
