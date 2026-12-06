@@ -5,7 +5,7 @@ import {align, lengthOf, outlineOf, pathOf, project, resample} from "./outline.j
 const paints = ["fill", "stroke", "fillOpacity", "strokeOpacity", "strokeWidth", "strokeCap", "strokeJoin"];
 
 // The primitives that the renderers fill black without a fill, unlike a path, which they don't.
-const filled = new Set(["rect", "circle", "point", "triangle", "polygon"]);
+const filled = new Set(["rect", "circle", "ellipse", "point", "triangle", "polygon"]);
 
 // The paint of a primitive, with the defaults its renderers draw it with, so that the path of a
 // morph looks like the shapes at its ends: black without a fill, and a point's black stroke.

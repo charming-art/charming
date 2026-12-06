@@ -1,6 +1,7 @@
 import {svg$init} from "./init.js";
 import {svg$node} from "./node.js";
 import {svg$circle} from "./circle.js";
+import {svg$ellipse} from "./ellipse.js";
 import {svg$point} from "./point.js";
 import {svg$rect} from "./rect.js";
 import {svg$line} from "./line.js";
@@ -43,6 +44,7 @@ Object.defineProperties(SVG.prototype, {
   node: {value: svg$node},
   point: {value: svg$point},
   circle: {value: svg$circle},
+  ellipse: {value: svg$ellipse},
   rect: {value: svg$rect},
   line: {value: svg$line},
   triangle: {value: svg$triangle},

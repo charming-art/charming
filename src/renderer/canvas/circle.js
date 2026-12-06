@@ -1,6 +1,8 @@
 import {normalizeColorString} from "../../core/color.js";
 
 export function canvas$circle({x = 0, y = 0, r = 0, stroke, strokeWidth, fill, fillOpacity, strokeOpacity}) {
+  // A negative radius, such as from an ease that overshoots, draws nothing, as with SVG.
+  if (!(r >= 0)) return this;
   const context = this._context;
   stroke = normalizeColorString(stroke, strokeOpacity);
   fill = normalizeColorString(fill, fillOpacity);

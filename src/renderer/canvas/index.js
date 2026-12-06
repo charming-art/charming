@@ -1,6 +1,7 @@
 import {canvas$init} from "./init.js";
 import {canvas$node} from "./node.js";
 import {canvas$circle} from "./circle.js";
+import {canvas$ellipse} from "./ellipse.js";
 import {canvas$point} from "./point.js";
 import {canvas$rect} from "./rect.js";
 import {canvas$line} from "./line.js";
@@ -30,6 +31,7 @@ Object.defineProperties(Canvas.prototype, {
   node: {value: canvas$node},
   point: {value: canvas$point},
   circle: {value: canvas$circle},
+  ellipse: {value: canvas$ellipse},
   rect: {value: canvas$rect},
   line: {value: canvas$line},
   triangle: {value: canvas$triangle},

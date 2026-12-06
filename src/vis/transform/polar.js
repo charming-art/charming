@@ -6,6 +6,7 @@ import {titleRoom} from "../shape/axisUtils.js";
 import {legend, rightLegends, topLegends} from "../shape/legend.js";
 import {reservedOfPlane} from "./plane.js";
 import {circle} from "../../core/shape/circle.js";
+import {ellipse} from "../../core/shape/ellipse.js";
 import {g} from "../../core/shape/g.js";
 import {keyframe} from "../../core/shape/keyframe.js";
 import {text} from "../../core/shape/text.js";
@@ -390,8 +391,8 @@ export function polar(
 const placed = new Set([arcShape, lineRadial, areaRadial, label, g, keyframe, lineX, lineY, areaX, areaY]);
 
 // The shapes centered in the box of their rows, from x to x1 and y to y1, unless a position is given
-// in their options without its pair, like cm.circle and cm.text.
-const centered = new Set([circle, text]);
+// in their options without its pair, like cm.circle, cm.ellipse and cm.text.
+const centered = new Set([circle, ellipse, text]);
 
 // The values of a shape added to cm.polar, such as cm.circle or cm.text, at their points on the
 // screen: x and y, an angle and a radius, become the point at that angle and radius around the
@@ -441,15 +442,7 @@ function project(value, render, {frame, scales}, options = {}) {
     const A = spanX ? middle(X, X1) : X;
     const R = spanY ? middle(Y, Y1) : Y;
     [projected.x, projected.y] = at(A, R);
-    // A circle without r fits its wedge, as it fits its box in a plane: half the smaller of the arc
-    // at its middle radius and of its radii.
-    if (render === circle && value.r === undefined && (spanX || spanY)) {
-      projected.r = Array.from({length: n}, (_, i) => {
-        const w = spanX ? Math.abs(X1[i] - X[i]) * Math.abs(R?.[i] ?? 0) : Infinity;
-        const h = spanY ? Math.abs(Y1[i] - Y[i]) : Infinity;
-        return Math.min(w, h) / 2;
-      });
-    }
+    if (render === circle || render === ellipse) radii(projected, render, value, {X, X1, Y, Y1, R, spanX, spanY});
     // Its box is its point, so that it's centered there, as it would be in its box.
     if (X1) projected.x1 = projected.x;
     if (Y1) projected.y1 = projected.y;
@@ -465,6 +458,28 @@ function project(value, render, {frame, scales}, options = {}) {
     ["x2", "y2", X2 ?? X, Y2 ?? Y],
   ]);
   return projected;
+}
+
+// The radii of a circle or an ellipse centered in its wedge, from the halves of the wedge along the
+// angle, the arc at its middle radius, and along the radius. A circle without r fits its wedge, as it
+// fits its box in a plane: the smaller half. So does an ellipse without rx and ry, as its axes don't
+// turn with the wedge. With one radius, the other is the half of its side, as in a plane, or else
+// the one given.
+function radii(projected, render, value, {X, X1, Y, Y1, R, spanX, spanY}) {
+  if (!spanX && !spanY) return;
+  const n = (X ?? Y).length;
+  const halfX = spanX ? Array.from({length: n}, (_, i) => (Math.abs(X1[i] - X[i]) * Math.abs(R?.[i] ?? 0)) / 2) : null;
+  const halfY = spanY ? Array.from({length: n}, (_, i) => Math.abs(Y1[i] - Y[i]) / 2) : null;
+  const fit = halfX && halfY ? halfX.map((h, i) => Math.min(h, halfY[i])) : (halfX ?? halfY);
+  if (render === circle) {
+    if (value.r === undefined) projected.r = fit;
+  } else if (value.rx === undefined && value.ry === undefined) {
+    projected.rx = fit;
+    projected.ry = fit;
+  } else {
+    projected.rx = value.rx ?? halfX ?? value.ry;
+    projected.ry = value.ry ?? halfY ?? value.rx;
+  }
 }
 
 // The states of a shape as it appears, enters or exits, such as enter: {y: 0}, are positions too,

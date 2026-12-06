@@ -9,7 +9,7 @@ export const insets = ["clipTop", "clipRight", "clipBottom", "clipLeft"];
 const batches = {rects: "rect", circles: "circle", triangles: "triangle"};
 
 // The primitives that a shape draws, which take clip insets.
-export const primitives = ["point", "circle", "rect", "line", "triangle", "path", "polygon", "text", "arc"];
+export const primitives = ["point", "circle", "ellipse", "rect", "line", "triangle", "path", "polygon", "text", "arc"];
 
 // Draws a primitive, clipped to its box less its insets, if any: the box of its outline, or of its
 // text, estimated like Plot's, with half its stroke. A primitive without a box, such as a path,

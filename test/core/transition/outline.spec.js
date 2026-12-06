@@ -138,3 +138,12 @@ test("align(a, b) also lines up an outline wound the other way", () => {
   const b = [a[0], a[3], a[2], a[1]];
   assert.deepStrictEqual(align(a, b), a);
 });
+
+test("outlineOf(primitive) gives points along an ellipse, clockwise from 12 o'clock", () => {
+  const {points, closed} = outlineOf({type: "ellipse", attrs: {x: 5, y: 5, rx: 4, ry: 2}});
+  assert.strictEqual(points.length, 64);
+  assert.strictEqual(closed, true);
+  for (const [x, y] of points) assertInDelta(((x - 5) / 4) ** 2 + ((y - 5) / 2) ** 2, 1);
+  assertInDelta(points[0][0], 5);
+  assertInDelta(points[0][1], 3);
+});
