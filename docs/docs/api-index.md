@@ -8,6 +8,7 @@ Every function and method of Charming, by module.
 
 - [_cm_.flow](/docs/core/flow#cm-flow) - Returns a new **root flow**, whose only row is `0`.
 - [_flow_.renderer](/docs/core/flow#flow-renderer) - Sets or returns the renderer of the root.
+- [_flow_.node](/docs/core/flow#flow-node) - Returns the node of the renderer, such as the svg element, to put on the page.
 - [_flow_.data](/docs/core/flow#flow-data) - Returns a new flow whose rows are the values of _data_.
 - [_flow_.datum](/docs/core/flow#flow-datum) - Equivalent to _flow_.data(`[datum]`).
 - [_flow_.append](/docs/core/flow#flow-append) - Appends a _shape_ for each row of this flow and returns a new flow, under that shape, to nest more shapes in.

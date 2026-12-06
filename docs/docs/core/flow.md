@@ -49,6 +49,18 @@ const root = cm.flow().renderer(renderer);
 root.data([1, 2]).renderer(); // renderer
 ```
 
+## _flow_.node() {#flow-node}
+
+Returns the node of the [renderer](#flow-renderer), such as the svg element of [_cm_.svg](/docs/renderers/svg)(), to put on the page, or `null` without a renderer. It can be called on any flow of the root, and since [_flow_.render](#flow-render) returns the flow, it ends a chain:
+
+```js
+const root = cm.flow().renderer(cm.svg({width: 200, height: 100}));
+
+root.append(cm.circle, {x: 100, y: 50, r: 40});
+
+document.body.append(root.render().node());
+```
+
 ## _flow_.data(_[data]_) {#flow-data}
 
 If _data_ is an iterable, such as an array, a typed array or a set, returns a new flow at the same level whose rows are its values. It throws an error for anything else, such as a number.
