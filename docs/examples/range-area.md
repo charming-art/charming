@@ -34,6 +34,5 @@ root
   .add(cm.circle, {y: "v2", r: 2, fill: "currentColor"})
   .add(cm.lineY, {y: "v3", stroke: "#FF6B3B", curve: "natural"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

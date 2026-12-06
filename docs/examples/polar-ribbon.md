@@ -21,6 +21,5 @@ root
   .add(cm.arc)
   .add(cm.areaRadial, {curve: "bump-x", fillOpacity: 0.8});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

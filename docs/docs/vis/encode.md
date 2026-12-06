@@ -18,8 +18,7 @@ root
   .transform(cm.plane, {stroke: {legend: true}})
   .add(cm.circle, {r: 3, fill: "none"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.encode(_channels_) {#cm-encode}

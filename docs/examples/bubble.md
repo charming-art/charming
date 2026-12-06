@@ -27,6 +27,5 @@ root
   })
   .add(cm.circle, {fillOpacity: 0.5, stroke: "white", strokeWidth: 0.5});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

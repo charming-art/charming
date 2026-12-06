@@ -38,8 +38,7 @@ root
   .transform(cm.plane) // scales, margins and axes
   .add(cm.rect); // a bar per row
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## Learn more

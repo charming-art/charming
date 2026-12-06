@@ -58,8 +58,7 @@ root
   .transform(cm.plane)
   .add(label, {text: (d) => d.datum.letter});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.mark(_render[, options]_) {#cm-mark}
@@ -99,8 +98,7 @@ root
     stroke: "red",
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Appended to a flow of many rows, with `data: (d) => d.rows`, the same mark draws small multiples; see the [bar chart mark](/examples/bar-chart-mark) example.

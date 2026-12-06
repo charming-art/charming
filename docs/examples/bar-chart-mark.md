@@ -36,6 +36,5 @@ root
     plane: {x: {axis: null}, y: {axis: "left"}, fill: {legend: true}},
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

@@ -21,6 +21,5 @@ root
   .transform(cm.plane)
   .add(cm.rect);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

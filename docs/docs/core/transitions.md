@@ -32,7 +32,7 @@ function frame() {
 
 frame();
 setInterval(frame, 1500);
-document.body.append(renderer.node());
+document.body.append(root.node());
 ```
 
 ## Options
@@ -98,7 +98,7 @@ function frame() {
 }
 
 frame();
-document.body.append(renderer.node());
+document.body.append(root.node());
 ```
 
 ## Enter, exit and appear
@@ -158,8 +158,7 @@ root
     fill: (d) => (d === 320 ? "orange" : "steelblue"),
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 See the [bar chart race](/examples/bar-chart-race) and [bubble sort](/examples/bubble-sort) examples.

@@ -17,8 +17,7 @@ root
   .add(cm.rect, cm.insetX(0.5))
   .add(cm.annotate(cm.link), {y: 0});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.groupX(_[outputs]_) {#cm-groupx}
@@ -92,8 +91,7 @@ root
   })
   .add(cm.rect);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.stackX(_[options]_) {#cm-stackx}

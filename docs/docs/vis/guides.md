@@ -19,8 +19,7 @@ root
     tickFormat: "$,.0f",
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.axisX(_[options]_) {#cm-axisx}
@@ -119,6 +118,5 @@ root
     format: {Close: (d) => d.toFixed(2)},
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

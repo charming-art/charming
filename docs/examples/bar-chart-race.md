@@ -81,5 +81,5 @@ function play() {
 }
 
 play();
-document.body.append(renderer.node());
+document.body.append(root.node());
 ```

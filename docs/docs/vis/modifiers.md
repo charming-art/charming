@@ -25,8 +25,7 @@ root
   })
   .add(cm.rect, cm.inset(1));
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## _cm_.inset(_k_, _[options]_) {#cm-inset}

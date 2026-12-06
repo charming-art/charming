@@ -24,8 +24,7 @@ root.data(d3.range(600)).append(cm.circle, {
   fill: "currentColor",
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 If you know D3, this is its data join, and nothing new yet:
@@ -66,8 +65,7 @@ root
   })
   .append(cm.circle);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 A transform is a function of a flow's rows and channels, and returns new ones. Nothing in the chain is special: `cm.fit` is about fifty lines of code, and yours would sit in the same place. The shapes appended after the transforms draw the channels they bound.
@@ -89,8 +87,7 @@ root
   .transform(cm.plane)
   .add(cm.rect, {fill: "steelblue"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 In Plot and Vega-Lite, the bar is a mark that owns its layout: `Plot.barY` places itself in bands, and `"mark": "bar"` decides its width. In Charming, as in [GoFish](https://gofish.graphics/) (Pollock & Satyanarayan), the layout is an operator, and **the rect is just a shape**:
@@ -118,8 +115,7 @@ root
   .add(cm.rect)
   .add(cm.areaY, {curve: "bump-x", fillOpacity: 0.6});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Cutting each bar into units with `cm.unitY`, and spreading them again, gives a waffle. And the rect can be replaced: the same flow draws a circle in each cell, or any shape, including [your own](/docs/core/extensions):
@@ -141,8 +137,7 @@ function waffle(shape) {
     .transform(cm.plane, {y: {axis: null}})
     .add(shape);
 
-  root.render();
-  return renderer.node();
+  return root.render().node();
 }
 
 document.body.append(waffle(cm.rect), waffle(cm.circle));
@@ -168,8 +163,7 @@ root
   .add(cm.arc)
   .add(cm.areaRadial, {curve: "bump-x", fillOpacity: 0.8});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 At the end of this road, every row is a shape. A unit chart of penguins spreads each island into a band, each band into rows of ten, and each row into its penguins, one rect each:
@@ -188,8 +182,7 @@ root
   .transform(cm.plane, {y: {axis: null}})
   .add(cm.rect);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 GoFish's spread and stack are where these operators come from. What Charming adds is that they are transforms of a flow, like `cm.fit`, so the same chain also nests, animates and reacts, as the next sections show.
@@ -217,8 +210,7 @@ seeds.append(cm.circle, {
   fill: "currentColor",
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 The flow is written in parts, as D3 code usually is: `plants` and `seeds` are flows, and each step returns a new one. The same operator composes charts. The parent's coordinates give each row a frame, and the nested flow is a whole chart, with its own encoding and scales, drawn in it. Here each lake, at its location, is a pie of its catch:
@@ -246,8 +238,7 @@ places
   })
   .add(cm.arc, {stroke: "white"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Points give glyphs, and bands give facets. Nesting bands in bands, three times, gives a mosaic of the Titanic's passengers, by class, survival and sex, with one circle each:
@@ -292,8 +283,7 @@ sexes
   .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"})
   .add(cm.circle, cm.inset("7.5%"));
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Layers are the other half of composition. `flow.branch` splits a flow and joins it again, so the next transform sees every layer: here a dual axis, whose layers share x, and each has its own y, named for its scale.
@@ -337,8 +327,7 @@ precipitation.add(cm.lineY, {
   curve: "monotone-x",
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Prior work composes with more operators:
@@ -396,8 +385,7 @@ bars.add(cm.annotate(cm.link), {
   stroke: "red",
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 A mark is still a shape, so it nests like one. Appended to the bands of another chart, with data from each band's row, the same `barY` draws small multiples:
@@ -435,8 +423,7 @@ facets.append(barY, {
   plane: {x: {axis: null}, y: {axis: "left"}, fill: {legend: true}},
 });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 In a grammar, an abstraction is a wall. Plot's `barY` does what its options name, and Vega-Lite's composite marks, such as `boxplot`, expand into specs you change only through their options. A Charming mark is a function of a flow, so it lets the low level through:
@@ -479,7 +466,7 @@ button.textContent = "Next angle";
 button.onclick = () => ((k = (k + 1) % angles.length), draw());
 
 draw();
-document.body.append(button, renderer.node());
+document.body.append(button, root.node());
 ```
 
 In D3, the same update is a join whose enter, update and exit each get a transition by hand:
@@ -541,8 +528,7 @@ button.textContent = "Replay";
 button.onclick = () => (draw(), root.render());
 
 draw();
-root.render();
-document.body.append(button, renderer.node());
+document.body.append(button, root.render().node());
 ```
 
 [Animated Vega-Lite](https://vis.csail.mit.edu/pubs/animated-vega-lite/) (Zong, Pollock, Wootton & Satyanarayan) adds time as an encoding channel and tweens the marks that share a `key` across keyframes. Charming takes another route:
@@ -582,7 +568,7 @@ const input = Object.assign(document.createElement("input"), {
 });
 input.value = angle.value;
 input.oninput = () => (angle.value = +input.value);
-document.body.append(input, renderer.node());
+document.body.append(input, root.node());
 ```
 
 This is the model of front-end frameworks, applied to drawing:
@@ -619,8 +605,7 @@ root
     format: {Close: (d) => d.toFixed(2)},
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 A selection read in `.data` filters rows. Brush a histogram to filter the other two:
@@ -651,8 +636,7 @@ function histogram(field) {
     .add(cm.rect, cm.insetX(0.5))
     .add(cm.brushX, {as: brush, source: field});
 
-  root.render();
-  return renderer.node();
+  return root.render().node();
 }
 
 document.body.append(

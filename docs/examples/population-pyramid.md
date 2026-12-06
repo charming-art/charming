@@ -30,6 +30,5 @@ root
   })
   .add(cm.areaX);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

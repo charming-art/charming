@@ -40,6 +40,5 @@ cells
   .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"})
   .add(cm.circle, {r: 1.5});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

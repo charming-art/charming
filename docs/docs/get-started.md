@@ -39,8 +39,7 @@ root
   .transform(cm.plane) // scales, margins and axes
   .add(cm.rect); // a bar per row
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Each step reads what the steps before it wrote:
@@ -68,8 +67,7 @@ root
   .transform(cm.plane, {y: {grid: true, percent: true}})
   .add(cm.rect);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 ## Drawing without charts
@@ -91,8 +89,7 @@ root
   .transform(cm.scale, {r: {range: [8, 15]}})
   .add(cm.circle, {fill: "black"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Next:

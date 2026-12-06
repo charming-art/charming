@@ -20,8 +20,7 @@ root
   .transform(cm.plane)
   .add(cm.circle, {r: 5, fill: "steelblue", enter: {r: 0}, exit: {r: 0}});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 
 setInterval(() => (n.value = 5 + Math.floor(random() * 35)), 1500);
 ```

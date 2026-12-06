@@ -15,6 +15,5 @@ root
   .transform(cm.plane, {y: {grid: true}, fill: {legend: "right"}})
   .add(cm.areaY);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

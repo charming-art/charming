@@ -18,6 +18,5 @@ root
   .transform(cm.plane, {y: {axis: null}})
   .add(cm.rect);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

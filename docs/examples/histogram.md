@@ -17,6 +17,5 @@ root
   .add(cm.rect, cm.insetX(0.5))
   .add(cm.annotate(cm.link), {y: 0});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

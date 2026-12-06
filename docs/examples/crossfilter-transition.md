@@ -28,8 +28,7 @@ function histogram(field) {
     .add(cm.rect, cm.insetX(0.5))
     .add(cm.brushX, {as: brush, source: field});
 
-  root.render();
-  return renderer.node();
+  return root.render().node();
 }
 
 document.body.append(

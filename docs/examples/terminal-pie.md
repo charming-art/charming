@@ -17,6 +17,5 @@ root
   .add(cm.label, {text: "count", position: "center", contrast: true})
   .add(cm.label, {text: "species", position: "outside", padding: 12});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

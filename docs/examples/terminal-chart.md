@@ -18,6 +18,5 @@ root
   .transform(cm.plane, {y: {grid: true}, stroke: {legend: true}})
   .add(cm.circle, {r: 3});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

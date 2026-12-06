@@ -43,6 +43,5 @@ sexes
   .add(cm.annotate(cm.rect), {fill: "none", stroke: "currentColor"})
   .add(cm.circle, cm.inset("7.5%"));
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

@@ -16,6 +16,5 @@ root
   .add(cm.areaY, {fill: "cell(:, steelblue)"})
   .add(cm.lineY);
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```

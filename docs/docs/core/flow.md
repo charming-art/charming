@@ -17,8 +17,7 @@ root
   .transform(cm.scale, {r: {range: [8, 15]}})
   .append(cm.circle, {fill: "black"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 A flow goes through three kinds of steps:
@@ -92,8 +91,7 @@ rows
     fill: (d) => (d ? "black" : "#ddd"),
   });
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 An array nested in a shape is one group drawn under every parent row. If _data_ isn't specified, returns the groups of rows of this flow, running the steps they need.
@@ -188,8 +186,7 @@ const [a, b] = root
 a.add(cm.lineY, {stroke: "steelblue"});
 b.add(cm.lineY, {stroke: "orange"});
 
-root.render();
-document.body.append(renderer.node());
+document.body.append(root.render().node());
 ```
 
 Each branch must end at the level of this flow. Either every branch or none binds channels. A transform of a joined flow must keep one context per context; nesting data in it, or appending into it, needs a split first.
@@ -239,7 +236,7 @@ requestAnimationFrame(function frame() {
   requestAnimationFrame(frame);
 });
 
-document.body.append(renderer.node());
+document.body.append(root.node());
 ```
 
 A render that throws discards what was built, so the next one starts anew.
