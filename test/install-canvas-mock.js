@@ -162,3 +162,15 @@ if (typeof HTMLCanvasElement !== "undefined") {
     return orig.apply(this, [type, ...args]);
   };
 }
+
+// A path from a string, such as the d of cm.path or of an arc, recorded as its string: fill, M10,0….
+if (typeof globalThis.Path2D === "undefined") {
+  globalThis.Path2D = class Path2D {
+    constructor(d) {
+      this.d = d;
+    }
+    toJSON() {
+      return this.d;
+    }
+  };
+}

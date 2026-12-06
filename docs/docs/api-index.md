@@ -31,6 +31,7 @@ Every function and method of Charming, by module.
 
 - [_cm_.circle](/docs/core/shapes#cm-circle) - Draws circles.
 - [_cm_.ellipse](/docs/core/shapes#cm-ellipse) - Draws ellipses.
+- [_cm_.arc](/docs/core/shapes#cm-arc) - Draws arcs: wedges, or rings with an inner radius.
 - [_cm_.rect](/docs/core/shapes#cm-rect) - Draws rectangles.
 - [_cm_.link](/docs/core/shapes#cm-link) - Draws straight lines from (**x**, **y**) to (**x1**, **y1**).
 - [_cm_.line](/docs/core/shapes#cm-line) - Draws one line through the points (**x**, **y**) of the rows of each group.
@@ -96,7 +97,7 @@ Every function and method of Charming, by module.
 - [_cm_.areaY](/docs/vis/marks#cm-areay) - Draws one area per series along _x_, from _y1_ to _y_, such as the layers of a stacked area chart after _cm_.stackY.
 - [_cm_.areaX](/docs/vis/marks#cm-areax) - Like _cm_.areaY, along _y_ from _x1_ to _x_, such as the halves of a population pyramid.
 - [_cm_.areaRadial](/docs/vis/marks#cm-arearadial) - The area of _cm_.polar: _x_ is the angle, _y_ the outer radius and _y1_ the inner radius.
-- [_cm_.arc](/docs/vis/marks#cm-arc) - Draws the wedges of _cm_.polar with d3.arc, such as the slices of a pie or the petals of a rose.
+- [_cm_.wedge](/docs/vis/marks#cm-wedge) - Draws the wedges of _cm_.polar with d3.arc, such as the slices of a pie or the petals of a rose.
 - [_cm_.label](/docs/vis/marks#cm-label) - Draws a text in or around the box of each row, like G2's labels.
 - [_cm_.annotate](/docs/vis/marks#cm-annotate) - Turns a _shape_ into an annotation, drawn in data units, such as a rule at a value.
 

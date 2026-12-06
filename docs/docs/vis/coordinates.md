@@ -159,7 +159,7 @@ A renderer without a size is resized to 640 × 640. The margins that aren't give
 
 Unlike a plane, a polar chart draws no axes unless asked: `{x: {axis: true}}` for the angle axis on its default ring, `"outer"`, `"inner"` (the hole) or `"both"`; `{y: {axis: true}}` for the radius axis along 12 o'clock, with rings at its ticks. With `{y: {by: "x"}}`, each category of the angle has its own radius, linear from 0 by default, and the grid draws _rings_ evenly spaced rings, 4 by default.
 
-Draw wedges with [_cm_.arc](/docs/vis/marks#cm-arc), and lines and areas with [_cm_.lineRadial](/docs/vis/marks#cm-lineradial) and [_cm_.areaRadial](/docs/vis/marks#cm-arearadial). Other shapes, such as [_cm_.circle](/docs/core/shapes), are placed at the point of their angle and radius, a shape in a box at the middle of its wedge.
+Draw wedges with [_cm_.wedge](/docs/vis/marks#cm-wedge), and lines and areas with [_cm_.lineRadial](/docs/vis/marks#cm-lineradial) and [_cm_.areaRadial](/docs/vis/marks#cm-arearadial). Other shapes, such as [_cm_.circle](/docs/core/shapes), are placed at the point of their angle and radius, a shape in a box at the middle of its wedge.
 
 ```js eval t=example
 const data = await d3.csv("/data/access.csv", d3.autoType);
@@ -172,7 +172,7 @@ root
   .transform(cm.encode, {x: "value", fill: "name"})
   .transform(cm.stackX)
   .transform(cm.polar, {innerRadius: 0.5, fill: {legend: "right"}})
-  .add(cm.arc, {stroke: "white", padAngle: 0.01, cornerRadius: 4})
+  .add(cm.wedge, {stroke: "white", padAngle: 0.01, cornerRadius: 4})
   .add(cm.label, {text: "value", fill: "white"});
 
 root.render();

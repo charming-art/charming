@@ -1,3 +1,4 @@
+export {shapeArc} from "./shape-arc.js";
 export {shapeCircleColors} from "./shape-circle-colors.js";
 export {shapeCircleDefaultPositions} from "./shape-circle-default-positions.js";
 export {shapeCircleDefaults} from "./shape-circle-defaults.js";

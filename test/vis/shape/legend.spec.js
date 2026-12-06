@@ -286,7 +286,7 @@ test("cm.legend in cm.polar stacks its legends right of the disc, from its top",
     .transform(cm.encode, {x: "v", fill: "k"})
     .transform(cm.stackX)
     .transform(cm.polar, {margin: 20, marginRight: 120})
-    .add(cm.arc)
+    .add(cm.wedge)
     .add(cm.legend, {anchor: "right"});
   root.render();
   // The disc is centered in the box from 20 to 280 and 20 to 280: radius 130, its right at 280.

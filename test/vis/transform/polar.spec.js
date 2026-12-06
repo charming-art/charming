@@ -253,7 +253,7 @@ test("cm.polar grows its right margin so that its legends on the right fit", () 
     .transform(cm.encode, {x: "v", fill: "k"})
     .transform(cm.stackX)
     .transform(cm.polar, {fill: {legend: "right"}})
-    .add(cm.arc);
+    .add(cm.wedge);
   root.render();
   const label = Array.from(renderer.node().querySelectorAll("text")).find((t) =>
     t.textContent.startsWith("a category"),
@@ -270,7 +270,7 @@ test("cm.polar keeps its legends at the top clear of its outer labels as its lef
     .transform(cm.encode, {x: "k", y: "v", fill: "k"})
     .transform(cm.spreadX)
     .transform(cm.polar, {x: {axis: "outer"}, fill: {legend: true}})
-    .add(cm.arc);
+    .add(cm.wedge);
   root.render();
   const node = renderer.node();
   const swatches = Array.from(node.querySelectorAll("rect")).filter((r) => r.getAttribute("width") === "10");
@@ -301,7 +301,7 @@ test("cm.polar adds its legends on the right to a given margin, like cm.plane", 
     .transform(cm.encode, {x: "v", fill: "k"})
     .transform(cm.stackX)
     .transform(cm.polar, {margin: 20, fill: {legend: "right"}})._values;
-  root.add(cm.arc);
+  root.add(cm.wedge);
   root.render();
   const {cx, outerRadius} = context.frame;
   const legendWidth = 10 + 4 + widthOf("a category with a long name");
@@ -324,7 +324,7 @@ test("cm.polar starts its legends on the right past its outer labels", () => {
     .transform(cm.encode, {x: "k", y: "v", fill: "k"})
     .transform(cm.spreadX, {align: 0, paddingOuter: 0, paddingInner: 0})
     .transform(cm.polar, {x: {axis: "outer"}, fill: {legend: "right"}})
-    .add(cm.arc);
+    .add(cm.wedge);
   root.render();
   const node = renderer.node();
   const swatches = Array.from(node.querySelectorAll("rect")).filter((r) => r.getAttribute("width") === "10");
@@ -343,7 +343,7 @@ test("cm.polar keeps its outer labels clear of the rows of the titles of its axe
     .transform(cm.encode, {x: "k", y: "v"})
     .transform(cm.spreadX)
     .transform(cm.polar, {x: {axis: "outer", label: "Angle"}, y: {axis: true, label: "Radius"}})
-    .add(cm.arc);
+    .add(cm.wedge);
   root.render();
   const texts = Array.from(renderer.node().querySelectorAll("text")).filter((t) => t.textContent.startsWith("label"));
   // Under the radius's title, 3 + 10, and over the angle's, 300 - 3 - 10, by a gap of 6.
@@ -587,7 +587,7 @@ test("cm.polar() nested in the cells of a chart without a height asks them to be
       .transform(cm.encode, {x: (d) => d})
       .transform(cm.stackX)
       .transform(cm.polar)
-      .add(cm.arc);
+      .add(cm.wedge);
     root.render();
     return renderer._props.height;
   };

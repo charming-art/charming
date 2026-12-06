@@ -18,7 +18,7 @@ export const visFacetLegendRight = withSVG(async () => {
         .transform(cm.encode, {x: "value", fill: "activity"})
         .transform(cm.stackX)
         .transform(cm.polar, {resolve: {x: "independent"}, fill: {legend: "right"}})
-        .add(cm.arc, {stroke: "white"});
+        .add(cm.wedge, {stroke: "white"});
     },
     {height: 500},
   );

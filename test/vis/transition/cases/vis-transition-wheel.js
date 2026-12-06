@@ -19,7 +19,7 @@ export async function visTransitionWheel() {
         .transform(cm.encode, {x: "name", y: "value", fill: "name"})
         .transform(cm.spreadX)
         .transform(cm.polar, {x: {axis: true}, y: {axis: true}})
-        .add(cm.arc, {appear: true, enter: {sweep: 0}, exit: {sweep: 0}});
+        .add(cm.wedge, {appear: true, enter: {sweep: 0}, exit: {sweep: 0}});
     }
     root.render();
   };

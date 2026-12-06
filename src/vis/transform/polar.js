@@ -10,7 +10,7 @@ import {ellipse} from "../../core/shape/ellipse.js";
 import {g} from "../../core/shape/g.js";
 import {keyframe} from "../../core/shape/keyframe.js";
 import {text} from "../../core/shape/text.js";
-import {arc as arcShape} from "../shape/arc.js";
+import {wedge} from "../shape/wedge.js";
 import {areaRadial, areaX, areaY} from "../shape/area.js";
 import {label} from "../shape/label.js";
 import {lineRadial, lineX, lineY} from "../shape/line.js";
@@ -84,7 +84,7 @@ const sidesOfPolar = {x: {first: undefined, both: ["outer", "inner"]}, y: {first
 // Resolves the scales of the channels, and maps positions to polar coordinates: x to the angle,
 // clockwise from 12 o'clock like d3.arc, and y to the radius, with a radial scale so that areas
 // grow with values. A pie is then a stack along x, and a rose a spread along x. The center is kept
-// in cx and cy for cm.arc. A renderer without a given size is resized to 640 × 640. As in cm.plane,
+// in cx and cy for cm.wedge. A renderer without a given size is resized to 640 × 640. As in cm.plane,
 // the scales are resolved once for all the contexts, unless resolve makes a position independent,
 // and a nested context is drawn in the frame of its parent row, such as a pie glyph in a width ×
 // height box. The resolved scales are kept in context.scales, and the polar frame in context.frame.
@@ -388,7 +388,7 @@ export function polar(
 // frames, and keyframes, which have no positions. Composites, such as axes and tips, do too. The
 // lines and areas of a plane are left alone, as they sort their points along x or y, which on the
 // screen isn't the order around the frame: in cm.polar, they're cm.lineRadial and cm.areaRadial.
-const placed = new Set([arcShape, lineRadial, areaRadial, label, g, keyframe, lineX, lineY, areaX, areaY]);
+const placed = new Set([wedge, lineRadial, areaRadial, label, g, keyframe, lineX, lineY, areaX, areaY]);
 
 // The shapes centered in the box of their rows, from x to x1 and y to y1, unless a position is given
 // in their options without its pair, like cm.circle, cm.ellipse and cm.text.

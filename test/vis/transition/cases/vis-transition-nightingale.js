@@ -24,7 +24,7 @@ export async function visTransitionNightingale() {
           legend: true,
         },
       })
-      .add(cm.arc, {stroke: "white", appear: true, enter: {sweep: 0}});
+      .add(cm.wedge, {stroke: "white", appear: true, enter: {sweep: 0}});
   };
   return intro(renderer.node(), root, draw);
 }

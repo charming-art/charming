@@ -26,7 +26,7 @@ export const visRadialStackedBarD3 = withSVG(async () => {
           y: {axis: true, ticks: 5, tickFormat: "s"},
           fill: {range: d3.schemeSpectral[ages.length]},
         })
-        .add(cm.arc);
+        .add(cm.wedge);
     },
     {width: 928, height: 928},
   );

@@ -27,7 +27,7 @@ function draw() {
         legend: true,
       },
     })
-    .add(cm.arc, {stroke: "white", appear: true, enter: {sweep: 0}});
+    .add(cm.wedge, {stroke: "white", appear: true, enter: {sweep: 0}});
 }
 
 // Draws the chart, so that its intro plays, then clears it, so that its

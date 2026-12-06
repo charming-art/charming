@@ -148,7 +148,7 @@ function waffle(shape) {
 document.body.append(waffle(cm.rect), waffle(cm.circle));
 ```
 
-Coordinates are a transform too. Replacing `cm.plane` with [`cm.polar`](/docs/vis/coordinates) bends the ribbon chart around a circle; the rects become arcs and the area a radial area, and nothing else changes:
+Coordinates are a transform too. Replacing `cm.plane` with [`cm.polar`](/docs/vis/coordinates) bends the ribbon chart around a circle; the rects become wedges and the area a radial area, and nothing else changes:
 
 ```js eval t=example
 const seafood = await d3.csv("/data/seafood.csv", d3.autoType);
@@ -165,7 +165,7 @@ root
     x: {axis: "outer"},
     y: {type: "linear", axis: true},
   })
-  .add(cm.arc)
+  .add(cm.wedge)
   .add(cm.areaRadial, {curve: "bump-x", fillOpacity: 0.8});
 
 root.render();
@@ -244,7 +244,7 @@ places
     height: 40,
     resolve: {x: "independent"},
   })
-  .add(cm.arc, {stroke: "white"});
+  .add(cm.wedge, {stroke: "white"});
 
 root.render();
 document.body.append(renderer.node());

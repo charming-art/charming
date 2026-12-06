@@ -27,7 +27,7 @@
 // {domain, axis: "top", grid: true}}, and their other options are reserved, as their comments list.
 
 export {annotate} from "./shape/annotate.js";
-export {arc} from "./shape/arc.js";
+export {wedge} from "./shape/wedge.js";
 export {areaRadial, areaX, areaY} from "./shape/area.js";
 export {axis, axisX, axisY} from "./shape/axis.js";
 export {brush, brushX, brushY} from "./shape/brush.js";

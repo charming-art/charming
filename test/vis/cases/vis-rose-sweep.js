@@ -13,7 +13,7 @@ export const visRoseSweep = withSVG(async () => {
         .transform(cm.encode, {x: "name", y: "value", fill: "name"})
         .transform(cm.spreadX)
         .transform(cm.polar, {x: {axis: true}, y: {axis: true}})
-        .add(cm.arc, {sweep: 0.5});
+        .add(cm.wedge, {sweep: 0.5});
     },
     {width: 640, height: 640},
   );

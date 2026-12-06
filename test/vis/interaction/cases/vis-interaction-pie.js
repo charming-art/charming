@@ -17,7 +17,7 @@ export async function pie(options) {
     .transform(cm.encode, {x: "value", fill: "name"})
     .transform(cm.stackX)
     .transform(cm.polar, options)
-    .add(cm.arc, {stroke: "white", fillOpacity: hover.match(1, 0.3)})
+    .add(cm.wedge, {stroke: "white", fillOpacity: hover.match(1, 0.3)})
     .add(cm.nearest, {as: hover})
     .add(cm.tip, {filter: hover, title: "name", channels: {Visits: "value"}});
   root.render();

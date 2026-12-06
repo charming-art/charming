@@ -835,7 +835,7 @@ test("cm.polar draws the rings of its radius under the shapes added to it, and i
     .transform(cm.encode, {x: "k", y: "v"})
     .transform(cm.spreadX)
     .transform(cm.polar, {y: {axis: true}})
-    .add(cm.arc);
+    .add(cm.wedge);
   root.render();
   const children = Array.from(renderer.node().children);
   const ring = children.findIndex((d) => d.tagName === "path" && d.getAttribute("stroke-opacity") === "0.1");

@@ -92,6 +92,43 @@ root.render();
 document.body.append(renderer.node());
 ```
 
+## _cm_.arc {#cm-arc}
+
+Draws arcs, like [d3.arc](https://d3js.org/d3-shape/arc): wedges, or rings with an inner radius. Channels:
+
+- **x**, **y** — the center (default `0`).
+- **r** — the radius.
+- **innerRadius** — the inner radius (default `0`), for a ring.
+- **startAngle**, **endAngle** — the angles in radians, clockwise from 12 o'clock, such as `-Math.PI / 2` to `Math.PI / 2` for the top half.
+- **padAngle**, **cornerRadius** — as in d3.arc (default `0`).
+- **fill**, **fillOpacity**, **stroke**, **strokeOpacity**, **strokeWidth**.
+
+Arcs interpolate in angle and radius in [transitions](/docs/core/transitions), and **sweep** draws a fraction of an arc from its start angle, such as `enter: {sweep: 0}` to open like a wheel. For the wedges of a chart in [_cm_.polar](/docs/vis/coordinates), use [_cm_.wedge](/docs/vis/marks#cm-wedge).
+
+```js eval t=example
+const renderer = cm.svg({width: 640, height: 300});
+const root = cm.flow().renderer(renderer);
+
+// Nested half circles, black and white in turn, above and below.
+const halves = Array.from({length: 16}, (_, i) => ({
+  x: i < 8 ? 160 : 480,
+  r: 140 - (i % 8) * 16,
+  top: i < 8,
+  fill: i % 2 ? "white" : "black",
+}));
+
+root.data(halves).append(cm.arc, {
+  x: (d) => d.x,
+  y: 150,
+  r: (d) => (d.top ? d.r : d.r * 0.6),
+  startAngle: (d) => (d.top ? -Math.PI / 2 : Math.PI / 2),
+  endAngle: (d) => (d.top ? Math.PI / 2 : (3 * Math.PI) / 2),
+  fill: (d) => d.fill,
+});
+
+document.body.append(root.render().node());
+```
+
 ## _cm_.rect {#cm-rect}
 
 Draws rectangles. Channels:
