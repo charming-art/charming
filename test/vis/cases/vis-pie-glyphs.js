@@ -19,7 +19,7 @@ export const visPieGlyphs = withSVG(async () => {
         .transform(cm.encode, {x: "count", fill: "species"})
         .transform(cm.stackX)
         .transform(cm.polar, {width: 40, height: 40, resolve: {x: "independent"}})
-        .add(cm.arc, {stroke: "white"});
+        .add(cm.wedge, {stroke: "white"});
     },
     {width: 640, height: 400},
   );

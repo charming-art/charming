@@ -19,7 +19,7 @@ export async function visInteractionPieGlyphs() {
     .transform(cm.encode, {x: "count", fill: "species"})
     .transform(cm.stackX)
     .transform(cm.polar, {width: 40, height: 40, resolve: {x: "independent"}})
-    .add(cm.arc, {stroke: "white", fillOpacity: hover.match(1, 0.5)})
+    .add(cm.wedge, {stroke: "white", fillOpacity: hover.match(1, 0.5)})
     .add(cm.nearest, {as: hover, maxDistance: 4})
     .add(cm.tip, {filter: hover, title: "lake", channels: {Species: "species", Count: "count"}});
   root.render();

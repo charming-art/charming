@@ -42,7 +42,7 @@ grid
   .transform(cm.encode, {x: "value", fill: "activity"})
   .transform(cm.stackX)
   .transform(cm.polar, {resolve: {x: "independent"}})
-  .add(cm.arc, {stroke: "white"});
+  .add(cm.wedge, {stroke: "white"});
 
 document.body.append(root.render().node());
 ```

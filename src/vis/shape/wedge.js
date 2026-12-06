@@ -8,7 +8,7 @@ import {primitive} from "../../core/shape/define.js";
 // - x and x1 are the angles of the wedge, clockwise from 12 o'clock, in either order: a band of
 //   cm.spreadX goes from x to x1, and a stack of cm.stackX from x1 to x, so its sweep is negative.
 // - y is the outer radius and y1 the inner radius, its baseline, as in cm.stackY and cm.spreadX.
-export const arc = primitive((renderer, I, value) => {
+export const wedge = primitive((renderer, I, value) => {
   const {
     x: X = [],
     x1: X1 = X,

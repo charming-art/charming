@@ -31,7 +31,7 @@ root
       range: ["#e8c1a0", "#f47560", "#f1e15b", "#e8a838", "#61cdbb"],
     },
   })
-  .add(cm.arc, {cornerRadius: 4, stroke: "#fff", strokeWidth: 2})
+  .add(cm.wedge, {cornerRadius: 4, stroke: "#fff", strokeWidth: 2})
   .add(cm.label, {
     text: "value",
     position: "inside",

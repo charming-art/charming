@@ -22,7 +22,7 @@ export async function visInteractionRose() {
         legend: true,
       },
     })
-    .add(cm.arc, {stroke: "white", fillOpacity: hover.match(1, 0.4)})
+    .add(cm.wedge, {stroke: "white", fillOpacity: hover.match(1, 0.4)})
     .add(cm.nearest, {as: hover})
     .add(cm.tip, {filter: hover, title: "Month", channels: {Type: "Type", Deaths: "Death"}});
   root.render();

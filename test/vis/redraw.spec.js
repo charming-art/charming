@@ -113,7 +113,7 @@ test("a pie in cm.polar drawn again by a selection is the same as drawn anew", a
         .transform(cm.encode, {x: "v", fill: "name"})
         .transform(cm.stackX)
         .transform(cm.polar)
-        .add(cm.arc, {fillOpacity: selection.match(1, 0.3)})
+        .add(cm.wedge, {fillOpacity: selection.match(1, 0.3)})
         .add(cm.tip, {filter: selection, title: "name"});
       root.render();
       return renderer.node();

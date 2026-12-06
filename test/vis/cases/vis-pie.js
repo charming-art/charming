@@ -12,7 +12,7 @@ export const visPie = withSVG(async () => {
         .transform(cm.encode, {x: "value", fill: "name"})
         .transform(cm.stackX)
         .transform(cm.polar)
-        .add(cm.arc, {stroke: "white"});
+        .add(cm.wedge, {stroke: "white"});
     },
     {width: 640, height: 640},
   );

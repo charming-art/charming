@@ -89,7 +89,7 @@ export async function terminalVisPie() {
         .transform(cm.encode, {x: "count", fill: "species"})
         .transform(cm.stackX)
         .transform(cm.polar, {innerRadius: 0.4})
-        .add(cm.arc)
+        .add(cm.wedge)
         .add(cm.label, {text: "count", position: "center", contrast: true})
         .add(cm.label, {text: "species", position: "outside", padding: 12});
     },

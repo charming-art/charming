@@ -54,9 +54,9 @@ The area of [_cm_.polar](/docs/vis/coordinates#cm-polar): _x_ is the angle, _y_ 
 
 The _curve_ of a line or area names one of Plot's curves, case-insensitive: `"linear"`, `"linear-closed"`, `"step"`, `"step-after"`, `"step-before"`, `"basis"`, `"basis-closed"`, `"bump-x"`, `"bump-y"`, `"cardinal"`, `"cardinal-closed"`, `"catmull-rom"`, `"catmull-rom-closed"`, `"monotone-x"`, `"monotone-y"` and `"natural"`; or a d3 curve factory. An unknown name throws "unknown curve".
 
-## _cm_.arc(_[options]_) {#cm-arc}
+## _cm_.wedge(_[options]_) {#cm-wedge}
 
-Draws the wedges of [_cm_.polar](/docs/vis/coordinates#cm-polar) with d3.arc, such as the slices of a pie or the petals of a rose. _x_ and _x1_ are the angles of a wedge, in either order, and _y_ and _y1_ its outer and inner radii. As arcs, wedges interpolate in angle and radius in [transitions](/docs/core/transitions).
+Draws the wedges of [_cm_.polar](/docs/vis/coordinates#cm-polar) with d3.arc, such as the slices of a pie or the petals of a rose. _x_ and _x1_ are the angles of a wedge, in either order, and _y_ and _y1_ its outer and inner radii, so that the bands and stacks of a chart become wedges. Wedges interpolate in angle and radius in [transitions](/docs/core/transitions). To draw an arc at a position of your own, use [_cm_.arc](/docs/core/shapes#cm-arc).
 
 - _padAngle_: the angle between wedges, 0 by default.
 - _cornerRadius_: the radius of the rounded corners, 0 by default.

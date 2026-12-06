@@ -22,7 +22,7 @@ export async function visInteractionRoseStacked() {
         legend: true,
       },
     })
-    .add(cm.arc, {stroke: "white", fillOpacity: hover.match(1, 0.3)})
+    .add(cm.wedge, {stroke: "white", fillOpacity: hover.match(1, 0.3)})
     .add(cm.nearestX, {as: hover, shared: "x"})
     .add(cm.tip, {filter: hover, shared: true, rule: true});
   root.render();

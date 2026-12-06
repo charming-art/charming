@@ -13,7 +13,7 @@ root
   .transform(cm.encode, {x: "name", y: "value", fill: "name"})
   .transform(cm.spreadX)
   .transform(cm.polar, {x: {axis: true}, y: {axis: true}})
-  .add(cm.arc);
+  .add(cm.wedge);
 
 document.body.append(root.render().node());
 ```

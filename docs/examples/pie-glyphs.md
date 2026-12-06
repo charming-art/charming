@@ -24,7 +24,7 @@ places
     height: 40,
     resolve: {x: "independent"},
   })
-  .add(cm.arc, {stroke: "white"});
+  .add(cm.wedge, {stroke: "white"});
 
 document.body.append(root.render().node());
 ```

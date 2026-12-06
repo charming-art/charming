@@ -24,7 +24,7 @@ root
     y: {axis: true, ticks: 5, tickFormat: "s"},
     fill: {range: d3.schemeSpectral[ages.length]},
   })
-  .add(cm.arc);
+  .add(cm.wedge);
 
 document.body.append(root.render().node());
 ```
