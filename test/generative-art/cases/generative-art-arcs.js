@@ -64,7 +64,6 @@ export function generativeArtArcs() {
       startAngle: (d) => (d.top ? -Math.PI / 2 : Math.PI / 2),
       endAngle: (d) => (d.top ? Math.PI / 2 : (3 * Math.PI) / 2),
       fill: (d) => d.fill,
-      stroke: "black",
     });
     root.render();
 
