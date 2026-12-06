@@ -432,6 +432,11 @@ test("cm.ellipse in cm.polar fits its wedge like a circle, and keeps a radius gi
   const m = [100 + 60 * Math.SQRT1_2, 100 - 60 * Math.SQRT1_2].map((v) => Math.round(v * 100) / 100);
   const node = polarShapes(data, channels, (flow) => flow.add(cm.ellipse));
   assert.deepStrictEqual(attrs(node, "ellipse", ["cx", "cy", "rx", "ry"]), [[...m, 20, 20]]);
+  // With one radius, the other is the half of its side, as in a plane: the arc, a quarter turn at 60.
+  const tall = polarShapes(data, channels, (flow) => flow.add(cm.ellipse, {ry: 8}));
+  assert.deepStrictEqual(attrs(tall, "ellipse", ["rx", "ry"]), [[Math.round(Math.PI * 15 * 100) / 100, 8]]);
+  const wide = polarShapes(data, channels, (flow) => flow.add(cm.ellipse, {rx: 30}));
+  assert.deepStrictEqual(attrs(wide, "ellipse", ["rx", "ry"]), [[30, 20]]);
   // With y given alone and rx, ry is rx, as in a plane.
   const point = polarShapes(data, channels, (flow) => flow.add(cm.ellipse, {y: "y", rx: 5}));
   assert.deepStrictEqual(attrs(point, "ellipse", ["rx", "ry"]), [[5, 5]]);

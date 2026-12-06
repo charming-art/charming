@@ -24,10 +24,11 @@ function ellipseWave(renderer, {n, background, fill}) {
   const root = cm.flow().renderer(renderer);
   const node = renderer.node();
 
-  // The cells of the checkerboard where i + j is even.
+  // The cells of the checkerboard where i + j is even. Its rows are two cells apart, as the ellipses
+  // are two cells tall, so half of them fill the canvas.
   const cells = [];
   for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) {
+    for (let j = 0; j < n / 2; j++) {
       if ((i + j) % 2 === 0) cells.push([i, j]);
     }
   }
