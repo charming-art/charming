@@ -103,7 +103,7 @@ Draws arcs, like [d3.arc](https://d3js.org/d3-shape/arc): wedges, or rings with 
 - **padAngle**, **cornerRadius** — as in d3.arc (default `0`).
 - **fill**, **fillOpacity**, **stroke**, **strokeOpacity**, **strokeWidth**.
 
-Arcs interpolate in angle and radius in [transitions](/docs/core/transitions), and **sweep** draws a fraction of an arc from its start angle, such as `enter: {sweep: 0}` to open like a wheel. For the wedges of a chart in [_cm_.polar](/docs/vis/coordinates), use [_cm_.wedge](/docs/vis/marks#cm-wedge).
+Like a [circle](#cm-circle), an arc is centered in a box from **x** to **x1** and from **y** to **y1**, if given. Without **r**, it throws an error, as it would draw nothing. Arcs interpolate in angle and radius in [transitions](/docs/core/transitions), and **sweep** draws a fraction of an arc from its start angle, such as `enter: {sweep: 0}` to open like a wheel. For the wedges of a chart in [_cm_.polar](/docs/vis/coordinates), use [_cm_.wedge](/docs/vis/marks#cm-wedge).
 
 ```js eval t=example
 const renderer = cm.svg({width: 640, height: 300});

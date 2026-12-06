@@ -1,10 +1,19 @@
+import {center} from "./box.js";
 import {primitive} from "./define.js";
 
 // An arc around x and y, of radius r, from its start angle to its end angle, clockwise from 12
 // o'clock, like d3.arc: a wedge, or a ring with an inner radius, such as a half circle from -π/2 to
 // π/2. padAngle and cornerRadius are those of d3.arc, and sweep draws a fraction of it from its start
-// angle, such as enter: {sweep: 0} for an arc that opens like a wheel.
-function drawArc(renderer, I, value) {
+// angle, such as enter: {sweep: 0} for an arc that opens like a wheel. Like cm.circle, it's centered
+// in a box from x to x1 and from y to y1, if given. Without a radius, it throws an error, as it would
+// draw nothing.
+function centered(value, options) {
+  return center(value, options).value;
+}
+
+function drawArc(renderer, I, value, options) {
+  if (value.r === undefined) throw new Error("missing channel: r");
+  value = centered(value, options);
   const {
     x: X = [],
     y: Y = [],
@@ -41,4 +50,7 @@ function drawArc(renderer, I, value) {
   }
 }
 
-export const arc = primitive(drawArc, {defined: ["x", "y", "r", "startAngle", "endAngle"]});
+export const arc = primitive(drawArc, {
+  defined: ["x", "y", "r", "innerRadius", "startAngle", "endAngle"],
+  prepare: centered,
+});

@@ -39,3 +39,22 @@ test("cm.arc doesn't draw rows with a missing position, radius or angle, like Pl
   const data = [{r: 2}, {r: null}, {r: NaN}, {r: 3}];
   assert.strictEqual(arcs(data, {x: 0, y: 0, r: (d) => d.r, startAngle: 0, endAngle: 1}).length, 2);
 });
+
+test("cm.arc throws an error without a radius, as it would draw nothing", () => {
+  assert.throws(() => arcs([1], {x: 0, y: 0, startAngle: 0, endAngle: 1}), /missing channel: r/);
+});
+
+test("cm.arc doesn't draw rows with a missing inner radius, when bound", () => {
+  const data = [{hole: 2}, {hole: NaN}];
+  const options = {x: 0, y: 0, r: 10, innerRadius: (d) => d.hole, startAngle: 0, endAngle: 1};
+  assert.strictEqual(arcs(data, options).length, 1);
+});
+
+test("cm.arc is centered in the box from x to x1 and y to y1", () => {
+  const renderer = cm.svg({width: 100, height: 100});
+  const root = cm.flow().renderer(renderer);
+  root.append(cm.arc, {x: 10, x1: 30, y: 20, y1: 60, r: 5, startAngle: 0, endAngle: 1});
+  root.render();
+  const path = renderer.node().querySelector("path");
+  assert.match(path.closest("[transform]").getAttribute("transform"), /translate\(20,\s*40\)/);
+});

@@ -7,6 +7,7 @@ import {legend, rightLegends, topLegends} from "../shape/legend.js";
 import {reservedOfPlane} from "./plane.js";
 import {circle} from "../../core/shape/circle.js";
 import {ellipse} from "../../core/shape/ellipse.js";
+import {arc as arcShape} from "../../core/shape/arc.js";
 import {g} from "../../core/shape/g.js";
 import {keyframe} from "../../core/shape/keyframe.js";
 import {text} from "../../core/shape/text.js";
@@ -391,8 +392,8 @@ export function polar(
 const placed = new Set([wedge, lineRadial, areaRadial, label, g, keyframe, lineX, lineY, areaX, areaY]);
 
 // The shapes centered in the box of their rows, from x to x1 and y to y1, unless a position is given
-// in their options without its pair, like cm.circle, cm.ellipse and cm.text.
-const centered = new Set([circle, ellipse, text]);
+// in their options without its pair, like cm.circle, cm.ellipse, cm.arc and cm.text.
+const centered = new Set([circle, ellipse, arcShape, text]);
 
 // The values of a shape added to cm.polar, such as cm.circle or cm.text, at their points on the
 // screen: x and y, an angle and a radius, become the point at that angle and radius around the
