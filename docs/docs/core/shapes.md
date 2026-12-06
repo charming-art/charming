@@ -99,11 +99,11 @@ Draws arcs, like [d3.arc](https://d3js.org/d3-shape/arc): wedges, or rings with 
 - **x**, **y** — the center (default `0`).
 - **r** — the radius.
 - **innerRadius** — the inner radius (default `0`), for a ring.
-- **startAngle**, **endAngle** — the angles in radians, clockwise from 12 o'clock, such as `-Math.PI / 2` to `Math.PI / 2` for the top half.
+- **startAngle**, **endAngle** — the angles in radians, clockwise from 12 o'clock (default `0` and `2 * Math.PI`, a full turn), such as `-Math.PI / 2` to `Math.PI / 2` for the top half.
 - **padAngle**, **cornerRadius** — as in d3.arc (default `0`).
 - **fill**, **fillOpacity**, **stroke**, **strokeOpacity**, **strokeWidth**.
 
-Like a [circle](#cm-circle), an arc is centered in a box from **x** to **x1** and from **y** to **y1**, if given. Without **r**, it throws an error, as it would draw nothing. Arcs interpolate in angle and radius in [transitions](/docs/core/transitions), and **sweep** draws a fraction of an arc from its start angle, such as `enter: {sweep: 0}` to open like a wheel. For the wedges of a chart in [_cm_.polar](/docs/vis/coordinates), use [_cm_.wedge](/docs/vis/marks#cm-wedge).
+Like a [circle](#cm-circle), an arc is centered in a box from **x** to **x1** and from **y** to **y1**, if given, and in [_cm_.polar](/docs/vis/coordinates), at the middle of the wedge of its rows, while **r**, **startAngle** and **endAngle** stay its own. Without **r**, it throws an error, as it would draw nothing. Arcs interpolate in angle and radius in [transitions](/docs/core/transitions), and **sweep** draws a fraction of an arc from its start angle, such as `enter: {sweep: 0}` to open like a wheel. For the wedges of a chart in [_cm_.polar](/docs/vis/coordinates), use [_cm_.wedge](/docs/vis/marks#cm-wedge).
 
 ```js eval t=example
 const renderer = cm.svg({width: 640, height: 300});

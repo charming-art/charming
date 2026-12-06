@@ -450,6 +450,8 @@ test("cm.arc in cm.polar is centered in the wedge of its rows, like a circle", (
   const translate = node.querySelector("path").closest("[transform]").getAttribute("transform");
   const [x, y] = translate.match(/-?[\d.]+/g).map((v) => Math.round(+v * 100) / 100);
   assert.deepStrictEqual([x, y], m);
+  // Its radius and angles are its own: a half circle of radius 5, from 12 to 6 o'clock.
+  assert.strictEqual(node.querySelector("path").getAttribute("d"), "M0,-5A5,5,0,1,1,0,5L0,0Z");
 });
 
 test("cm.circle in cm.polar draws the rows that pass its filter, at their points", () => {

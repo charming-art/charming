@@ -36,12 +36,30 @@ test("cm.arc is placed at x and y", () => {
 });
 
 test("cm.arc doesn't draw rows with a missing position, radius or angle, like Plot", () => {
-  const data = [{r: 2}, {r: null}, {r: NaN}, {r: 3}];
-  assert.strictEqual(arcs(data, {x: 0, y: 0, r: (d) => d.r, startAngle: 0, endAngle: 1}).length, 2);
+  const data = [
+    {x: 0, r: 2, a: 1},
+    {x: 0, r: null, a: 1},
+    {x: 0, r: NaN, a: 1},
+    {x: null, r: 2, a: 1},
+    {x: 0, r: 2, a: null},
+    {x: 0, r: 3, a: 1},
+  ];
+  const options = {x: (d) => d.x, y: 0, r: (d) => d.r, startAngle: 0, endAngle: (d) => d.a};
+  assert.strictEqual(arcs(data, options).length, 2);
+  // Unbound, a start angle is 0, and an end angle is a full turn.
+  assert.strictEqual(arcs([{x: 0, s: null}], {x: 0, y: 0, r: 2, startAngle: (d) => d.s}).length, 0);
+});
+
+test("cm.arc is a full turn without angles, a disk", () => {
+  const [d] = arcs([1], {x: 0, y: 0, r: 10});
+  assert.match(d, /^M0,-10A10,10,0,1,1,0,10A10,10,0,1,1,0,-10Z$/);
 });
 
 test("cm.arc throws an error without a radius, as it would draw nothing", () => {
-  assert.throws(() => arcs([1], {x: 0, y: 0, startAngle: 0, endAngle: 1}), /missing channel: r/);
+  assert.throws(
+    () => arcs([1], {x: 0, y: 0, startAngle: 0, endAngle: 1}),
+    /missing channel: r; the wedges of cm.polar are cm.wedge/,
+  );
 });
 
 test("cm.arc doesn't draw rows with a missing inner radius, when bound", () => {
